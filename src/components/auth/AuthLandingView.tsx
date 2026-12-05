@@ -574,10 +574,10 @@ export function AuthLandingView({
                         |
                       </span>
                       <a
-                        href="mailto:support@planadeck.studio"
+                        href="mailto:support@planadeckstudio.com"
                         className="font-medium text-slate-900 transition-colors hover:text-slate-600 dark:text-white dark:hover:text-slate-200"
                       >
-                        support@planadeck.studio
+                        support@planadeckstudio.com
                       </a>
                     </div>
                   </div>
@@ -1397,10 +1397,10 @@ export function AuthLandingView({
           </nav>
 
           <a
-            href="mailto:support@planadeck.studio"
+            href="mailto:support@planadeckstudio.com"
             className="transition-colors hover:text-slate-900 dark:hover:text-white"
           >
-            support@planadeck.studio
+            support@planadeckstudio.com
           </a>
         </div>
       </footer>

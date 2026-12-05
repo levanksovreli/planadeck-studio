@@ -126,10 +126,10 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   PlanaDeck Studio (&ldquo;Service&rdquo;) operates from{' '}
                   <strong>Tbilisi, Georgia</strong>. Contact:{' '}
                   <a
-                    href="mailto:support@planadeck.studio"
+                    href="mailto:support@planadeckstudio.com"
                     className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
-                    support@planadeck.studio
+                    support@planadeckstudio.com
                   </a>
                   . By registering an account, checking the agreement box, or
                   accessing the Service, you agree to these Terms of Service and
@@ -289,10 +289,10 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   principles. Any dispute arising out of or relating to these
                   Terms shall first be addressed in good faith by contacting{' '}
                   <a
-                    href="mailto:support@planadeck.studio"
+                    href="mailto:support@planadeckstudio.com"
                     className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
-                    support@planadeck.studio
+                    support@planadeckstudio.com
                   </a>
                   ; if unresolved within 30 days, disputes shall be submitted to
                   the competent courts of <strong>Tbilisi, Georgia</strong>,
@@ -330,10 +330,10 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   Controller for personal data processed through the Service.
                   For any privacy inquiries or GDPR requests, contact{' '}
                   <a
-                    href="mailto:support@planadeck.studio"
+                    href="mailto:support@planadeckstudio.com"
                     className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
-                    support@planadeck.studio
+                    support@planadeckstudio.com
                   </a>
                   .
                 </p>
@@ -484,10 +484,10 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 <p>
                   To exercise any of these rights, contact{' '}
                   <a
-                    href="mailto:support@planadeck.studio"
+                    href="mailto:support@planadeckstudio.com"
                     className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
-                    support@planadeck.studio
+                    support@planadeckstudio.com
                   </a>
                   .
                 </p>
@@ -500,11 +500,11 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
             <div>PlanaDeck Studio · Tbilisi, Georgia</div>
             <div className="flex flex-wrap items-center gap-3">
               <a
-                href="mailto:support@planadeck.studio"
+                href="mailto:support@planadeckstudio.com"
                 className="inline-flex items-center gap-2 font-medium text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
               >
                 <Mail className="h-4 w-4 shrink-0" />
-                <span>support@planadeck.studio</span>
+                <span>support@planadeckstudio.com</span>
               </a>
               <a
                 href="/"

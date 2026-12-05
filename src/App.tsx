@@ -1119,10 +1119,10 @@ export default function App() {
             </a>
           </nav>
           <a
-            href="mailto:support@planadeck.studio"
+            href="mailto:support@planadeckstudio.com"
             className="transition-colors hover:text-slate-800 dark:hover:text-slate-200"
           >
-            support@planadeck.studio
+            support@planadeckstudio.com
           </a>
         </div>
       </footer>

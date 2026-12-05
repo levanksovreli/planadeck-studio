@@ -38,7 +38,7 @@ interface AccountSettingsModalProps {
   onDeleteAccount: () => Promise<AuthActionResult>;
 }
 
-const SUPPORT_EMAIL = 'support@planadeck.studio';
+const SUPPORT_EMAIL = 'support@planadeckstudio.com';
 
 const TABS: {
   id: SettingsTab;
