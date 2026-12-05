@@ -1006,11 +1006,9 @@ export function AuthLandingView({
         <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-2 px-4 py-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-6 lg:px-8 dark:text-slate-400">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="font-medium text-slate-700 dark:text-slate-300">
-              PlanaDeck Studio · Individual Entrepreneur Levan Ksovreli · Tbilisi, Georgia
+              © 2026 PlanaDeck Studio
             </span>
-            <span className="hidden text-slate-300 sm:inline dark:text-slate-700">
-              ·
-            </span>
+            <span className="text-slate-300 dark:text-slate-700">·</span>
             <a
               href="mailto:support@planadeck.studio"
               className="underline hover:text-slate-900 dark:hover:text-white"
