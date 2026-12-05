@@ -197,16 +197,16 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   requires purchasing a one-time Lifetime License (plus any
                   applicable local sales tax or VAT calculated and collected at
                   checkout) with <strong>no recurring subscription fees</strong>.
-                  Available plans include{' '}
-                  <strong>Individual (Solo — $49 for 1 user)</strong> and{' '}
-                  <strong>
-                    Company (Team — $149 for up to 100 users, or Advance — $149
-                    base + $49 per additional 50-user block)
-                  </strong>
-                  , covering unlimited boards across Project Management (Kanban
+                  Available launch plans include{' '}
+                  <strong>Solo ($49 for 1 user)</strong> and{' '}
+                  <strong>Company (Team — $149 for up to 100 users)</strong>,
+                  covering unlimited boards across Project Management (Kanban
                   with customizable columns, analytics &amp; CSV export; Scrum
                   backlog &amp; sprint planning) and Product Management
                   (Discovery &amp; custom workflows), plus unlimited CSV exports.
+                  The <strong>Advance (+50 user blocks)</strong> tier is{' '}
+                  <strong>Coming Soon</strong> and is not yet available for
+                  purchase.
                 </p>
                 <p>
                   <strong>Merchant of Record Reseller:</strong> All payments,

@@ -44,13 +44,15 @@ export function UpgradeModal({
 }: UpgradeModalProps) {
   const isLifetime = trialStatus.phase === 'lifetime';
   const isExpired = trialStatus.phase === 'expired';
-  const [selectedPlan, setSelectedPlan] = useState<PlanTier>(initialPlan);
-  const [advanceBlocks, setAdvanceBlocks] = useState<number>(1);
+  const [selectedPlan, setSelectedPlan] = useState<PlanTier>(
+    initialPlan === 'advance' ? 'team' : initialPlan
+  );
+  const [advanceBlocks] = useState<number>(1);
   const [checkoutNotice, setCheckoutNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
-      setSelectedPlan(initialPlan);
+      setSelectedPlan(initialPlan === 'advance' ? 'team' : initialPlan);
     } else {
       setCheckoutNotice(null);
     }
@@ -107,10 +109,8 @@ export function UpgradeModal({
   const ctaLabel = `Get ${activeTitle} — $${activePrice}`;
 
   const handleCheckoutClick = async () => {
-    const message = await onUnlockLifetime(
-      selectedPlan,
-      selectedPlan === 'advance' ? advanceBlocks : undefined
-    );
+    const safePlan: PlanTier = selectedPlan === 'advance' ? 'team' : selectedPlan;
+    const message = await onUnlockLifetime(safePlan);
     if (typeof message === 'string' && message) {
       setCheckoutNotice(message);
     }
@@ -214,7 +214,8 @@ export function UpgradeModal({
             className="grid grid-cols-1 gap-3 sm:grid-cols-3"
           >
             {planCards.map((plan) => {
-              const isSelected = selectedPlan === plan.key;
+              const isComingSoon = plan.key === 'advance';
+              const isSelected = !isComingSoon && selectedPlan === plan.key;
               const Icon = plan.icon;
               return (
                 <button
@@ -222,20 +223,32 @@ export function UpgradeModal({
                   type="button"
                   role="radio"
                   aria-checked={isSelected}
+                  aria-disabled={isComingSoon || undefined}
+                  disabled={isComingSoon}
                   onClick={() => {
+                    if (isComingSoon) return;
                     setSelectedPlan(plan.key);
                     setCheckoutNotice(null);
                   }}
-                  className={`flex cursor-pointer flex-col justify-between rounded-xl border p-4 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20 dark:focus-visible:ring-white/25 ${
-                    isSelected
-                      ? 'border-slate-900 bg-slate-50/70 dark:border-slate-200 dark:bg-slate-800/70'
-                      : 'border-slate-200/80 bg-white hover:border-slate-300 dark:border-white/[0.08] dark:bg-slate-900/50 dark:hover:border-white/[0.16]'
+                  className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20 dark:focus-visible:ring-white/25 ${
+                    isComingSoon
+                      ? 'cursor-not-allowed border-slate-200/70 bg-slate-50/70 opacity-75 dark:border-white/[0.06] dark:bg-slate-900/30'
+                      : isSelected
+                        ? 'cursor-pointer border-slate-900 bg-slate-50/70 dark:border-slate-200 dark:bg-slate-800/70'
+                        : 'cursor-pointer border-slate-200/80 bg-white hover:border-slate-300 dark:border-white/[0.08] dark:bg-slate-900/50 dark:hover:border-white/[0.16]'
                   }`}
                 >
                   <div>
-                    <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                      <Icon className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-slate-400" />
-                      <span>{plan.title}</span>
+                    <div className="flex items-center justify-between gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Icon className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-slate-400" />
+                        <span>{plan.title}</span>
+                      </span>
+                      {isComingSoon && (
+                        <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                          Coming Soon
+                        </span>
+                      )}
                     </div>
                     <div className="mt-1 text-xs font-medium text-slate-600 dark:text-slate-300">
                       {plan.subtitle}
@@ -260,49 +273,42 @@ export function UpgradeModal({
             })}
           </div>
 
-          {/* Advance Step / Block Selector */}
-          {selectedPlan === 'advance' && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-2.5 dark:border-white/[0.08] dark:bg-slate-800/50">
-              <div>
-                <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                  Team size: up to {advanceCalc.includedUsers} users
-                </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                  $149 base (100 users) + {advanceBlocks} × $49 (+
-                  {advanceBlocks * 50} users)
-                </div>
-              </div>
-              <div className="inline-flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAdvanceBlocks((b) => Math.max(1, b - 1));
-                    setCheckoutNotice(null);
-                  }}
-                  disabled={advanceBlocks <= 1}
-                  aria-label="Decrease 50-user block"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                >
-                  <Minus className="h-3.5 w-3.5 shrink-0" />
-                </button>
-                <span className="min-w-[68px] text-center text-xs font-semibold text-slate-900 tabular-nums dark:text-slate-100">
-                  +{advanceBlocks * 50} users
+          {/* +50 Users Seat Calculator (Coming Soon) */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-2.5 opacity-75 dark:border-white/[0.08] dark:bg-slate-800/40">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200">
+                <span>+50 users seat expansion</span>
+                <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                  Coming Soon
                 </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAdvanceBlocks((b) => Math.min(20, b + 1));
-                    setCheckoutNotice(null);
-                  }}
-                  disabled={advanceBlocks >= 20}
-                  aria-label="Increase 50-user block"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                >
-                  <Plus className="h-3.5 w-3.5 shrink-0" />
-                </button>
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                Upcoming feature — +50 user blocks ($49 / 50 users) are not yet
+                available for live checkout.
               </div>
             </div>
-          )}
+            <div className="inline-flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled
+                aria-label="Decrease 50-user block (Coming Soon)"
+                className="inline-flex h-7 w-7 cursor-not-allowed items-center justify-center rounded-md border border-slate-200 bg-white text-slate-400 opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-500"
+              >
+                <Minus className="h-3.5 w-3.5 shrink-0" />
+              </button>
+              <span className="min-w-[68px] text-center text-xs font-semibold text-slate-500 tabular-nums dark:text-slate-400">
+                +{advanceBlocks * 50} users
+              </span>
+              <button
+                type="button"
+                disabled
+                aria-label="Increase 50-user block (Coming Soon)"
+                className="inline-flex h-7 w-7 cursor-not-allowed items-center justify-center rounded-md border border-slate-200 bg-white text-slate-400 opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-500"
+              >
+                <Plus className="h-3.5 w-3.5 shrink-0" />
+              </button>
+            </div>
+          </div>
 
           {/* 3 Concise Feature Lines */}
           <ul className="space-y-2 px-1">
