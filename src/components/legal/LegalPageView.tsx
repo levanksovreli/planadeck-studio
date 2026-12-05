@@ -171,12 +171,12 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  3. 3-Day Free Trial
+                  3. 7-Day Free Trial
                 </h2>
                 <p>
-                  Every new account includes a <strong>3-day free trial</strong>{' '}
+                  Every new account includes a <strong>7-day free trial</strong>{' '}
                   beginning at account registration, with no upfront payment
-                  method required. During the 3-day trial, you have full access
+                  method required. During the 7-day trial, you have full access
                   to create and edit boards, tickets, sprints, discovery items,
                   analytics, and CSV exports.
                 </p>
@@ -190,19 +190,23 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  4. One-Time Lifetime License, Payments &amp; Refunds
+                  4. One-Time Lifetime License &amp; Payments
                 </h2>
                 <p>
-                  Continued creation and editing after the 3-day free trial
-                  requires purchasing a{' '}
-                  <strong>$100 One-Time Lifetime License</strong> (plus any
+                  Continued creation and editing after the 7-day free trial
+                  requires purchasing a one-time Lifetime License (plus any
                   applicable local sales tax or VAT calculated and collected at
                   checkout) with <strong>no recurring subscription fees</strong>.
-                  The Lifetime License includes up to <strong>5 seats</strong>,
-                  unlimited boards across all Project Management (Kanban with
-                  customizable columns, analytics &amp; CSV export; Scrum
+                  Available plans include{' '}
+                  <strong>Individual (Solo — $49 for 1 user)</strong> and{' '}
+                  <strong>
+                    Company (Team — $149 for up to 100 users, or Advance — $149
+                    base + $49 per additional 50-user block)
+                  </strong>
+                  , covering unlimited boards across Project Management (Kanban
+                  with customizable columns, analytics &amp; CSV export; Scrum
                   backlog &amp; sprint planning) and Product Management
-                  (Discovery &amp; custom workflows), and unlimited CSV exports.
+                  (Discovery &amp; custom workflows), plus unlimited CSV exports.
                 </p>
                 <p>
                   <strong>Merchant of Record Reseller:</strong> All payments,
@@ -448,8 +452,8 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                     tickets across devices;
                   </li>
                   <li>
-                    Enforce your 3-day free trial timer, Lifetime License tier
-                    and 5-seat limit, and maintain auditable legal consent logs;
+                    Enforce your 7-day free trial timer, Lifetime License tier
+                    and seat limit, and maintain auditable legal consent logs;
                   </li>
                   <li>
                     Respond to support inquiries, CSV export assistance, or
@@ -530,7 +534,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   workspace data for as long as your account remains active so
                   you can view and export your boards at any time—including via{' '}
                   <strong>&ldquo;Download My Data (CSV)&rdquo;</strong> in
-                  Account &amp; Settings or after a 3-day trial ends.
+                  Account &amp; Settings or after a 7-day trial ends.
                 </p>
                 <p>
                   <strong>Instant Self-Service Account Deletion:</strong> You
