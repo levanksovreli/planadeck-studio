@@ -351,7 +351,7 @@ export function AuthLandingView({
           <section className="space-y-6 lg:col-span-7">
             <div className="space-y-2.5">
               <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl dark:text-white">
-                Calm project and product boards
+                Simple project and product boards
               </h1>
               <p className="text-sm text-slate-600 sm:text-base dark:text-slate-300">
                 Minimalist workspace for beginner Project and Product Managers.
