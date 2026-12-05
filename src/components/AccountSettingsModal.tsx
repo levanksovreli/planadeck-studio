@@ -36,7 +36,7 @@ interface AccountSettingsModalProps {
   onUpdatePassword: (newPassword: string) => Promise<AuthActionResult>;
   onOpenUpgradeModal: (initialPlan?: PlanTier) => void;
   onDownloadMyData: () => void;
-  onNavigateLegal: (path: '/terms' | '/privacy') => void;
+  onNavigateLegal: (path: '/terms' | '/privacy' | '/refund-policy') => void;
   onResetLocalAndLogOut: () => Promise<void> | void;
   onDeleteAccount: () => Promise<AuthActionResult>;
 }
@@ -202,7 +202,7 @@ export function AccountSettingsModal({
 
   const handleLegalClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
-    path: '/terms' | '/privacy'
+    path: '/terms' | '/privacy' | '/refund-policy'
   ) => {
     if (
       event.metaKey ||
@@ -724,6 +724,14 @@ export function AccountSettingsModal({
                   <span>Privacy Policy</span>
                   <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
                 </a>
+                <a
+                  href="/refund-policy"
+                  onClick={(e) => handleLegalClick(e, '/refund-policy')}
+                  className="inline-flex items-center gap-1 text-slate-600 underline-offset-2 hover:text-slate-900 hover:underline dark:text-slate-300 dark:hover:text-white"
+                >
+                  <span>Refund Policy</span>
+                  <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
+                </a>
               </div>
 
               <div className="space-y-3 border-t border-slate-200/80 pt-3 dark:border-slate-700/80">
@@ -841,6 +849,45 @@ export function AccountSettingsModal({
             </div>
           </div>
         )}
+
+        {/* Persistent Legal & Support Footer inside Account & Settings */}
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-3 text-[11px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
+          <nav aria-label="Account legal links" className="flex flex-wrap items-center gap-2">
+            <a
+              href="/terms"
+              onClick={(e) => handleLegalClick(e, '/terms')}
+              className="hover:text-slate-900 hover:underline dark:hover:text-slate-200"
+            >
+              Terms of Service
+            </a>
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+              ·
+            </span>
+            <a
+              href="/privacy"
+              onClick={(e) => handleLegalClick(e, '/privacy')}
+              className="hover:text-slate-900 hover:underline dark:hover:text-slate-200"
+            >
+              Privacy Policy
+            </a>
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+              ·
+            </span>
+            <a
+              href="/refund-policy"
+              onClick={(e) => handleLegalClick(e, '/refund-policy')}
+              className="hover:text-slate-900 hover:underline dark:hover:text-slate-200"
+            >
+              Refund Policy
+            </a>
+          </nav>
+          <a
+            href={`mailto:${SUPPORT_EMAIL}`}
+            className="hover:text-slate-900 hover:underline dark:hover:text-slate-200"
+          >
+            {SUPPORT_EMAIL}
+          </a>
+        </footer>
       </div>
     </Modal>
 

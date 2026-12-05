@@ -8,18 +8,20 @@ import {
 import { BrandMark } from '../BrandMark';
 import { ThemeToggle } from '../ThemeToggle';
 
-export type LegalRoute = 'terms' | 'privacy';
+export type LegalRoute = 'terms' | 'privacy' | 'refund-policy';
+export type LegalPath = '/' | '/terms' | '/privacy' | '/refund-policy';
 
 export function resolveLegalRoute(pathname: string): LegalRoute | null {
   const clean = pathname.replace(/\/+$/, '').toLowerCase();
   if (clean === '/terms') return 'terms';
   if (clean === '/privacy') return 'privacy';
+  if (clean === '/refund-policy') return 'refund-policy';
   return null;
 }
 
 interface LegalPageViewProps {
   route: LegalRoute;
-  onNavigate: (path: '/' | '/terms' | '/privacy') => void;
+  onNavigate: (path: LegalPath) => void;
 }
 
 export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
@@ -31,7 +33,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
 
   const handleLinkClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
-    path: '/' | '/terms' | '/privacy'
+    path: LegalPath
   ) => {
     if (
       event.metaKey ||
@@ -89,6 +91,18 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 }`}
               >
                 Privacy
+              </a>
+              <a
+                href="/refund-policy"
+                onClick={(e) => handleLinkClick(e, '/refund-policy')}
+                aria-current={route === 'refund-policy' ? 'page' : undefined}
+                className={`rounded-md px-2.5 py-1 font-medium whitespace-nowrap transition-colors ${
+                  route === 'refund-policy'
+                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                }`}
+              >
+                Refund Policy
               </a>
             </nav>
             <ThemeToggle compact />
@@ -172,70 +186,74 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  3. 7-Day Free Trial
+                  3. 3-Day Free Trial
                 </h2>
                 <p>
-                  Every new account includes a <strong>7-day (168-hour) free trial</strong>{' '}
+                  Every new account includes a <strong>3-day free trial</strong>{' '}
                   beginning at account registration, with no upfront payment
-                  method required. During the 7-day trial, you have full access
+                  method required. During the 3-day trial, you have full access
                   to create and edit boards, tickets, sprints, discovery items,
                   analytics, and CSV exports.
                 </p>
                 <p>
                   You will never be automatically billed at the end of your
-                  trial. If you choose not to purchase a license after 168
-                  hours, creating and editing boards or items is disabled while
+                  trial. If you choose not to purchase a license after the
+                  trial, creating and editing boards or items is paused while
                   your existing boards remain viewable and exportable to CSV.
                 </p>
               </section>
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  4. One-Time Lifetime License Terms &amp; Final Sale
+                  4. One-Time Lifetime License, Payments &amp; Refunds
                 </h2>
                 <p>
-                  Continued creation and editing after the 7-day free trial
-                  requires purchasing a one-time{' '}
-                  <strong>Lifetime License</strong> (plus any applicable local
-                  sales tax or VAT collected at checkout by our Merchant of
-                  Record) with <strong>no recurring subscription fees</strong>:
+                  Continued creation and editing after the 3-day free trial
+                  requires purchasing a{' '}
+                  <strong>$100 One-Time Lifetime License</strong> (plus any
+                  applicable local sales tax or VAT calculated and collected at
+                  checkout) with <strong>no recurring subscription fees</strong>.
+                  The Lifetime License includes up to <strong>5 seats</strong>,
+                  unlimited boards across all Project Management (Kanban with
+                  customizable columns, analytics &amp; CSV export; Scrum
+                  backlog &amp; sprint planning) and Product Management
+                  (Discovery &amp; custom workflows), and unlimited CSV exports.
                 </p>
-                <ul className="list-disc space-y-1.5 pl-5">
-                  <li>
-                    <strong>Solo Lifetime License ($49 one-time):</strong>{' '}
-                    Covers <strong>1 user</strong> (personal workspace) across
-                    all Project Management (Minimal Kanban, Scrum Board) and
-                    Product Management (Discovery, Custom Product Board)
-                    workflows, analytics, and exports.
-                  </li>
-                  <li>
-                    <strong>Team Lifetime License ($149 one-time):</strong>{' '}
-                    Covers <strong>up to 100 users</strong> in a shared team
-                    workspace across all Project Management and Product
-                    Management workflows.
-                  </li>
-                  <li>
-                    <strong>Advance Lifetime License ($149 + $49 per additional 50 users one-time):</strong>{' '}
-                    Extends capacity beyond 100 users in 50-user increments,
-                    subject to the purchased seat limit.
-                  </li>
-                </ul>
+                <p>
+                  <strong>Merchant of Record Reseller:</strong> All payments,
+                  tax calculation, invoicing, and receipts are processed by our{' '}
+                  <strong>Merchant of Record reseller</strong>, who acts as the
+                  authorized reseller of PlanaDeck Studio licenses. PlanaDeck
+                  Studio never receives or stores your raw payment card details.
+                </p>
                 <p>
                   <strong>Active Service Lifetime &amp; Seat Limits:</strong>{' '}
                   &ldquo;Lifetime&rdquo; refers strictly to the{' '}
                   <strong>active commercial service lifetime</strong> of
                   PlanaDeck Studio as operated by Individual Entrepreneur Levan
-                  Ksovreli, tied to your account&rsquo;s applicable seat limit,
-                  and not to the personal lifetime of the purchaser or an
-                  unconditional guarantee of perpetual availability.
+                  Ksovreli, tied to your account&rsquo;s 5-seat limit, and not
+                  to the personal lifetime of the purchaser or an unconditional
+                  guarantee of perpetual availability.
                 </p>
                 <p>
-                  <strong>Final Sale / No Refund:</strong> Because you receive a
-                  full 7-day free trial prior to purchase, all Lifetime License
-                  purchases are <strong>final sale and non-refundable</strong>,
-                  except where mandatory, non-waivable consumer protection law
-                  in your jurisdiction (or an applicable Merchant of Record
-                  statutory requirement) expressly requires otherwise.
+                  <strong>14-Day Refund Policy:</strong> Purchases are covered by
+                  our{' '}
+                  <a
+                    href="/refund-policy"
+                    onClick={(e) => handleLinkClick(e, '/refund-policy')}
+                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
+                  >
+                    14-Day Refund Policy
+                  </a>
+                  . You may request a full refund within 14 calendar days of
+                  your purchase date by emailing{' '}
+                  <a
+                    href="mailto:support@planadeck.studio"
+                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
+                  >
+                    support@planadeck.studio
+                  </a>
+                  .
                 </p>
               </section>
 
@@ -468,8 +486,8 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                     tickets across devices;
                   </li>
                   <li>
-                    Enforce your 7-day free trial timer, Lifetime License tier
-                    and seat limits, and maintain auditable legal consent logs;
+                    Enforce your 3-day free trial timer, Lifetime License tier
+                    and 5-seat limit, and maintain auditable legal consent logs;
                   </li>
                   <li>
                     Respond to support inquiries, CSV export assistance, or
@@ -543,30 +561,128 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  6. Data Retention, CSV Portability &amp; Deletion Rights
+                  6. Data Retention, CSV Portability &amp; Instant Self-Service Deletion
                 </h2>
                 <p>
-                  We retain your account and workspace data for as long as your
-                  account remains active so you can view and export your boards
-                  at any time—including via{' '}
-                  <strong>&ldquo;Download My Data (CSV)&rdquo;</strong> after a
-                  7-day trial ends.
+                  We retain your email/profile authentication record and
+                  workspace data for as long as your account remains active so
+                  you can view and export your boards at any time—including via{' '}
+                  <strong>&ldquo;Download My Data (CSV)&rdquo;</strong> in
+                  Account &amp; Settings or after a 3-day trial ends.
                 </p>
                 <p>
-                  Depending on your jurisdiction, you have the right to access,
-                  correct, export, or request permanent deletion of your account
-                  and all associated boards and tickets. To submit a privacy or
-                  permanent deletion request, email{' '}
+                  <strong>Instant Self-Service Account Deletion:</strong> You
+                  can permanently delete your account and all associated
+                  workspaces, boards, and tickets at any time directly inside
+                  the app via{' '}
+                  <strong>Account &amp; Settings → Data &amp; Legal → Delete Account</strong>.
+                  Self-service deletion executes immediately and removes your
+                  workspace data from active database storage. You may also
+                  submit a privacy, export, or deletion request by emailing{' '}
                   <a
                     href="mailto:support@planadeck.studio"
                     className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     support@planadeck.studio
                   </a>{' '}
-                  from your registered email address. Deletion requests are
-                  completed within 30 days (and typically within 3–5 business
-                  days), except for minimal billing/tax records that our
-                  Merchant of Record is legally required to retain.
+                  from your registered email address, except for minimal
+                  billing/tax records that our Merchant of Record reseller is
+                  legally required to retain.
+                </p>
+              </section>
+            </div>
+          )}
+
+          {route === 'refund-policy' && (
+            <div className="space-y-6 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+              <div className="border-b border-slate-200/80 pb-6 dark:border-white/[0.08]">
+                <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  PlanaDeck Studio · Legal
+                </div>
+                <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+                  Refund Policy
+                </h1>
+                <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                  <span>Effective Date: {LEGAL_EFFECTIVE_DATE}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Operated by Individual Entrepreneur Levan Ksovreli</span>
+                </div>
+              </div>
+
+              <section className="space-y-2">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+                  1. 14-Day Refund Window
+                </h2>
+                <p>
+                  PlanaDeck Studio offers a{' '}
+                  <strong>14-day refund window from the purchase date</strong>{' '}
+                  on the <strong>$100 One-Time Lifetime License</strong>. If you
+                  are not satisfied with PlanaDeck Studio for any reason within
+                  14 calendar days of completing your purchase, you are eligible
+                  for a full refund.
+                </p>
+              </section>
+
+              <section className="space-y-2">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+                  2. How to Request a Refund
+                </h2>
+                <p>
+                  To request a refund, email{' '}
+                  <a
+                    href="mailto:support@planadeck.studio"
+                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
+                  >
+                    support@planadeck.studio
+                  </a>{' '}
+                  within 14 calendar days of your purchase date and include:
+                </p>
+                <ul className="list-disc space-y-1.5 pl-5">
+                  <li>
+                    The email address associated with your PlanaDeck Studio
+                    account; and
+                  </li>
+                  <li>
+                    Your order number or Merchant of Record receipt reference
+                    (if available).
+                  </li>
+                </ul>
+              </section>
+
+              <section className="space-y-2">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+                  3. Refund Processing &amp; Workspace Access
+                </h2>
+                <p>
+                  All payments and refunds are processed by our{' '}
+                  <strong>Merchant of Record reseller</strong> back to your
+                  original payment method. Once approved, refunds are typically
+                  settled within 5–10 business days depending on your bank or
+                  card issuer.
+                </p>
+                <p>
+                  Upon refund completion, your Lifetime License is deactivated.
+                  Your existing workspace boards remain viewable and exportable
+                  via <strong>Download My Data (CSV)</strong>, or you may
+                  permanently delete your account at any time from Account &amp;
+                  Settings.
+                </p>
+              </section>
+
+              <section className="space-y-2">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+                  4. Contact
+                </h2>
+                <p>
+                  Questions about billing, invoices, or refunds? Reach us
+                  anytime at{' '}
+                  <a
+                    href="mailto:support@planadeck.studio"
+                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
+                  >
+                    support@planadeck.studio
+                  </a>
+                  .
                 </p>
               </section>
             </div>

@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  ArrowRight,
   Building2,
   Check,
   ChevronDown,
@@ -7,6 +8,7 @@ import {
   EyeOff,
   HelpCircle,
   Lock,
+  ShieldCheck,
   User,
   X,
 } from 'lucide-react';
@@ -54,33 +56,60 @@ interface AuthLandingViewProps {
     email: string
   ) => Promise<AuthActionResult> | AuthActionResult;
   onAuthenticated: (session: AuthSession) => void;
-  onNavigateLegal?: (path: '/terms' | '/privacy') => void;
+  onNavigateLegal?: (path: '/terms' | '/privacy' | '/refund-policy') => void;
 }
 
 const HIGHLIGHTS = [
   {
-    title: 'Dual-track Project & Product workflows',
+    title: 'Dual-track Project & Product Management',
     description:
-      'Run Minimal Kanban, Scrum sprints, user Discovery, and Custom Product Boards with ready-to-use customizable columns.',
+      'Run Kanban with customizable columns, analytics & CSV export, Scrum backlog & sprint planning, plus Product Discovery & custom workflows.',
   },
   {
-    title: 'Instant column-grouped CSV export',
+    title: 'Built for beginner Project & Product Managers',
     description:
-      'Export structured ticket and discovery lists in one click—your data stays viewable and exportable anytime.',
+      'A calm, zero-bloat workspace with clear structure—no complex enterprise configuration required.',
   },
   {
-    title: '7-day free trial, then $49 one-time',
+    title: '3-day free trial, then $100 one-time',
     description:
-      'Explore everything free for 7 days, then unlock Solo ($49 one-time for 1 user), Team ($149 one-time for up to 100 users), or Advance ($149 + $49 per 50 users one-time).',
+      'Try everything free for 3 days, then unlock a $100 One-Time Lifetime License (no recurring subscription, up to 5 seats, unlimited boards & CSV exports).',
+  },
+];
+
+const WORKSPACE_DELIVERABLES = [
+  {
+    category: 'Project Management',
+    title: 'Minimal Kanban Boards',
+    detail:
+      'Customizable columns, priority tags, checklists, due dates, real-time column analytics, and one-click CSV export.',
+  },
+  {
+    category: 'Project Management',
+    title: 'Scrum Backlog & Sprint Planning',
+    detail:
+      'Manage your product backlog, plan active sprints, track progress, and summarize completed sprints cleanly.',
+  },
+  {
+    category: 'Product Management',
+    title: 'Product Discovery & Custom Workflows',
+    detail:
+      'Capture user discovery insights, organize structured ideation, and tailor custom product boards to your team.',
+  },
+  {
+    category: 'Workspace & Portability',
+    title: 'Up to 5 Seats, Unlimited Boards & CSV Export',
+    detail:
+      'Invite up to 5 collaborators, create unlimited boards, and export your data anytime in column-grouped CSV format.',
   },
 ];
 
 const HOW_IT_WORKS = [
   {
     step: '01',
-    title: 'Start your 7-day free trial',
+    title: 'Start your 3-day free trial',
     description:
-      'Create a personal workspace in seconds with no credit card required.',
+      'Create a workspace in seconds with no credit card required.',
   },
   {
     step: '02',
@@ -90,20 +119,20 @@ const HOW_IT_WORKS = [
   },
   {
     step: '03',
-    title: 'Unlock Founding Lifetime ($49) or export anytime',
+    title: 'Unlock Lifetime ($100) or export anytime',
     description:
-      'Pay once for the active commercial lifetime of PlanaDeck Studio—or export your boards to CSV.',
+      'Pay $100 once for up to 5 seats and unlimited boards—or export your boards to CSV.',
   },
 ];
 
 const FAQS = [
   {
-    question: 'What does Lifetime Access ($49 / $149 / Advance) cover?',
+    question: 'What does the $100 One-Time Lifetime License cover?',
     answer:
-      'Solo ($49 one-time) covers 1 user. Team ($149 one-time) covers up to 100 users. Advance ($149 + $49 per 50 users one-time) scales for larger teams above 100 users—all with full Kanban, Scrum, Discovery, and Custom Product boards, analytics, and exports with zero recurring fees.',
+      'A single $100 one-time payment unlocks unlimited boards, up to 5 team seats, Kanban with customizable columns & analytics, Scrum backlog & sprint planning, Product Discovery & custom workflows, and unlimited CSV exports—with zero recurring fees.',
   },
   {
-    question: 'What happens after day 7 if I don’t upgrade?',
+    question: 'What happens after the 3-day free trial if I don’t upgrade?',
     answer:
       'There are no surprise charges. Creating and editing items pauses, while your existing boards remain visible and exportable to CSV anytime.',
   },
@@ -160,6 +189,23 @@ export function AuthLandingView({
   // How It Works & FAQ modal
   const [isHowItWorksOpen, setIsHowItWorksOpen] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+  const authCardRef = useRef<HTMLElement>(null);
+  const signUpNameInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFocusSignUp = () => {
+    setIsResetMode(false);
+    setActiveTab('signup');
+    setSignUpErrors({});
+    if (typeof window !== 'undefined') {
+      authCardRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+      window.setTimeout(() => {
+        signUpNameInputRef.current?.focus();
+      }, 180);
+    }
+  };
 
   useEffect(() => {
     if (suspendedMessage) {
@@ -331,7 +377,7 @@ export function AuthLandingView({
         <ThemeToggle className="shrink-0 min-w-[96px] justify-center" />
       </div>
 
-      <div className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-4 pt-16 pb-28 sm:px-6 sm:pt-12 sm:pb-20 lg:px-8">
+      <div className="mx-auto flex max-w-5xl flex-col justify-center px-4 pt-16 pb-14 sm:px-6 sm:pt-14 sm:pb-16 lg:px-8">
         <div className="mb-6 flex items-center justify-between lg:hidden">
           <div className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             <BrandMark size={26} />
@@ -348,14 +394,25 @@ export function AuthLandingView({
               </div>
             </div>
 
-            <h1 className="mt-4 font-display text-3xl font-bold leading-[1.15] tracking-tight text-slate-900 sm:text-4xl [text-wrap:balance] dark:text-white">
-              Distraction-free boards for Project &amp; Product Managers
+            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+              <span>Sign In / Start 3-Day Free Trial</span>
+              <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+                ·
+              </span>
+              <span className="font-semibold text-slate-900 dark:text-white">
+                $100 One-Time Lifetime
+              </span>
+            </div>
+
+            <h1 className="mt-3 font-display text-3xl font-bold leading-[1.15] tracking-tight text-slate-900 sm:text-4xl [text-wrap:balance] dark:text-white">
+              Distraction-free boards for beginner Project &amp; Product Managers
             </h1>
 
             <p className="mt-3 max-w-xl text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
-              A calm, minimalist workspace built for running Kanban, Scrum,
-              Discovery, and Custom boards—without the setup friction or clutter
-              of heavy enterprise tools.
+              Minimalist dual-track Project Management (Kanban with customizable
+              columns, analytics &amp; CSV export; Scrum backlog &amp; sprint
+              planning) and Product Management (Discovery &amp; custom
+              workflows)—without enterprise clutter.
             </p>
 
             <ul className="mt-5 divide-y divide-slate-200 border-t border-b border-slate-200 dark:divide-slate-800 dark:border-slate-800">
@@ -377,6 +434,14 @@ export function AuthLandingView({
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <button
                 type="button"
+                onClick={handleFocusSignUp}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+              >
+                <span>Start 3-Day Free Trial</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
                 onClick={() => setIsHowItWorksOpen(true)}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-2xs transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-white"
               >
@@ -384,14 +449,13 @@ export function AuthLandingView({
                 <span>See how it works</span>
               </button>
               <span className="text-xs text-slate-500 dark:text-slate-400">
-                No credit card required · Start in seconds · Ready for Supabase
-                sync
+                No credit card required · Up to 5 seats
               </span>
             </div>
           </section>
 
           {/* Right / Bottom Section: Auth Card */}
-          <section className="lg:col-span-6">
+          <section ref={authCardRef} className="lg:col-span-6">
             <div className="mx-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 dark:border-slate-800 dark:bg-slate-900">
               {isResetMode ? (
                 <div>
@@ -622,6 +686,7 @@ export function AuthLandingView({
                         : 'Full Name'}
                     </label>
                     <input
+                      ref={signUpNameInputRef}
                       id="signup-fullname"
                       type="text"
                       autoComplete="name"
@@ -989,7 +1054,7 @@ export function AuthLandingView({
                   >
                     {isSubmitting
                       ? 'Starting Free Trial...'
-                      : 'Start 7-Day Free Trial'}
+                      : 'Start 3-Day Free Trial'}
                   </button>
                   </fieldset>
 
@@ -1154,7 +1219,7 @@ export function AuthLandingView({
                       onClick={() => setActiveTab('signup')}
                       className="font-medium text-slate-900 dark:text-slate-100 underline hover:text-slate-700"
                     >
-                      Start 7-day free trial
+                      Start 3-day free trial
                     </button>
                   </p>
                 </form>
@@ -1166,17 +1231,131 @@ export function AuthLandingView({
         </div>
       </div>
 
-      {/* Fixed Bottom Footer */}
-      <footer className="fixed bottom-0 inset-x-0 z-30 border-t border-slate-200/80 bg-[#FAFAFA]/85 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/85">
-        <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-2 px-4 py-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-6 lg:px-8 dark:text-slate-400">
+      {/* Product Overview, Key Deliverables & Transparent Pricing (Dark-mode Studio Showcase) */}
+      <section
+        aria-label="Product overview and pricing"
+        className="border-t border-slate-800/80 bg-slate-950 px-4 py-14 text-slate-100 sm:px-6 sm:py-16 lg:px-8"
+      >
+        <div className="mx-auto max-w-5xl space-y-12">
+          {/* Product Overview Header */}
+          <div className="max-w-2xl">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              PlanaDeck Studio Workspace
+            </div>
+            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl [text-wrap:balance]">
+              Dual-track Project &amp; Product Management for beginner PMs
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+              Built for beginner Project and Product Managers who want clear
+              structure from day one: run{' '}
+              <strong className="font-semibold text-white">
+                Project Management
+              </strong>{' '}
+              (Kanban with customizable columns, analytics &amp; CSV export;
+              Scrum backlog &amp; sprint planning) alongside{' '}
+              <strong className="font-semibold text-white">
+                Product Management
+              </strong>{' '}
+              (Discovery &amp; custom workflows) in one minimalist workspace.
+            </p>
+          </div>
+
+          {/* Deliverables + Pricing Grid */}
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+            {/* Key Deliverables List */}
+            <div className="lg:col-span-7">
+              <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                What&rsquo;s Included in Every Workspace
+              </div>
+              <ul className="mt-4 divide-y divide-slate-800/80 rounded-2xl border border-slate-800 bg-slate-900/70">
+                {WORKSPACE_DELIVERABLES.map((item) => (
+                  <li key={item.title} className="flex items-start gap-3.5 p-4 sm:p-5">
+                    <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-slate-700 bg-slate-800 text-emerald-400">
+                      <Check className="h-3.5 w-3.5" />
+                    </div>
+                    <div>
+                      <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                        {item.category}
+                      </div>
+                      <h3 className="mt-0.5 font-display text-sm font-semibold text-white">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                        {item.detail}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Transparent Pricing Card */}
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl border border-slate-700/80 bg-slate-900 p-6 shadow-xl sm:p-7">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300">
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                  <span>3-Day Free Trial → Lifetime License</span>
+                </div>
+
+                <div className="mt-4 flex items-baseline gap-2">
+                  <span className="font-display text-4xl font-bold tracking-tight text-white">
+                    $100
+                  </span>
+                  <span className="text-xs font-medium text-slate-400">
+                    One-Time Lifetime License
+                  </span>
+                </div>
+
+                <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                  Start with a 3-day free trial (no credit card required), then
+                  unlock full lifetime access with a single payment.
+                </p>
+
+                <ul className="mt-5 space-y-2.5 border-t border-slate-800 pt-5 text-xs text-slate-200">
+                  {[
+                    'No recurring subscription or hidden seat fees',
+                    'Up to 5 seats included in your workspace',
+                    'Unlimited Kanban, Scrum, Discovery & Custom boards',
+                    'Real-time board analytics & unlimited CSV exports',
+                    '14-day refund window from purchase date',
+                  ].map((feature) => (
+                    <li key={feature} className="flex items-start gap-2.5">
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <button
+                  type="button"
+                  onClick={handleFocusSignUp}
+                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <span>Start 3-Day Free Trial</span>
+                  <ArrowRight className="h-4 w-4 shrink-0" />
+                </button>
+
+                <p className="mt-3 text-center text-[11px] text-slate-400">
+                  Payments &amp; invoicing processed by our Merchant of Record
+                  reseller.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Public Footer */}
+      <footer className="border-t border-slate-800 bg-slate-950 text-slate-400">
+        <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-2 px-4 py-4 text-xs sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="font-medium text-slate-700 dark:text-slate-300">
+            <span className="font-medium text-slate-200">
               © 2026 PlanaDeck Studio
             </span>
-            <span className="text-slate-300 dark:text-slate-700">·</span>
+            <span className="text-slate-700">·</span>
             <a
               href="mailto:support@planadeck.studio"
-              className="underline hover:text-slate-900 dark:hover:text-white"
+              className="underline hover:text-white"
             >
               support@planadeck.studio
             </a>
@@ -1187,14 +1366,12 @@ export function AuthLandingView({
               [
                 { path: '/terms', label: 'Terms of Service' },
                 { path: '/privacy', label: 'Privacy Policy' },
+                { path: '/refund-policy', label: 'Refund Policy' },
               ] as const
             ).map((link, idx) => (
               <React.Fragment key={link.path}>
                 {idx > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className="text-slate-300 dark:text-slate-700"
-                  >
+                  <span aria-hidden="true" className="text-slate-700">
                     |
                   </span>
                 )}
@@ -1214,7 +1391,7 @@ export function AuthLandingView({
                     e.preventDefault();
                     onNavigateLegal(link.path);
                   }}
-                  className="underline hover:text-slate-900 dark:hover:text-white"
+                  className="underline hover:text-white"
                 >
                   {link.label}
                 </a>
@@ -1247,7 +1424,7 @@ export function AuthLandingView({
                   How PlanaDeck Studio works
                 </h2>
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  Start free for 7 days, run calm Project &amp; Product boards,
+                  Start free for 3 days, run calm Project &amp; Product boards,
                   and unlock lifetime access anytime.
                 </p>
               </div>
