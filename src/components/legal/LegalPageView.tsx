@@ -133,13 +133,11 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  1. Operator Identity &amp; Binding Agreement
+                  1. Binding Agreement &amp; Contact
                 </h2>
                 <p>
-                  PlanaDeck Studio (&ldquo;Service&rdquo;) is operated by{' '}
-                  <strong>Individual Entrepreneur Levan Ksovreli</strong>,
-                  established and operating from <strong>Tbilisi, Georgia</strong>.
-                  You can reach us at{' '}
+                  PlanaDeck Studio (&ldquo;Service&rdquo;) operates from{' '}
+                  <strong>Tbilisi, Georgia</strong>. You can reach us at{' '}
                   <a
                     href="mailto:support@planadeck.studio"
                     className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
@@ -230,8 +228,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   <strong>Active Service Lifetime &amp; Seat Limits:</strong>{' '}
                   &ldquo;Lifetime&rdquo; refers strictly to the{' '}
                   <strong>active commercial service lifetime</strong> of
-                  PlanaDeck Studio as operated by Individual Entrepreneur Levan
-                  Ksovreli, tied to your account&rsquo;s 5-seat limit, and not
+                  PlanaDeck Studio, tied to your account&rsquo;s seat limit, and not
                   to the personal lifetime of the purchaser or an unconditional
                   guarantee of perpetual availability.
                 </p>
@@ -320,10 +317,10 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   workspace collaborators.
                 </p>
                 <p>
-                  <strong>Our Platform:</strong> Individual Entrepreneur Levan
-                  Ksovreli retains all rights, title, and interest in and to the
-                  PlanaDeck Studio platform, source code, algorithms, interface
-                  design, documentation, trademarks, and branding.
+                  <strong>Our Platform:</strong> PlanaDeck Studio retains all
+                  rights, title, and interest in and to the PlanaDeck Studio
+                  platform, source code, algorithms, interface design,
+                  documentation, trademarks, and branding.
                 </p>
               </section>
 
@@ -347,10 +344,10 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   <strong>Disclaimer &amp; Liability Cap:</strong> To the
                   fullest extent permitted by applicable law, we disclaim all
                   implied warranties of merchantability, fitness for a
-                  particular purpose, and non-infringement. Neither PlanaDeck
-                  Studio nor Individual Entrepreneur Levan Ksovreli shall be
-                  liable for any indirect, incidental, special, consequential,
-                  data-loss, or lost-profit damages. Our total aggregate
+                  particular purpose, and non-infringement. PlanaDeck Studio
+                  shall not be liable for any indirect, incidental, special,
+                  consequential, data-loss, or lost-profit damages. Our total
+                  aggregate
                   liability for all claims arising out of or relating to the
                   Service is strictly{' '}
                   <strong>
@@ -411,11 +408,9 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   1. Data Controller &amp; Contact Details
                 </h2>
                 <p>
-                  PlanaDeck Studio is operated by{' '}
-                  <strong>Individual Entrepreneur Levan Ksovreli</strong>,
-                  based in <strong>Tbilisi, Georgia</strong>, serving users
-                  globally. For any privacy questions, data access/export
-                  inquiries, or deletion requests, contact{' '}
+                  PlanaDeck Studio is based in <strong>Tbilisi, Georgia</strong>
+                  , serving users globally. For any privacy questions, data
+                  access/export inquiries, or deletion requests, contact{' '}
                   <a
                     href="mailto:support@planadeck.studio"
                     className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
@@ -604,8 +599,6 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 </h1>
                 <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                   <span>Effective Date: {LEGAL_EFFECTIVE_DATE}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>Operated by Individual Entrepreneur Levan Ksovreli</span>
                 </div>
               </div>
 
@@ -690,10 +683,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
 
           {/* Document Footer */}
           <div className="mt-8 flex flex-col items-start justify-between gap-4 border-t border-slate-200/80 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center dark:border-white/[0.08] dark:text-slate-400">
-            <div>
-              PlanaDeck Studio · Operated by Individual Entrepreneur Levan
-              Ksovreli · Tbilisi, Georgia
-            </div>
+            <div>PlanaDeck Studio · Tbilisi, Georgia</div>
             <div className="flex flex-wrap items-center gap-3">
               <a
                 href="mailto:support@planadeck.studio"
