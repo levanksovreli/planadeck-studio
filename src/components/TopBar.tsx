@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Check,
   ChevronDown,
-  Keyboard,
   LogOut,
   Plus,
   Settings,
@@ -23,7 +22,6 @@ interface TopBarProps {
   onOpenCreateWorkspace: () => void;
   onDeleteWorkspace: (id: string) => void;
   onOpenAccountSettings: () => void;
-  onOpenShortcutsModal?: () => void;
   onLogOut: () => void;
 }
 
@@ -36,7 +34,6 @@ export function TopBar({
   onOpenCreateWorkspace,
   onDeleteWorkspace,
   onOpenAccountSettings,
-  onOpenShortcutsModal,
   onLogOut,
 }: TopBarProps) {
   const [switcherOpen, setSwitcherOpen] = useState(false);
@@ -324,25 +321,6 @@ export function TopBar({
                     <Settings className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
                     <span>Account Settings</span>
                   </button>
-                  {onOpenShortcutsModal && (
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setProfileOpen(false);
-                        onOpenShortcutsModal();
-                      }}
-                      className="inline-flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
-                    >
-                      <span className="inline-flex items-center gap-2">
-                        <Keyboard className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
-                        <span>Keyboard Shortcuts</span>
-                      </span>
-                      <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
-                        ?
-                      </kbd>
-                    </button>
-                  )}
                   <button
                     type="button"
                     role="menuitem"

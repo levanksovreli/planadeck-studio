@@ -42,7 +42,6 @@ import {
   BoardTemplateId,
   createWorkspaceFromTemplate,
 } from './utils/templates';
-import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import {
   generateAllWorkspacesCsv,
@@ -123,8 +122,6 @@ export default function App() {
     useState(false);
   const [accountSettingsInitialSection, setAccountSettingsInitialSection] =
     useState<'profile' | 'team'>('profile');
-  const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
-  const [quickCreateSignal, setQuickCreateSignal] = useState(0);
   const [dbError, setDbError] = useState<string | null>(supabaseConfigError);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
   const [passwordUpdatedBanner, setPasswordUpdatedBanner] = useState(false);
@@ -446,83 +443,6 @@ export default function App() {
 
   const isLifetimeUnlocked = trialStatus.phase === 'lifetime';
   const isTrialExpired = trialStatus.phase === 'expired';
-
-  // Global productivity keyboard shortcuts (C, /, ?)
-  useEffect(() => {
-    if (!session || legalRoute || isPasswordRecovery) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-
-      const target = event.target as HTMLElement | null;
-      if (target) {
-        const tag = target.tagName;
-        if (
-          tag === 'INPUT' ||
-          tag === 'TEXTAREA' ||
-          tag === 'SELECT' ||
-          target.isContentEditable ||
-          target.closest('[contenteditable]')
-        ) {
-          return;
-        }
-      }
-
-      if (event.key === '?') {
-        event.preventDefault();
-        setShortcutsModalOpen((prev) => !prev);
-        return;
-      }
-
-      if (event.key === '/') {
-        const searchInput = document.getElementById(
-          'board-search-input'
-        ) as HTMLInputElement | null;
-        if (searchInput) {
-          event.preventDefault();
-          searchInput.focus();
-          searchInput.select();
-        }
-        return;
-      }
-
-      if (event.key === 'c' || event.key === 'C') {
-        if (
-          createModalOpen ||
-          upgradeModalOpen ||
-          accountSettingsModalOpen ||
-          shortcutsModalOpen
-        ) {
-          return;
-        }
-        event.preventDefault();
-        if (isTrialExpired && !isLifetimeUnlocked) {
-          setUpgradeModalOpen(true);
-          return;
-        }
-        if (activeWorkspace) {
-          setQuickCreateSignal((prev) => prev + 1);
-        } else {
-          setPresetBoardKind(null);
-          setCreateModalOpen(true);
-        }
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [
-    session,
-    legalRoute,
-    isPasswordRecovery,
-    activeWorkspace,
-    createModalOpen,
-    upgradeModalOpen,
-    accountSettingsModalOpen,
-    shortcutsModalOpen,
-    isTrialExpired,
-    isLifetimeUnlocked,
-  ]);
 
   const handleSignUp = async (
     input: Parameters<typeof authRepository.signUp>[0]
@@ -854,7 +774,6 @@ export default function App() {
     setAccountSettingsModalOpen(false);
     setUpgradeModalOpen(false);
     setCreateModalOpen(false);
-    setShortcutsModalOpen(false);
     setToastMessage(null);
     navigateTo('/');
     await handleLogOut();
@@ -912,7 +831,6 @@ export default function App() {
           setAccountSettingsInitialSection('profile');
           setAccountSettingsModalOpen(true);
         }}
-        onOpenShortcutsModal={() => setShortcutsModalOpen(true)}
         onLogOut={handleLogOut}
       />
 
@@ -1100,7 +1018,6 @@ export default function App() {
             workspace={activeWorkspace}
             currentUser={{ id: session.user.id, name: session.user.fullName }}
             canEdit={trialStatus.canEdit}
-            quickCreateSignal={quickCreateSignal}
             onRequireEdit={requireActivePlan}
             onUpdateData={(updater) =>
               handleUpdateKanban(activeWorkspace.id, updater)
@@ -1115,7 +1032,6 @@ export default function App() {
             workspace={activeWorkspace}
             currentUser={{ id: session.user.id, name: session.user.fullName }}
             canEdit={trialStatus.canEdit}
-            quickCreateSignal={quickCreateSignal}
             onRequireEdit={requireActivePlan}
             onUpdateData={(updater) =>
               handleUpdateScrum(activeWorkspace.id, updater)
@@ -1129,7 +1045,6 @@ export default function App() {
             workspace={activeWorkspace}
             currentUser={{ id: session.user.id, name: session.user.fullName }}
             canEdit={trialStatus.canEdit}
-            quickCreateSignal={quickCreateSignal}
             onRequireEdit={requireActivePlan}
             onUpdateData={(updater) =>
               handleUpdateDiscovery(activeWorkspace.id, updater)
@@ -1144,7 +1059,6 @@ export default function App() {
             workspace={activeWorkspace}
             currentUser={{ id: session.user.id, name: session.user.fullName }}
             canEdit={trialStatus.canEdit}
-            quickCreateSignal={quickCreateSignal}
             onRequireEdit={requireActivePlan}
             onUpdateData={(updater) =>
               handleUpdateCustomProduct(activeWorkspace.id, updater)
@@ -1244,11 +1158,6 @@ export default function App() {
         onNavigateLegal={navigateTo}
         onResetLocalAndLogOut={handleResetLocalAndLogOut}
         onDeleteAccount={handleDeleteAccount}
-      />
-
-      <KeyboardShortcutsModal
-        open={shortcutsModalOpen}
-        onClose={() => setShortcutsModalOpen(false)}
       />
 
       {/* Minimal Auto-Dismissing Toast Banner */}
