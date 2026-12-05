@@ -1022,7 +1022,7 @@ export function KanbanBoardView({
                                 setInlineAddTitle('');
                               }
                             }}
-                            placeholder="Card title..."
+                            placeholder="Ticket title..."
                             autoFocus
                             className="w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 caret-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:caret-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400 dark:focus:bg-slate-900"
                           />
@@ -1057,7 +1057,7 @@ export function KanbanBoardView({
                           className="mt-0.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-transparent py-2 text-xs font-medium text-slate-500 transition-colors hover:border-slate-200 hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:bg-slate-900 dark:hover:text-white"
                         >
                           <Plus className="h-3.5 w-3.5 shrink-0" />
-                          <span>Add Card</span>
+                          <span>Add ticket</span>
                         </button>
                       )}
                     </div>

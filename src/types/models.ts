@@ -100,6 +100,10 @@ export interface TicketComment {
   body: string;
   createdAt: string;
   updatedAt?: string;
+  /** Optional parent comment ID for threaded replies */
+  parentId?: string | null;
+  /** Optional file or image attachments on this comment */
+  attachments?: TicketAttachment[];
 }
 
 export interface KanbanColumn {

@@ -1,10 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
+  Download,
   MessageSquare,
+  Paperclip,
   Pencil,
   Plus,
+  Reply,
   Send,
   Trash2,
   UserPlus,
@@ -26,7 +29,12 @@ import {
 } from '../types/models';
 import { createId } from '../storage/repository';
 import { getUserInitials } from '../utils/auth';
-import { AttachmentsSection } from './AttachmentsSection';
+import {
+  AttachmentsSection,
+  MAX_ATTACHMENT_BYTES,
+  formatAttachmentSize,
+  readFileAsDataUrl,
+} from './AttachmentsSection';
 import { ChecklistEditor } from './ChecklistEditor';
 
 export interface CurrentUserInfo {
@@ -105,6 +113,20 @@ export function TicketDetailView({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [newTagInput, setNewTagInput] = useState('');
   const [commentDraft, setCommentDraft] = useState('');
+  const [commentAttachments, setCommentAttachments] = useState<
+    TicketAttachment[]
+  >([]);
+  const [commentAttachmentError, setCommentAttachmentError] = useState('');
+  const commentFileRef = useRef<HTMLInputElement>(null);
+
+  const [replyingToId, setReplyingToId] = useState<string | null>(null);
+  const [replyDraft, setReplyDraft] = useState('');
+  const [replyAttachments, setReplyAttachments] = useState<TicketAttachment[]>(
+    []
+  );
+  const [replyAttachmentError, setReplyAttachmentError] = useState('');
+  const replyFileRef = useRef<HTMLInputElement>(null);
+
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const [editingCommentBody, setEditingCommentBody] = useState('');
 
@@ -121,6 +143,14 @@ export function TicketDetailView({
         return;
       }
 
+      if (replyingToId) {
+        setReplyingToId(null);
+        setReplyDraft('');
+        setReplyAttachments([]);
+        setReplyAttachmentError('');
+        return;
+      }
+
       if (confirmDelete) {
         setConfirmDelete(false);
         return;
@@ -130,7 +160,7 @@ export function TicketDetailView({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose, editingCommentId, confirmDelete]);
+  }, [onClose, editingCommentId, replyingToId, confirmDelete]);
 
   const item = payload.item;
   const nowIso = () => new Date().toISOString();
@@ -243,9 +273,46 @@ export function TicketDetailView({
     updateCommonFields({ tags: tagsValue.filter((t) => t !== tag) });
   };
 
+  const handleCommentFiles = async (
+    files: File[],
+    target: 'main' | 'reply'
+  ) => {
+    if (files.length === 0) return;
+    if (onRequireEdit && !onRequireEdit()) return;
+
+    const setErr =
+      target === 'main' ? setCommentAttachmentError : setReplyAttachmentError;
+    const setList =
+      target === 'main' ? setCommentAttachments : setReplyAttachments;
+
+    setErr('');
+    const oversized = files.find((f) => f.size > MAX_ATTACHMENT_BYTES);
+    if (oversized) {
+      setErr(`"${oversized.name}" exceeds the 5 MB per-file limit.`);
+      return;
+    }
+
+    try {
+      const now = nowIso();
+      const added = await Promise.all(
+        files.map(async (file): Promise<TicketAttachment> => ({
+          id: createId('att'),
+          name: file.name,
+          size: file.size,
+          type: file.type || 'application/octet-stream',
+          dataUrl: await readFileAsDataUrl(file),
+          createdAt: now,
+        }))
+      );
+      setList((prev) => [...prev, ...added]);
+    } catch {
+      setErr('Could not read one of the selected files.');
+    }
+  };
+
   const handlePostComment = () => {
     const trimmed = commentDraft.trim();
-    if (!trimmed) return;
+    if (!trimmed && commentAttachments.length === 0) return;
     if (onRequireEdit && !onRequireEdit()) return;
     const nextComment: TicketComment = {
       id: createId('cmt'),
@@ -253,9 +320,33 @@ export function TicketDetailView({
       authorName: currentUser.name,
       body: trimmed,
       createdAt: nowIso(),
+      attachments:
+        commentAttachments.length > 0 ? commentAttachments : undefined,
     };
     updateCommonFields({ comments: [...commentsValue, nextComment] });
     setCommentDraft('');
+    setCommentAttachments([]);
+    setCommentAttachmentError('');
+  };
+
+  const handlePostReply = (parentId: string) => {
+    const trimmed = replyDraft.trim();
+    if (!trimmed && replyAttachments.length === 0) return;
+    if (onRequireEdit && !onRequireEdit()) return;
+    const nextReply: TicketComment = {
+      id: createId('cmt'),
+      parentId,
+      authorId: currentUser.id,
+      authorName: currentUser.name,
+      body: trimmed,
+      createdAt: nowIso(),
+      attachments: replyAttachments.length > 0 ? replyAttachments : undefined,
+    };
+    updateCommonFields({ comments: [...commentsValue, nextReply] });
+    setReplyingToId(null);
+    setReplyDraft('');
+    setReplyAttachments([]);
+    setReplyAttachmentError('');
   };
 
   const handleSaveCommentEdit = (commentId: string) => {
@@ -274,9 +365,88 @@ export function TicketDetailView({
   const handleDeleteComment = (commentId: string) => {
     if (onRequireEdit && !onRequireEdit()) return;
     updateCommonFields({
-      comments: commentsValue.filter((c) => c.id !== commentId),
+      comments: commentsValue.filter(
+        (c) => c.id !== commentId && c.parentId !== commentId
+      ),
     });
   };
+
+  const renderCommentAttachments = (
+    attachments?: TicketAttachment[],
+    onRemove?: (id: string) => void
+  ) => {
+    if (!attachments || attachments.length === 0) return null;
+    return (
+      <div className="mt-2.5 flex flex-wrap gap-2">
+        {attachments.map((att) => {
+          const isImage = att.type.startsWith('image/') && Boolean(att.dataUrl);
+          const href = att.dataUrl || att.url || '#';
+          return (
+            <div
+              key={att.id}
+              className="group inline-flex max-w-full items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-900"
+            >
+              {isImage && att.dataUrl ? (
+                <a
+                  href={href}
+                  download={att.name}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="shrink-0"
+                >
+                  <img
+                    src={att.dataUrl}
+                    alt={att.name}
+                    className="h-8 w-8 rounded object-cover"
+                  />
+                </a>
+              ) : (
+                <Paperclip className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
+              )}
+              <div className="min-w-0">
+                <a
+                  href={href}
+                  download={att.name}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="block max-w-[160px] truncate font-medium text-slate-800 hover:underline dark:text-slate-200"
+                >
+                  {att.name}
+                </a>
+                {att.size > 0 && (
+                  <span className="text-[10px] text-slate-400 tabular-nums dark:text-slate-500">
+                    {formatAttachmentSize(att.size)}
+                  </span>
+                )}
+              </div>
+              {!onRemove && (
+                <a
+                  href={href}
+                  download={att.name}
+                  aria-label={`Download ${att.name}`}
+                  className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                </a>
+              )}
+              {onRemove && (
+                <button
+                  type="button"
+                  onClick={() => onRemove(att.id)}
+                  aria-label={`Remove ${att.name}`}
+                  className="rounded p-0.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-500 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
+  const topLevelComments = commentsValue.filter((c) => !c.parentId);
 
   return (
     <div className="fixed inset-0 z-40 flex flex-col overflow-hidden bg-[#FAFAFA] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -478,15 +648,20 @@ export function TicketDetailView({
                 </span>
               </div>
 
-              {commentsValue.length === 0 ? (
+              {topLevelComments.length === 0 ? (
                 <p className="mt-4 rounded-lg border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
                   No comments yet. Start the discussion below.
                 </p>
               ) : (
-                <ul className="mt-4 space-y-3">
-                  {commentsValue.map((comment) => {
+                <ul className="mt-4 space-y-3.5">
+                  {topLevelComments.map((comment) => {
                     const isOwn = comment.authorId === currentUser.id;
                     const isEditingThis = editingCommentId === comment.id;
+                    const replies = commentsValue.filter(
+                      (r) => r.parentId === comment.id
+                    );
+                    const isReplyingHere = replyingToId === comment.id;
+
                     return (
                       <li
                         key={comment.id}
@@ -505,29 +680,48 @@ export function TicketDetailView({
                               {comment.updatedAt ? ' · edited' : ''}
                             </span>
                           </div>
-                          {isOwn && canEdit && !isEditingThis && (
-                            <div className="flex items-center gap-1">
+                          <div className="flex items-center gap-1">
+                            {canEdit && !isEditingThis && (
                               <button
                                 type="button"
                                 onClick={() => {
-                                  setEditingCommentId(comment.id);
-                                  setEditingCommentBody(comment.body);
+                                  setReplyingToId(
+                                    isReplyingHere ? null : comment.id
+                                  );
+                                  setReplyDraft('');
+                                  setReplyAttachments([]);
+                                  setReplyAttachmentError('');
                                 }}
-                                aria-label="Edit comment"
-                                className="rounded p-1 text-slate-400 hover:bg-white hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                                className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-slate-500 transition-colors hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
                               >
-                                <Pencil className="h-3.5 w-3.5" />
+                                <Reply className="h-3 w-3" />
+                                <span>Reply</span>
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteComment(comment.id)}
-                                aria-label="Delete comment"
-                                className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-500 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </button>
-                            </div>
-                          )}
+                            )}
+                            {isOwn && canEdit && !isEditingThis && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingCommentId(comment.id);
+                                    setEditingCommentBody(comment.body);
+                                  }}
+                                  aria-label="Edit comment"
+                                  className="rounded p-1 text-slate-400 hover:bg-white hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                                >
+                                  <Pencil className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteComment(comment.id)}
+                                  aria-label="Delete comment"
+                                  className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-500 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </>
+                            )}
+                          </div>
                         </div>
 
                         {isEditingThis ? (
@@ -563,9 +757,209 @@ export function TicketDetailView({
                             </div>
                           </div>
                         ) : (
-                          <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-200">
-                            {comment.body}
-                          </p>
+                          <>
+                            {comment.body && (
+                              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                                {comment.body}
+                              </p>
+                            )}
+                            {renderCommentAttachments(comment.attachments)}
+                          </>
+                        )}
+
+                        {/* Nested Threaded Replies */}
+                        {replies.length > 0 && (
+                          <ul className="mt-3 space-y-2.5 border-l-2 border-slate-200 pl-3.5 sm:ml-4 dark:border-slate-700">
+                            {replies.map((reply) => {
+                              const isOwnReply =
+                                reply.authorId === currentUser.id;
+                              const isEditingReply =
+                                editingCommentId === reply.id;
+                              return (
+                                <li
+                                  key={reply.id}
+                                  className="rounded-lg border border-slate-200/70 bg-white p-3 dark:border-white/[0.06] dark:bg-slate-900/80"
+                                >
+                                  <div className="flex items-center justify-between gap-2">
+                                    <div className="flex min-w-0 items-center gap-2">
+                                      <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-700 text-[9px] font-semibold text-white dark:bg-slate-200 dark:text-slate-900">
+                                        {getUserInitials(reply.authorName)}
+                                      </span>
+                                      <span className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                                        {reply.authorName}
+                                      </span>
+                                      <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                                        {formatCommentTimestamp(reply.createdAt)}
+                                        {reply.updatedAt ? ' · edited' : ''}
+                                      </span>
+                                    </div>
+                                    {isOwnReply && canEdit && !isEditingReply && (
+                                      <div className="flex items-center gap-1">
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setEditingCommentId(reply.id);
+                                            setEditingCommentBody(reply.body);
+                                          }}
+                                          aria-label="Edit reply"
+                                          className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                                        >
+                                          <Pencil className="h-3 w-3" />
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            handleDeleteComment(reply.id)
+                                          }
+                                          aria-label="Delete reply"
+                                          className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-500 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+                                        >
+                                          <Trash2 className="h-3 w-3" />
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  {isEditingReply ? (
+                                    <div className="mt-2 space-y-2">
+                                      <textarea
+                                        rows={2}
+                                        value={editingCommentBody}
+                                        onChange={(e) =>
+                                          setEditingCommentBody(e.target.value)
+                                        }
+                                        autoFocus
+                                        className={INPUT_CLASS}
+                                      />
+                                      <div className="flex items-center justify-end gap-1.5">
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setEditingCommentId(null);
+                                            setEditingCommentBody('');
+                                          }}
+                                          className="rounded px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                                        >
+                                          Cancel
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            handleSaveCommentEdit(reply.id)
+                                          }
+                                          className="inline-flex items-center gap-1 rounded bg-slate-900 px-2 py-1 text-xs font-medium text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+                                        >
+                                          <Check className="h-3 w-3" />
+                                          <span>Save</span>
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <>
+                                      {reply.body && (
+                                        <p className="mt-1.5 whitespace-pre-wrap text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+                                          {reply.body}
+                                        </p>
+                                      )}
+                                      {renderCommentAttachments(
+                                        reply.attachments
+                                      )}
+                                    </>
+                                  )}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        )}
+
+                        {/* Inline Reply Composer */}
+                        {isReplyingHere && canEdit && (
+                          <div className="mt-3 space-y-2 border-l-2 border-slate-300 pl-3.5 sm:ml-4 dark:border-slate-600">
+                            <textarea
+                              rows={2}
+                              value={replyDraft}
+                              onChange={(e) => setReplyDraft(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (
+                                  (e.metaKey || e.ctrlKey) &&
+                                  e.key === 'Enter'
+                                ) {
+                                  e.preventDefault();
+                                  handlePostReply(comment.id);
+                                }
+                              }}
+                              placeholder={`Reply to ${comment.authorName}...`}
+                              autoFocus
+                              className={INPUT_CLASS}
+                            />
+                            {renderCommentAttachments(
+                              replyAttachments,
+                              (attId) =>
+                                setReplyAttachments((prev) =>
+                                  prev.filter((a) => a.id !== attId)
+                                )
+                            )}
+                            {replyAttachmentError && (
+                              <p
+                                role="alert"
+                                className="text-xs font-medium text-rose-600 dark:text-rose-400"
+                              >
+                                {replyAttachmentError}
+                              </p>
+                            )}
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div>
+                                <input
+                                  ref={replyFileRef}
+                                  type="file"
+                                  multiple
+                                  accept="image/*,.pdf,.doc,.docx,.txt,.csv"
+                                  onChange={(e) => {
+                                    const files = Array.from(
+                                      e.target.files ?? []
+                                    );
+                                    e.target.value = '';
+                                    void handleCommentFiles(files, 'reply');
+                                  }}
+                                  className="hidden"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => replyFileRef.current?.click()}
+                                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                                >
+                                  <Paperclip className="h-3 w-3" />
+                                  <span>Attach file</span>
+                                </button>
+                              </div>
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setReplyingToId(null);
+                                    setReplyDraft('');
+                                    setReplyAttachments([]);
+                                    setReplyAttachmentError('');
+                                  }}
+                                  className="rounded px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                                >
+                                  Cancel
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={
+                                    !replyDraft.trim() &&
+                                    replyAttachments.length === 0
+                                  }
+                                  onClick={() => handlePostReply(comment.id)}
+                                  className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-40 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+                                >
+                                  <Send className="h-3 w-3" />
+                                  <span>Reply</span>
+                                </button>
+                              </div>
+                            </div>
+                          </div>
                         )}
                       </li>
                     );
@@ -588,13 +982,50 @@ export function TicketDetailView({
                     placeholder="Write a comment... (Cmd/Ctrl + Enter to post)"
                     className={INPUT_CLASS}
                   />
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-slate-400 dark:text-slate-500">
-                      Cmd/Ctrl + Enter to submit
-                    </span>
+                  {renderCommentAttachments(commentAttachments, (attId) =>
+                    setCommentAttachments((prev) =>
+                      prev.filter((a) => a.id !== attId)
+                    )
+                  )}
+                  {commentAttachmentError && (
+                    <p
+                      role="alert"
+                      className="text-xs font-medium text-rose-600 dark:text-rose-400"
+                    >
+                      {commentAttachmentError}
+                    </p>
+                  )}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <input
+                        ref={commentFileRef}
+                        type="file"
+                        multiple
+                        accept="image/*,.pdf,.doc,.docx,.txt,.csv"
+                        onChange={(e) => {
+                          const files = Array.from(e.target.files ?? []);
+                          e.target.value = '';
+                          void handleCommentFiles(files, 'main');
+                        }}
+                        className="hidden"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => commentFileRef.current?.click()}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-white"
+                      >
+                        <Paperclip className="h-3.5 w-3.5" />
+                        <span>Attach file</span>
+                      </button>
+                      <span className="hidden text-[11px] text-slate-400 sm:inline dark:text-slate-500">
+                        Cmd/Ctrl + Enter to submit
+                      </span>
+                    </div>
                     <button
                       type="button"
-                      disabled={!commentDraft.trim()}
+                      disabled={
+                        !commentDraft.trim() && commentAttachments.length === 0
+                      }
                       onClick={handlePostComment}
                       className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-slate-800 disabled:opacity-40 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
                     >
