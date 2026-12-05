@@ -10,7 +10,7 @@ import {
   User,
   Users,
 } from 'lucide-react';
-import { PLAN_TIERS, PlanTier, calculateAdvancePlan } from '../types/models';
+import { PLAN_TIERS, PlanTier } from '../types/models';
 import { TrialStatusInfo } from '../utils/trial';
 import { Modal } from './Modal';
 
@@ -44,21 +44,16 @@ export function UpgradeModal({
 }: UpgradeModalProps) {
   const isLifetime = trialStatus.phase === 'lifetime';
   const isExpired = trialStatus.phase === 'expired';
-  const [selectedPlan, setSelectedPlan] = useState<PlanTier>(
-    initialPlan === 'advance' ? 'team' : initialPlan
-  );
-  const [advanceBlocks] = useState<number>(1);
+  const [selectedPlan, setSelectedPlan] = useState<PlanTier>('solo');
   const [checkoutNotice, setCheckoutNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
-      setSelectedPlan(initialPlan === 'advance' ? 'team' : initialPlan);
+      setSelectedPlan('solo');
     } else {
       setCheckoutNotice(null);
     }
   }, [open, initialPlan]);
-
-  const advanceCalc = calculateAdvancePlan(advanceBlocks);
 
   const planCards: Array<{
     key: PlanTier;
@@ -79,38 +74,25 @@ export function UpgradeModal({
     {
       key: 'team',
       title: 'Team',
-      price: `$${PLAN_TIERS.team.priceUsd}`,
-      subtitle: 'Up to 100 users',
-      caption: 'Growing teams',
+      price: 'Coming Soon',
+      subtitle: 'Multi-user teams',
+      caption: 'Shared workspaces',
       icon: Users,
     },
     {
       key: 'advance',
       title: 'Advance',
       price: 'Coming Soon',
-      subtitle: '+50 users',
-      caption: 'Seat expansion',
+      subtitle: 'Seat expansion',
+      caption: 'Larger organizations',
       icon: Building2,
     },
   ];
 
-  const activePrice =
-    selectedPlan === 'advance'
-      ? advanceCalc.priceUsd
-      : PLAN_TIERS[selectedPlan].priceUsd;
-
-  const activeTitle =
-    selectedPlan === 'solo'
-      ? 'Solo'
-      : selectedPlan === 'team'
-        ? 'Team'
-        : 'Advance';
-
-  const ctaLabel = `Get ${activeTitle} — $${activePrice}`;
+  const ctaLabel = `Get Solo — $${PLAN_TIERS.solo.priceUsd}`;
 
   const handleCheckoutClick = async () => {
-    const safePlan: PlanTier = selectedPlan === 'advance' ? 'team' : selectedPlan;
-    const message = await onUnlockLifetime(safePlan);
+    const message = await onUnlockLifetime('solo');
     if (typeof message === 'string' && message) {
       setCheckoutNotice(message);
     }
@@ -214,7 +196,7 @@ export function UpgradeModal({
             className="grid grid-cols-1 gap-3 sm:grid-cols-3"
           >
             {planCards.map((plan) => {
-              const isComingSoon = plan.key === 'advance';
+              const isComingSoon = plan.key !== 'solo';
               const isSelected = !isComingSoon && selectedPlan === plan.key;
               const Icon = plan.icon;
               return (
@@ -279,35 +261,35 @@ export function UpgradeModal({
             })}
           </div>
 
-          {/* +50 Users Seat Calculator (Coming Soon) */}
+          {/* Company & Team Seat Expansion (Coming Soon) */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-2.5 opacity-75 dark:border-white/[0.08] dark:bg-slate-800/40">
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200">
-                <span>+50 users seat expansion</span>
+                <span>Company &amp; team seat expansion</span>
                 <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                   Coming Soon
                 </span>
               </div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                Upcoming feature — +50 user seat blocks are coming soon.
+                Multi-user Company and team tiers are coming soon.
               </div>
             </div>
             <div className="inline-flex items-center gap-1.5">
               <button
                 type="button"
                 disabled
-                aria-label="Decrease 50-user block (Coming Soon)"
+                aria-label="Decrease seats (Coming Soon)"
                 className="inline-flex h-7 w-7 cursor-not-allowed items-center justify-center rounded-md border border-slate-200 bg-white text-slate-400 opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-500"
               >
                 <Minus className="h-3.5 w-3.5 shrink-0" />
               </button>
-              <span className="min-w-[68px] text-center text-xs font-semibold text-slate-500 tabular-nums dark:text-slate-400">
-                +{advanceBlocks * 50} users
+              <span className="min-w-[76px] text-center text-xs font-semibold text-slate-500 dark:text-slate-400">
+                Coming Soon
               </span>
               <button
                 type="button"
                 disabled
-                aria-label="Increase 50-user block (Coming Soon)"
+                aria-label="Increase seats (Coming Soon)"
                 className="inline-flex h-7 w-7 cursor-not-allowed items-center justify-center rounded-md border border-slate-200 bg-white text-slate-400 opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-500"
               >
                 <Plus className="h-3.5 w-3.5 shrink-0" />

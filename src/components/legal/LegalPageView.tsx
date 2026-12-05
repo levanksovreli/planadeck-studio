@@ -155,10 +155,11 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 <p>
                   You must be at least 18 years old (or the age of legal
                   majority in your jurisdiction) and legally capable of entering
-                  into a binding contract to use the Service. If you register on
-                  behalf of a company or team, you represent and warrant that
-                  you have full authority to bind that organization to these
-                  Terms.
+                  into a binding contract to use the Service. The current live
+                  MVP launch is available exclusively for individual{' '}
+                  <strong>Solo</strong> accounts; multi-user{' '}
+                  <strong>Company / Team</strong> workspaces are currently{' '}
+                  <strong>Coming Soon</strong>.
                 </p>
                 <p>
                   You are responsible for maintaining the confidentiality of your
@@ -197,15 +198,15 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   requires purchasing a one-time Lifetime License (plus any
                   applicable local sales tax or VAT calculated and collected at
                   checkout) with <strong>no recurring subscription fees</strong>.
-                  Available launch plans include{' '}
-                  <strong>Solo ($49 for 1 user)</strong> and{' '}
-                  <strong>Company (Team — $149 for up to 100 users)</strong>,
-                  covering unlimited boards across Project Management (Kanban
-                  with customizable columns, analytics &amp; CSV export; Scrum
-                  backlog &amp; sprint planning) and Product Management
-                  (Discovery &amp; custom workflows), plus unlimited CSV exports.
-                  The <strong>Advance (+50 user blocks)</strong> tier is{' '}
-                  <strong>Coming Soon</strong> and is not yet available for
+                  The available live MVP plan is{' '}
+                  <strong>Solo ($49 for 1 user)</strong>, covering unlimited
+                  boards across Project Management (Kanban with customizable
+                  columns, analytics &amp; CSV export; Scrum backlog &amp; sprint
+                  planning) and Product Management (Discovery &amp; custom
+                  workflows), plus unlimited CSV exports.{' '}
+                  <strong>Company / Team</strong> multi-user plans (including
+                  Team and Advance seat expansion tiers) are currently{' '}
+                  <strong>Coming Soon</strong> and are not yet available for
                   purchase.
                 </p>
                 <p>
@@ -400,9 +401,10 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   <li>
                     <strong>Account Credentials &amp; Profile Data:</strong>{' '}
                     Your full name, email address, securely hashed
-                    authentication credentials, account type (Individual or
-                    Company), workspace name, optional company size and
-                    role/title, trial start timestamp, and license/seat tier.
+                    authentication credentials, account type (Solo for the live
+                    MVP launch; Company / Team workspaces are Coming Soon),
+                    workspace name, trial start timestamp, and license/seat
+                    status.
                   </li>
                   <li>
                     <strong>Workspace, Board &amp; Ticket Data:</strong> The

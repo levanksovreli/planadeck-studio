@@ -180,14 +180,11 @@ export function AuthLandingView({
   };
 
   const handleSwitchAccountType = (nextType: AccountType) => {
-    if (nextType === accountType) return;
+    // Company workspaces are Coming Soon; only Solo ('individual') registration is active at MVP launch.
+    if (nextType === 'company' || nextType === accountType) return;
     setAccountType(nextType);
     setSignUpErrors({});
-    if (nextType === 'company') {
-      if (!workspaceManuallyEdited) {
-        setWorkspaceName('');
-      }
-    } else if (!workspaceManuallyEdited && fullName.trim()) {
+    if (!workspaceManuallyEdited && fullName.trim()) {
       setWorkspaceName(suggestWorkspaceName(fullName));
     }
   };
@@ -206,11 +203,11 @@ export function AuthLandingView({
       }
 
       const result = await onSignUp({
-        accountType,
+        accountType: 'individual',
         fullName,
         workspaceName,
-        companySize: accountType === 'company' ? companySize : '',
-        role: accountType === 'company' ? role : '',
+        companySize: '',
+        role: '',
         email: signUpEmail,
         password: signUpPassword,
         acceptedLegal,
@@ -316,9 +313,9 @@ export function AuthLandingView({
       key: 'team',
       group: 'Company',
       title: 'Team',
-      price: `$${PLAN_TIERS.team.priceUsd}`,
-      subtitle: 'Up to 100 users',
-      caption: 'Growing teams',
+      price: 'Coming Soon',
+      subtitle: 'Multi-user teams',
+      caption: 'Shared workspaces',
       icon: Users,
     },
     {
@@ -326,8 +323,8 @@ export function AuthLandingView({
       group: 'Company',
       title: 'Advance',
       price: 'Coming Soon',
-      subtitle: '+50 users',
-      caption: 'Seat expansion',
+      subtitle: 'Seat expansion',
+      caption: 'Larger organizations',
       icon: Building2,
     },
   ];
@@ -447,7 +444,7 @@ export function AuthLandingView({
                       className="grid grid-cols-1 gap-3 sm:grid-cols-3"
                     >
                       {planCards.map((plan) => {
-                        const isComingSoon = plan.key === 'advance';
+                        const isComingSoon = plan.key !== 'solo';
                         const isSelected = !isComingSoon && selectedPlan === plan.key;
                         const Icon = plan.icon;
                         return (
@@ -513,36 +510,35 @@ export function AuthLandingView({
                       })}
                     </div>
 
-                    {/* +50 Users Seat Calculator (Coming Soon) */}
+                    {/* Team Seat Calculator (Coming Soon) */}
                     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-2.5 opacity-75 dark:border-white/[0.08] dark:bg-slate-800/40">
                       <div>
                         <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200">
-                          <span>+50 users seat calculator</span>
+                          <span>Company &amp; team seat calculator</span>
                           <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                             Coming Soon
                           </span>
                         </div>
                         <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                          Upcoming feature — +50 user seat expansion is coming
-                          soon.
+                          Multi-user Company and team tiers are coming soon.
                         </div>
                       </div>
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
                           disabled
-                          aria-label="Decrease 50-user block (Coming Soon)"
+                          aria-label="Decrease seats (Coming Soon)"
                           className="inline-flex h-7 w-7 cursor-not-allowed items-center justify-center rounded-md border border-slate-200 bg-white text-slate-400 opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-500"
                         >
                           <Minus className="h-3.5 w-3.5 shrink-0" />
                         </button>
-                        <span className="min-w-[68px] text-center text-xs font-semibold text-slate-500 tabular-nums dark:text-slate-400">
-                          +{advanceBlocks * 50} users
+                        <span className="min-w-[76px] text-center text-xs font-semibold text-slate-500 dark:text-slate-400">
+                          Coming Soon
                         </span>
                         <button
                           type="button"
                           disabled
-                          aria-label="Increase 50-user block (Coming Soon)"
+                          aria-label="Increase seats (Coming Soon)"
                           className="inline-flex h-7 w-7 cursor-not-allowed items-center justify-center rounded-md border border-slate-200 bg-white text-slate-400 opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-500"
                         >
                           <Plus className="h-3.5 w-3.5 shrink-0" />
@@ -793,23 +789,28 @@ export function AuthLandingView({
                               }`}
                             >
                               <User className="h-4 w-4 shrink-0" />
-                              <span>Individual</span>
+                              <span>Solo</span>
                             </button>
                             <button
                               type="button"
                               role="radio"
-                              aria-checked={accountType === 'company'}
-                              onClick={() => handleSwitchAccountType('company')}
-                              className={`inline-flex items-center justify-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
-                                accountType === 'company'
-                                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                              }`}
+                              aria-checked={false}
+                              aria-disabled="true"
+                              disabled
+                              title="Team and company workspaces are coming soon"
+                              className="inline-flex cursor-not-allowed items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-slate-400 opacity-75 dark:text-slate-500"
                             >
-                              <Building2 className="h-4 w-4 shrink-0" />
+                              <Building2 className="h-3.5 w-3.5 shrink-0" />
                               <span>Company</span>
+                              <span className="rounded-full border border-slate-200 bg-white px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
+                                Coming Soon
+                              </span>
                             </button>
                           </div>
+                          <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                            Solo accounts include a 7-day free trial. Team &amp;
+                            Company workspaces are coming soon.
+                          </p>
                         </div>
 
                         {/* Full Name */}
