@@ -847,7 +847,7 @@ export function AuthLandingView({
                     >
                       <label
                         htmlFor="signup-accept-legal"
-                        className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300"
+                        className="flex cursor-pointer items-center gap-2.5 text-xs leading-5 text-slate-600 dark:text-slate-300"
                       >
                         <input
                           id="signup-accept-legal"
@@ -864,10 +864,10 @@ export function AuthLandingView({
                               }));
                             }
                           }}
-                          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 text-slate-900 focus:ring-2 focus:ring-slate-900/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:ring-slate-400/30"
+                          className="h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/25 focus-visible:ring-offset-0 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus-visible:ring-slate-400/35"
                         />
-                        <span>
-                          I have read and agree to the{' '}
+                        <span className="min-w-0 sm:whitespace-nowrap">
+                          I agree to the{' '}
                           <a
                             href="/terms"
                             onClick={(e) => {
@@ -884,7 +884,7 @@ export function AuthLandingView({
                               e.preventDefault();
                               onNavigateLegal('/terms');
                             }}
-                            className="font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
+                            className="whitespace-nowrap font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
                           >
                             Terms of Service
                           </a>{' '}
@@ -905,11 +905,10 @@ export function AuthLandingView({
                               e.preventDefault();
                               onNavigateLegal('/privacy');
                             }}
-                            className="font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
+                            className="whitespace-nowrap font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
                           >
                             Privacy Policy
                           </a>
-                          .
                         </span>
                       </label>
                     </div>
