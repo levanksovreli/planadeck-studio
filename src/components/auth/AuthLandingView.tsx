@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Building2,
   Check,
   Eye,
   EyeOff,
+  HelpCircle,
   User,
+  X,
 } from 'lucide-react';
 import {
   AccountType,
@@ -138,6 +140,20 @@ export function AuthLandingView({
   const [resetFormError, setResetFormError] = useState('');
   const [resetSuccess, setResetSuccess] = useState(false);
 
+  // How It Works & FAQ modal
+  const [isHowItWorksOpen, setIsHowItWorksOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isHowItWorksOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsHowItWorksOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isHowItWorksOpen]);
+
   const suggestedPersonalWorkspace =
     accountType === 'individual' ? suggestWorkspaceName(fullName) : '';
 
@@ -261,14 +277,14 @@ export function AuthLandingView({
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#FAFAFA] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <div className="mx-auto flex min-h-screen max-w-6xl flex-col justify-center px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-14">
-        <div className="mb-8 flex items-center justify-between lg:hidden">
+      <div className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-4 pt-6 pb-28 sm:px-6 sm:pb-20 lg:px-8">
+        <div className="mb-6 flex items-center justify-between lg:hidden">
           <div className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             PlanaDeck Studio
           </div>
           <ThemeToggle />
         </div>
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left / Top Section: Product Hook */}
           <section className="lg:col-span-6">
             <div className="hidden items-center justify-between lg:flex">
@@ -278,25 +294,25 @@ export function AuthLandingView({
               <ThemeToggle />
             </div>
 
-            <h1 className="mt-5 font-display text-3xl font-bold leading-[1.15] tracking-tight text-slate-900 sm:text-4xl [text-wrap:balance] dark:text-white">
+            <h1 className="mt-4 font-display text-3xl font-bold leading-[1.15] tracking-tight text-slate-900 sm:text-4xl [text-wrap:balance] dark:text-white">
               Distraction-free boards for Project &amp; Product Managers
             </h1>
 
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mt-3 max-w-xl text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
               A calm, minimalist workspace built for running Kanban, Scrum,
               Discovery, and Custom boards—without the setup friction or clutter
               of heavy enterprise tools.
             </p>
 
-            <ul className="mt-8 divide-y divide-slate-200 border-t border-b border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+            <ul className="mt-5 divide-y divide-slate-200 border-t border-b border-slate-200 dark:divide-slate-800 dark:border-slate-800">
               {HIGHLIGHTS.map((item) => (
-                <li key={item.title} className="flex items-start gap-3 py-4">
+                <li key={item.title} className="flex items-start gap-3 py-3">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-slate-900 dark:text-slate-100" />
                   <div>
                     <div className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {item.title}
                     </div>
-                    <p className="mt-0.5 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+                    <p className="mt-0.5 text-xs sm:text-sm leading-relaxed text-slate-500 dark:text-slate-400">
                       {item.description}
                     </p>
                   </div>
@@ -304,15 +320,25 @@ export function AuthLandingView({
               ))}
             </ul>
 
-            <p className="mt-6 text-xs text-slate-500 dark:text-slate-400">
-              No credit card required · Start in seconds · Ready for Supabase
-              sync
-            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setIsHowItWorksOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-2xs transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-white"
+              >
+                <HelpCircle className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
+                <span>See how it works</span>
+              </button>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                No credit card required · Start in seconds · Ready for Supabase
+                sync
+              </span>
+            </div>
           </section>
 
           {/* Right / Bottom Section: Auth Card */}
           <section className="lg:col-span-6">
-            <div className="mx-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+            <div className="mx-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 dark:border-slate-800 dark:bg-slate-900">
               {isResetMode ? (
                 <div>
                   <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
@@ -966,75 +992,24 @@ export function AuthLandingView({
             </div>
           </section>
         </div>
+      </div>
 
-        {/* Compact 3-Step How It Works Strip */}
-        <section
-          aria-label="How it works"
-          className="mt-14 border-t border-slate-200 dark:border-slate-800 pt-10"
-        >
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            How it works
-          </div>
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {HOW_IT_WORKS.map((item) => (
-              <div
-                key={item.step}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5"
-              >
-                <div className="font-mono text-xs font-semibold text-slate-400 dark:text-slate-500">
-                  {item.step}
-                </div>
-                <div className="mt-1.5 font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  {item.title}
-                </div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                  {item.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* 3-Item FAQ */}
-        <section
-          aria-label="Frequently asked questions"
-          className="mt-10 border-t border-slate-200 dark:border-slate-800 pt-10"
-        >
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Frequently asked questions
-          </div>
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {FAQS.map((faq) => (
-              <div
-                key={faq.question}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5"
-              >
-                <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  {faq.question}
-                </h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                  {faq.answer}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Footer */}
-        <footer className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center dark:border-slate-800 dark:text-slate-400">
-          <div className="space-y-1">
-            <div className="font-medium text-slate-700 dark:text-slate-300">
+      {/* Fixed Bottom Footer */}
+      <footer className="fixed bottom-0 inset-x-0 z-30 border-t border-slate-200/80 bg-[#FAFAFA]/85 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/85">
+        <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-2 px-4 py-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-6 lg:px-8 dark:text-slate-400">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="font-medium text-slate-700 dark:text-slate-300">
               PlanaDeck Studio · Individual Entrepreneur Levan Ksovreli · Tbilisi, Georgia
-            </div>
-            <div>
-              Support:{' '}
-              <a
-                href="mailto:support@planadeck.studio"
-                className="underline hover:text-slate-900 dark:hover:text-white"
-              >
-                support@planadeck.studio
-              </a>
-            </div>
+            </span>
+            <span className="hidden text-slate-300 sm:inline dark:text-slate-700">
+              ·
+            </span>
+            <a
+              href="mailto:support@planadeck.studio"
+              className="underline hover:text-slate-900 dark:hover:text-white"
+            >
+              support@planadeck.studio
+            </a>
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
@@ -1071,8 +1046,97 @@ export function AuthLandingView({
             </nav>
             <ThemeToggle />
           </div>
-        </footer>
-      </div>
+        </div>
+      </footer>
+
+      {/* How It Works & FAQ Modal */}
+      {isHowItWorksOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-xs"
+          onClick={() => setIsHowItWorksOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="how-it-works-modal-title"
+        >
+          <div
+            className="relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8 dark:border-slate-800 dark:bg-slate-900"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4 dark:border-slate-800">
+              <div>
+                <h2
+                  id="how-it-works-modal-title"
+                  className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white"
+                >
+                  How PlanaDeck Studio works
+                </h2>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  Start free for 7 days, run calm Project &amp; Product boards,
+                  and unlock lifetime access anytime.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsHowItWorksOpen(false)}
+                aria-label="Close modal"
+                className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* 3-Step How It Works */}
+            <section aria-label="How it works" className="mt-5">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                3-Step Guide
+              </div>
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {HOW_IT_WORKS.map((item) => (
+                  <div
+                    key={item.step}
+                    className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-950/60"
+                  >
+                    <div className="font-mono text-xs font-semibold text-slate-400 dark:text-slate-500">
+                      {item.step}
+                    </div>
+                    <div className="mt-1 font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      {item.title}
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                      {item.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* 3 FAQs */}
+            <section
+              aria-label="Frequently asked questions"
+              className="mt-6 border-t border-slate-200 pt-5 dark:border-slate-800"
+            >
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Frequently Asked Questions
+              </div>
+              <div className="mt-3 space-y-3">
+                {FAQS.map((faq) => (
+                  <div
+                    key={faq.question}
+                    className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950/40"
+                  >
+                    <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      {faq.question}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                      {faq.answer}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
