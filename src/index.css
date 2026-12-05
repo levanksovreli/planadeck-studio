@@ -24,6 +24,37 @@
     color: #F1F5F9;
   }
 
+  input,
+  textarea,
+  select {
+    color: #0F172A;
+    background-color: #FFFFFF;
+    caret-color: #0F172A;
+  }
+
+  .dark input,
+  .dark textarea,
+  .dark select {
+    color: #F1F5F9;
+    background-color: #0F172A;
+    caret-color: #F1F5F9;
+    color-scheme: dark;
+  }
+
+  input:-webkit-autofill,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: #0F172A;
+    box-shadow: 0 0 0 1000px #FFFFFF inset;
+  }
+
+  .dark input:-webkit-autofill,
+  .dark textarea:-webkit-autofill,
+  .dark select:-webkit-autofill {
+    -webkit-text-fill-color: #F1F5F9;
+    box-shadow: 0 0 0 1000px #0F172A inset;
+  }
+
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
   }

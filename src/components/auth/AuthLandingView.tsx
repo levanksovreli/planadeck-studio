@@ -1017,35 +1017,44 @@ export function AuthLandingView({
             </a>
           </div>
 
-          <nav aria-label="Legal" className="flex flex-wrap items-center gap-4">
+          <nav aria-label="Legal" className="flex flex-wrap items-center gap-2.5">
             {(
               [
                 { path: '/terms', label: 'Terms of Service' },
                 { path: '/privacy', label: 'Privacy Policy' },
                 { path: '/refunds', label: 'Refund Policy' },
               ] as const
-            ).map((link) => (
-              <a
-                key={link.path}
-                href={link.path}
-                onClick={(e) => {
-                  if (
-                    !onNavigateLegal ||
-                    e.metaKey ||
-                    e.ctrlKey ||
-                    e.shiftKey ||
-                    e.altKey ||
-                    e.button !== 0
-                  ) {
-                    return;
-                  }
-                  e.preventDefault();
-                  onNavigateLegal(link.path);
-                }}
-                className="underline hover:text-slate-900 dark:hover:text-white"
-              >
-                {link.label}
-              </a>
+            ).map((link, idx) => (
+              <React.Fragment key={link.path}>
+                {idx > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="text-slate-300 dark:text-slate-700"
+                  >
+                    |
+                  </span>
+                )}
+                <a
+                  href={link.path}
+                  onClick={(e) => {
+                    if (
+                      !onNavigateLegal ||
+                      e.metaKey ||
+                      e.ctrlKey ||
+                      e.shiftKey ||
+                      e.altKey ||
+                      e.button !== 0
+                    ) {
+                      return;
+                    }
+                    e.preventDefault();
+                    onNavigateLegal(link.path);
+                  }}
+                  className="underline hover:text-slate-900 dark:hover:text-white"
+                >
+                  {link.label}
+                </a>
+              </React.Fragment>
             ))}
           </nav>
         </div>

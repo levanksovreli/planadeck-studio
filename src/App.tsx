@@ -1091,7 +1091,7 @@ export default function App() {
       {/* Subtle Authenticated Workspace Footer */}
       <footer className="border-t border-slate-200/80 bg-white/60 dark:border-white/[0.08] dark:bg-slate-950/60">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-3 py-2.5 text-xs text-slate-500 sm:px-6 dark:text-slate-400">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <nav aria-label="Legal" className="flex flex-wrap items-center gap-2.5">
             <a
               href="/terms"
               onClick={(e) => {
@@ -1111,6 +1111,9 @@ export default function App() {
             >
               Terms
             </a>
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+              |
+            </span>
             <a
               href="/privacy"
               onClick={(e) => {
@@ -1130,6 +1133,9 @@ export default function App() {
             >
               Privacy
             </a>
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+              |
+            </span>
             <a
               href="/refunds"
               onClick={(e) => {
@@ -1149,7 +1155,7 @@ export default function App() {
             >
               Refunds
             </a>
-          </div>
+          </nav>
           <a
             href="mailto:support@planadeck.studio"
             className="transition-colors hover:text-slate-800 dark:hover:text-slate-200"
