@@ -161,7 +161,11 @@ export type AnalyticsChartId =
   | 'due_date_breakdown'
   | 'tag_distribution'
   | 'completion_throughput'
-  | 'status_by_priority';
+  | 'status_by_priority'
+  | 'wip_load_vs_limit'
+  | 'ticket_type_mix'
+  | 'open_ticket_aging'
+  | 'custom_field_distribution';
 
 export interface AnalyticsCardConfig {
   id: AnalyticsChartId;

@@ -2,13 +2,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   Check,
-  Columns2,
   Download,
   GripVertical,
   Image as ImageIcon,
   Plus,
   RotateCcw,
-  Square,
   X,
 } from 'lucide-react';
 import {
@@ -23,7 +21,7 @@ import {
   SCRUM_STATUSES,
   ScrumBoardData,
 } from '../../types/models';
-import { getDueDateStatus } from '../../utils/dueDate';
+import { getTodayIsoDate } from '../../utils/dueDate';
 import { useTheme } from '../../utils/theme';
 import {
   BatchChartItem,
@@ -50,6 +48,7 @@ interface NormalizedTicket {
   label: string;
   status: string;
   priority: Priority;
+  ticketType: string;
   assignee: string;
   dueDate: string | null;
   tags: string[];
@@ -57,12 +56,24 @@ interface NormalizedTicket {
   isActive: boolean;
   impact: number;
   effort: number;
+  storyPoints: number;
+  createdAt: string;
+  customValues: Record<string, string>;
 }
+
+type VisualCategory = 'Flow & Delivery' | 'Risk & Health' | 'Team & Scope';
+
+const VISUAL_CATEGORIES: VisualCategory[] = [
+  'Flow & Delivery',
+  'Risk & Health',
+  'Team & Scope',
+];
 
 interface ChartCatalogEntry {
   id: AnalyticsChartId;
   title: string;
   subtitle: string;
+  category: VisualCategory;
   defaultSpan: 1 | 2;
   kinds: BoardKind[];
 }
@@ -72,13 +83,23 @@ const CHART_CATALOG: ChartCatalogEntry[] = [
     id: 'status_distribution',
     title: 'Status Distribution',
     subtitle: 'Tickets across workflow columns',
+    category: 'Flow & Delivery',
     defaultSpan: 1,
     kinds: ['kanban', 'scrum', 'discovery', 'custom_product'],
   },
   {
-    id: 'priority_breakdown',
-    title: 'Priority Breakdown',
-    subtitle: 'High, Medium, and Low priority mix',
+    id: 'wip_load_vs_limit',
+    title: 'WIP Load vs. Limit',
+    subtitle: 'In Progress & Review counts vs. WIP limits',
+    category: 'Flow & Delivery',
+    defaultSpan: 1,
+    kinds: ['kanban', 'scrum', 'discovery', 'custom_product'],
+  },
+  {
+    id: 'completion_throughput',
+    title: 'Completion & Throughput',
+    subtitle: 'Completed vs. in-progress vs. not started',
+    category: 'Flow & Delivery',
     defaultSpan: 1,
     kinds: ['kanban', 'scrum', 'discovery', 'custom_product'],
   },
@@ -86,34 +107,71 @@ const CHART_CATALOG: ChartCatalogEntry[] = [
     id: 'sprint_burndown',
     title: 'Sprint Burndown & Progress',
     subtitle: 'Ideal vs. actual story points remaining',
-    defaultSpan: 2,
+    category: 'Flow & Delivery',
+    defaultSpan: 1,
     kinds: ['scrum'],
   },
   {
     id: 'stage_funnel',
     title: 'Validation Stage Funnel',
     subtitle: 'Progression across product stages',
+    category: 'Flow & Delivery',
     defaultSpan: 1,
     kinds: ['discovery', 'custom_product'],
+  },
+  {
+    id: 'priority_breakdown',
+    title: 'Priority Breakdown',
+    subtitle: 'High, Medium, and Low priority mix',
+    category: 'Risk & Health',
+    defaultSpan: 1,
+    kinds: ['kanban', 'scrum', 'discovery', 'custom_product'],
+  },
+  {
+    id: 'due_date_breakdown',
+    title: 'Deadline & Overdue Risk',
+    subtitle: 'Overdue, due soon (3d), upcoming, and unscheduled',
+    category: 'Risk & Health',
+    defaultSpan: 1,
+    kinds: ['kanban', 'scrum', 'discovery', 'custom_product'],
+  },
+  {
+    id: 'status_by_priority',
+    title: 'Priority by Column / Status',
+    subtitle: 'High, Medium, and Low priority per column',
+    category: 'Risk & Health',
+    defaultSpan: 1,
+    kinds: ['kanban', 'scrum', 'discovery', 'custom_product'],
+  },
+  {
+    id: 'open_ticket_aging',
+    title: 'Open Ticket Aging',
+    subtitle: 'Open tickets bucketed by age (<2d, 2–7d, 7+d)',
+    category: 'Risk & Health',
+    defaultSpan: 1,
+    kinds: ['kanban', 'scrum', 'discovery', 'custom_product'],
   },
   {
     id: 'impact_effort',
     title: 'Impact vs. Effort Matrix',
     subtitle: '2×2 prioritization quadrants',
+    category: 'Risk & Health',
     defaultSpan: 1,
     kinds: ['discovery', 'custom_product'],
   },
   {
     id: 'collaborator_workload',
     title: 'Collaborator Workload',
-    subtitle: 'Tickets assigned per collaborator',
+    subtitle: 'Open vs. completed tickets per collaborator',
+    category: 'Team & Scope',
     defaultSpan: 1,
     kinds: ['kanban', 'scrum', 'discovery', 'custom_product'],
   },
   {
-    id: 'due_date_breakdown',
-    title: 'Due Date & Overdue Breakdown',
-    subtitle: 'Overdue, due soon, on track, and unscheduled',
+    id: 'ticket_type_mix',
+    title: 'Ticket Type Mix',
+    subtitle: 'Distribution across Task, Bug, Feature, and more',
+    category: 'Team & Scope',
     defaultSpan: 1,
     kinds: ['kanban', 'scrum', 'discovery', 'custom_product'],
   },
@@ -121,21 +179,16 @@ const CHART_CATALOG: ChartCatalogEntry[] = [
     id: 'tag_distribution',
     title: 'Tag Distribution',
     subtitle: 'Most frequently used tags across tickets',
+    category: 'Team & Scope',
     defaultSpan: 1,
     kinds: ['kanban', 'scrum', 'discovery', 'custom_product'],
   },
   {
-    id: 'completion_throughput',
-    title: 'Completion & Throughput Summary',
-    subtitle: 'Completed vs. in-progress vs. not started',
+    id: 'custom_field_distribution',
+    title: 'Custom Field Distribution',
+    subtitle: 'Breakdown by custom Select or Checkbox fields',
+    category: 'Team & Scope',
     defaultSpan: 1,
-    kinds: ['kanban', 'scrum', 'discovery', 'custom_product'],
-  },
-  {
-    id: 'status_by_priority',
-    title: 'Status by Priority',
-    subtitle: 'Stacked High, Medium, and Low priority per stage',
-    defaultSpan: 2,
     kinds: ['kanban', 'scrum', 'discovery', 'custom_product'],
   },
 ];
@@ -147,7 +200,7 @@ export function getDefaultAnalyticsLayout(
     return [
       { id: 'status_distribution', span: 1 },
       { id: 'priority_breakdown', span: 1 },
-      { id: 'sprint_burndown', span: 2 },
+      { id: 'sprint_burndown', span: 1 },
     ];
   }
   if (kind === 'discovery' || kind === 'custom_product') {
@@ -168,15 +221,14 @@ const PALETTE_DARK = ['#F8FAFC', '#60A5FA', '#2DD4BF', '#FBBF24', '#94A3B8'];
 interface ChartCardProps {
   title: string;
   subtitle: string;
-  span: 1 | 2;
   canRemove: boolean;
   isDragging: boolean;
   isDropTarget: boolean;
+  headerExtra?: React.ReactNode;
   onDragStart: () => void;
   onDragOver: (e: React.DragEvent) => void;
   onDrop: (e: React.DragEvent) => void;
   onDragEnd: () => void;
-  onToggleSpan: () => void;
   onRemove: () => void;
   onExportPng: () => void;
   onExportSvg: () => void;
@@ -186,15 +238,14 @@ interface ChartCardProps {
 function ChartCard({
   title,
   subtitle,
-  span,
   canRemove,
   isDragging,
   isDropTarget,
+  headerExtra,
   onDragStart,
   onDragOver,
   onDrop,
   onDragEnd,
-  onToggleSpan,
   onRemove,
   onExportPng,
   onExportSvg,
@@ -207,16 +258,14 @@ function ChartCard({
       onDragOver={onDragOver}
       onDrop={onDrop}
       onDragEnd={onDragEnd}
-      className={`flex flex-col rounded-xl border bg-white p-5 transition-colors sm:p-6 dark:bg-slate-900 ${
-        span === 2 ? 'lg:col-span-2' : 'lg:col-span-1'
-      } ${
+      className={`flex flex-col rounded-xl border bg-white p-4 transition-colors dark:bg-slate-900 ${
         isDropTarget
           ? 'border-slate-400 ring-2 ring-slate-300/60 dark:border-slate-500 dark:ring-slate-600/50'
           : 'border-slate-200/80 dark:border-white/[0.08]'
       } ${isDragging ? 'opacity-60' : ''}`}
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-2">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 items-start gap-1.5">
           <span
             title="Drag to reorder chart"
             className="mt-0.5 cursor-grab rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 active:cursor-grabbing dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
@@ -224,33 +273,17 @@ function ChartCard({
             <GripVertical className="h-4 w-4 shrink-0" />
           </span>
           <div className="min-w-0">
-            <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <h3 className="truncate font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
               {title}
             </h3>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">
               {subtitle}
             </p>
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={onToggleSpan}
-            title={
-              span === 2
-                ? 'Switch to 1-column width'
-                : 'Expand to 2-column full width'
-            }
-            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
-          >
-            {span === 2 ? (
-              <Square className="h-3 w-3 shrink-0" />
-            ) : (
-              <Columns2 className="h-3 w-3 shrink-0" />
-            )}
-            <span>{span === 2 ? '2 cols' : '1 col'}</span>
-          </button>
+        <div className="flex shrink-0 items-center gap-1">
+          {headerExtra}
           <button
             type="button"
             onClick={onExportPng}
@@ -258,7 +291,7 @@ function ChartCard({
             className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
           >
             <ImageIcon className="h-3 w-3 shrink-0" />
-            <span>Export PNG</span>
+            <span className="hidden sm:inline">PNG</span>
           </button>
           <button
             type="button"
@@ -267,7 +300,7 @@ function ChartCard({
             className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
           >
             <Download className="h-3 w-3 shrink-0" />
-            <span>Export SVG</span>
+            <span className="hidden sm:inline">SVG</span>
           </button>
           {canRemove && (
             <button
@@ -282,7 +315,9 @@ function ChartCard({
           )}
         </div>
       </div>
-      <div className="mt-5 flex-1">{children}</div>
+      <div className="mt-3 flex h-[220px] items-center justify-center">
+        {children}
+      </div>
     </section>
   );
 }
@@ -301,6 +336,7 @@ export function BoardAnalyticsView({
   const palette = isDark ? PALETTE_DARK : PALETTE_LIGHT;
 
   const [addMenuOpen, setAddMenuOpen] = useState(false);
+  const [selectedCustomFieldId, setSelectedCustomFieldId] = useState<string>('');
   const [draggedCardId, setDraggedCardId] = useState<AnalyticsChartId | null>(
     null
   );
@@ -349,10 +385,7 @@ export function BoardAnalyticsView({
 
   const isCustomLayout = useMemo(() => {
     if (activeLayout.length !== defaultLayout.length) return true;
-    return activeLayout.some(
-      (c, i) =>
-        c.id !== defaultLayout[i]?.id || c.span !== defaultLayout[i]?.span
-    );
+    return activeLayout.some((c, i) => c.id !== defaultLayout[i]?.id);
   }, [activeLayout, defaultLayout]);
 
   const commitLayout = (next: AnalyticsCardConfig[]) => {
@@ -374,14 +407,6 @@ export function BoardAnalyticsView({
     commitLayout(activeLayout.filter((c) => c.id !== chartId));
   };
 
-  const handleToggleSpan = (chartId: AnalyticsChartId) => {
-    commitLayout(
-      activeLayout.map((c) =>
-        c.id === chartId ? { ...c, span: c.span === 2 ? 1 : 2 } : c
-      )
-    );
-  };
-
   const handleResetLayout = () => {
     commitLayout(defaultLayout);
     setAddMenuOpen(false);
@@ -401,8 +426,12 @@ export function BoardAnalyticsView({
     commitLayout(next);
   };
 
-  // Normalize all board tickets into a unified shape for live calculations
+  // Normalize all board tickets, WIP limits, and custom fields into a unified shape
   const normalized = useMemo(() => {
+    const eligibleCustomFields = (payload.data.customFields ?? []).filter(
+      (f) => f.type === 'select' || f.type === 'checkbox'
+    );
+
     if (payload.kind === 'kanban') {
       const cols = [...payload.data.columns].sort((a, b) => a.order - b.order);
       const colNameMap = new Map(cols.map((c) => [c.id, c.name]));
@@ -416,6 +445,7 @@ export function BoardAnalyticsView({
         label: t.title,
         status: colNameMap.get(t.columnId) ?? 'Unknown',
         priority: t.priority,
+        ticketType: t.ticketType?.trim() || 'Task',
         assignee: t.assignee?.trim() || 'Unassigned',
         dueDate: t.dueDate ?? null,
         tags: t.tags ?? [],
@@ -425,8 +455,20 @@ export function BoardAnalyticsView({
           (!firstCol || cols.length <= 2 || t.columnId !== firstCol.id),
         impact: ((idx * 2 + 3) % 5) + 1,
         effort: ((idx + 2) % 5) + 1,
+        storyPoints: 0,
+        createdAt: t.createdAt,
+        customValues: t.customValues ?? {},
       }));
-      return { stageOrder: cols.map((c) => c.name), items };
+      const wipColumns = cols.map((c) => ({
+        name: c.name,
+        wipLimit: c.wipLimit ?? null,
+      }));
+      return {
+        stageOrder: cols.map((c) => c.name),
+        items,
+        wipColumns,
+        eligibleCustomFields,
+      };
     }
 
     if (payload.kind === 'scrum') {
@@ -443,6 +485,7 @@ export function BoardAnalyticsView({
         label: i.title,
         status: i.status,
         priority: i.priority,
+        ticketType: i.itemType?.trim() || 'Story',
         assignee: i.assignee?.trim() || 'Unassigned',
         dueDate: i.dueDate ?? null,
         tags: i.tags ?? [],
@@ -450,8 +493,20 @@ export function BoardAnalyticsView({
         isActive: i.sprintId !== null && i.status !== doneStatus,
         impact: ((idx * 2 + 3) % 5) + 1,
         effort: ((idx + 2) % 5) + 1,
+        storyPoints: Number.isFinite(i.storyPoints) ? i.storyPoints : 0,
+        createdAt: i.createdAt,
+        customValues: i.customValues ?? {},
       }));
-      return { stageOrder: statuses, items };
+      const wipColumns = statuses.map((name) => ({
+        name,
+        wipLimit: payload.data.statusWipLimits?.[name] ?? null,
+      }));
+      return {
+        stageOrder: statuses,
+        items,
+        wipColumns,
+        eligibleCustomFields,
+      };
     }
 
     if (payload.kind === 'discovery') {
@@ -469,6 +524,7 @@ export function BoardAnalyticsView({
         label: i.problemOrOpportunity,
         status: i.status,
         priority: i.priority ?? 'Medium',
+        ticketType: 'Discovery',
         assignee: i.assignee?.trim() || 'Unassigned',
         dueDate: i.dueDate ?? null,
         tags: i.tags ?? [],
@@ -476,8 +532,20 @@ export function BoardAnalyticsView({
         isActive: i.status !== validatedStatus && i.status !== parkedStatus,
         impact: i.impact ?? ((idx * 2 + 3) % 5) + 1,
         effort: i.effort ?? ((idx + 2) % 5) + 1,
+        storyPoints: 0,
+        createdAt: i.createdAt,
+        customValues: i.customValues ?? {},
       }));
-      return { stageOrder: statuses, items };
+      const wipColumns = statuses.map((name) => ({
+        name,
+        wipLimit: payload.data.statusWipLimits?.[name] ?? null,
+      }));
+      return {
+        stageOrder: statuses,
+        items,
+        wipColumns,
+        eligibleCustomFields,
+      };
     }
 
     // custom_product
@@ -491,6 +559,7 @@ export function BoardAnalyticsView({
       label: i.title,
       status: stageMap.get(i.stageId) ?? 'Unknown',
       priority: i.priority ?? 'Medium',
+      ticketType: 'Product Item',
       assignee: i.assignee?.trim() || 'Unassigned',
       dueDate: i.dueDate ?? null,
       tags: i.tags ?? [],
@@ -500,12 +569,30 @@ export function BoardAnalyticsView({
         (!firstStage || stages.length <= 2 || i.stageId !== firstStage.id),
       impact: i.impact ?? ((idx * 2 + 3) % 5) + 1,
       effort: i.effort ?? ((idx + 2) % 5) + 1,
+      storyPoints: 0,
+      createdAt: i.createdAt,
+      customValues: i.customValues ?? {},
     }));
-    return { stageOrder: stages.map((s) => s.name), items };
+    const wipColumns = stages.map((s) => ({
+      name: s.name,
+      wipLimit: s.wipLimit ?? null,
+    }));
+    return {
+      stageOrder: stages.map((s) => s.name),
+      items,
+      wipColumns,
+      eligibleCustomFields,
+    };
   }, [payload]);
 
+  const activeCustomField = useMemo(() => {
+    const list = normalized.eligibleCustomFields;
+    if (list.length === 0) return null;
+    return list.find((f) => f.id === selectedCustomFieldId) ?? list[0];
+  }, [normalized.eligibleCustomFields, selectedCustomFieldId]);
+
   const metrics = useMemo(() => {
-    const { stageOrder, items } = normalized;
+    const { stageOrder, items, wipColumns } = normalized;
     const total = items.length;
     const completedCount = items.filter((i) => i.isCompleted).length;
     const activeCount = items.filter((i) => i.isActive).length;
@@ -519,6 +606,25 @@ export function BoardAnalyticsView({
       color: palette[idx % palette.length],
     }));
 
+    // WIP Load vs. Limit (focus on In Progress & Review, or any column with a WIP limit)
+    const matchedWipCols = wipColumns.filter((c) =>
+      /in\s*progress|review/i.test(c.name)
+    );
+    const wipSourceCols =
+      matchedWipCols.length > 0
+        ? matchedWipCols
+        : wipColumns.filter((c) => (c.wipLimit ?? 0) > 0);
+    const wipLoadBuckets = wipSourceCols.map((col) => {
+      const count = items.filter((i) => i.status === col.name).length;
+      const limit =
+        col.wipLimit && col.wipLimit > 0 ? Math.round(col.wipLimit) : null;
+      return {
+        label: col.name,
+        count,
+        limit,
+      };
+    });
+
     const priorities: Priority[] = ['High', 'Medium', 'Low'];
     const priorityColors = isDark
       ? ['#FB7185', '#FBBF24', '#94A3B8']
@@ -529,31 +635,56 @@ export function BoardAnalyticsView({
       color: priorityColors[idx],
     }));
 
-    // Collaborator Workload
-    const assigneeMap = new Map<string, number>();
+    // Collaborator Workload (Open vs. Completed + Story Points if present)
+    const assigneeMap = new Map<
+      string,
+      { open: number; completed: number; total: number; points: number }
+    >();
     items.forEach((i) => {
-      assigneeMap.set(i.assignee, (assigneeMap.get(i.assignee) ?? 0) + 1);
+      const prev = assigneeMap.get(i.assignee) ?? {
+        open: 0,
+        completed: 0,
+        total: 0,
+        points: 0,
+      };
+      if (i.isCompleted) prev.completed += 1;
+      else prev.open += 1;
+      prev.total += 1;
+      prev.points += i.storyPoints;
+      assigneeMap.set(i.assignee, prev);
     });
     const workloadBuckets = Array.from(assigneeMap.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 6)
-      .map(([label, count], idx) => ({
+      .sort((a, b) => b[1].total - a[1].total)
+      .slice(0, 5)
+      .map(([label, stats]) => ({
         label,
-        count,
-        color: palette[idx % palette.length],
+        open: stats.open,
+        completed: stats.completed,
+        total: stats.total,
+        points: stats.points,
       }));
 
-    // Due Date & Overdue Breakdown
+    // Deadline & Overdue Risk (Overdue, Due Soon <= 3 days, Upcoming > 3 days, No Due Date)
+    const now = new Date();
+    const todayIso = getTodayIsoDate(now);
+    const soonDate = new Date(now);
+    soonDate.setDate(soonDate.getDate() + 3);
+    const soonIso = getTodayIsoDate(soonDate);
+
     let overdue = 0;
     let dueSoon = 0;
-    let onTrack = 0;
+    let upcoming = 0;
     let unscheduled = 0;
     items.forEach((i) => {
-      const st = getDueDateStatus(i.dueDate);
-      if (st === 'overdue') overdue += 1;
-      else if (st === 'today') dueSoon += 1;
-      else if (st === 'upcoming') onTrack += 1;
-      else unscheduled += 1;
+      if (!i.dueDate || !/^\d{4}-\d{2}-\d{2}$/.test(i.dueDate)) {
+        unscheduled += 1;
+      } else if (i.dueDate < todayIso) {
+        overdue += 1;
+      } else if (i.dueDate <= soonIso) {
+        dueSoon += 1;
+      } else {
+        upcoming += 1;
+      }
     });
     const dueDateBuckets = [
       {
@@ -562,13 +693,13 @@ export function BoardAnalyticsView({
         color: isDark ? '#FB7185' : '#E11D48',
       },
       {
-        label: 'Due Soon',
+        label: 'Due Soon (3d)',
         count: dueSoon,
         color: isDark ? '#FBBF24' : '#D97706',
       },
       {
-        label: 'On Track',
-        count: onTrack,
+        label: 'Upcoming',
+        count: upcoming,
         color: isDark ? '#2DD4BF' : '#0D9488',
       },
       {
@@ -577,6 +708,21 @@ export function BoardAnalyticsView({
         color: isDark ? '#94A3B8' : '#64748B',
       },
     ];
+
+    // Ticket Type Mix
+    const typeMap = new Map<string, number>();
+    items.forEach((i) => {
+      const clean = i.ticketType.trim() || 'Task';
+      typeMap.set(clean, (typeMap.get(clean) ?? 0) + 1);
+    });
+    const ticketTypeBuckets = Array.from(typeMap.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .map(([label, count], idx) => ({
+        label,
+        count,
+        color: palette[idx % palette.length],
+      }));
 
     // Tag Distribution
     const tagMap = new Map<string, number>();
@@ -588,7 +734,7 @@ export function BoardAnalyticsView({
     });
     const tagBuckets = Array.from(tagMap.entries())
       .sort((a, b) => b[1] - a[1])
-      .slice(0, 6)
+      .slice(0, 5)
       .map(([label, count], idx) => ({
         label,
         count,
@@ -596,7 +742,7 @@ export function BoardAnalyticsView({
       }));
 
     // Status by Priority (stacked)
-    const statusByPriority = stageOrder.slice(0, 6).map((stageName) => {
+    const statusByPriority = stageOrder.slice(0, 5).map((stageName) => {
       const stageItems = items.filter((i) => i.status === stageName);
       return {
         label: stageName,
@@ -607,20 +753,113 @@ export function BoardAnalyticsView({
       };
     });
 
+    // Open Ticket Aging (< 2 days, 2–7 days, 7+ days)
+    const nowMs = now.getTime();
+    let lt2 = 0;
+    let d2to7 = 0;
+    let gt7 = 0;
+    let openTotal = 0;
+    items.forEach((i) => {
+      if (i.isCompleted) return;
+      openTotal += 1;
+      const createdMs = Date.parse(i.createdAt);
+      const ageDays = Number.isFinite(createdMs)
+        ? Math.max(0, (nowMs - createdMs) / 86_400_000)
+        : 0;
+      if (ageDays < 2) lt2 += 1;
+      else if (ageDays <= 7) d2to7 += 1;
+      else gt7 += 1;
+    });
+    const agingBuckets = [
+      {
+        label: '< 2 days',
+        count: lt2,
+        color: isDark ? '#2DD4BF' : '#0D9488',
+      },
+      {
+        label: '2–7 days',
+        count: d2to7,
+        color: isDark ? '#FBBF24' : '#D97706',
+      },
+      {
+        label: '7+ days',
+        count: gt7,
+        color: isDark ? '#FB7185' : '#E11D48',
+      },
+    ];
+
+    // Custom Field Distribution (for active Select or Checkbox field)
+    let customFieldBuckets: Array<{
+      label: string;
+      count: number;
+      color: string;
+    }> = [];
+    if (activeCustomField) {
+      if (activeCustomField.type === 'checkbox') {
+        let checked = 0;
+        let unchecked = 0;
+        items.forEach((i) => {
+          const val = (i.customValues[activeCustomField.id] ?? '')
+            .trim()
+            .toLowerCase();
+          if (val === 'true' || val === '1' || val === 'yes') checked += 1;
+          else unchecked += 1;
+        });
+        customFieldBuckets = [
+          {
+            label: 'Checked',
+            count: checked,
+            color: isDark ? '#60A5FA' : '#2563EB',
+          },
+          {
+            label: 'Unchecked',
+            count: unchecked,
+            color: isDark ? '#94A3B8' : '#64748B',
+          },
+        ];
+      } else {
+        const counts = new Map<string, number>();
+        activeCustomField.options.forEach((opt) => counts.set(opt, 0));
+        let unsetCount = 0;
+        items.forEach((i) => {
+          const raw = (i.customValues[activeCustomField.id] ?? '').trim();
+          if (!raw) {
+            unsetCount += 1;
+          } else {
+            counts.set(raw, (counts.get(raw) ?? 0) + 1);
+          }
+        });
+        const entries = Array.from(counts.entries()).slice(0, 4);
+        if (unsetCount > 0) {
+          entries.push(['Unset', unsetCount]);
+        }
+        customFieldBuckets = entries.map(([label, count], idx) => ({
+          label,
+          count,
+          color: palette[idx % palette.length],
+        }));
+      }
+    }
+
     return {
       total,
+      openTotal,
       completedCount,
       activeCount,
       notStartedCount,
       completedPct,
       statusBuckets,
+      wipLoadBuckets,
       priorityBuckets,
       workloadBuckets,
       dueDateBuckets,
+      ticketTypeBuckets,
       tagBuckets,
       statusByPriority,
+      agingBuckets,
+      customFieldBuckets,
     };
-  }, [normalized, palette, isDark]);
+  }, [normalized, palette, isDark, activeCustomField]);
 
   // Scrum burndown curve points
   const scrumBurndown = useMemo(() => {
@@ -725,9 +964,16 @@ export function BoardAnalyticsView({
   const trackBg = isDark ? '#1E293B' : '#F1F5F9';
   const gridLine = isDark ? '#334155' : '#E2E8F0';
 
-  const availableVisuals = CHART_CATALOG.filter((c) =>
-    c.kinds.includes(payload.kind)
-  );
+  const availableVisuals = CHART_CATALOG.filter((c) => {
+    if (!c.kinds.includes(payload.kind)) return false;
+    if (
+      c.id === 'custom_field_distribution' &&
+      normalized.eligibleCustomFields.length === 0
+    ) {
+      return false;
+    }
+    return true;
+  });
 
   const renderChartSvg = (card: AnalyticsCardConfig) => {
     switch (card.id) {
@@ -746,7 +992,7 @@ export function BoardAnalyticsView({
           <svg
             ref={(el) => setSvgRef(card.id, el)}
             viewBox="0 0 520 240"
-            className="h-auto w-full"
+            className="h-full w-full"
             role="img"
             aria-label="Status Distribution Chart"
           >
@@ -861,7 +1107,7 @@ export function BoardAnalyticsView({
           <svg
             ref={(el) => setSvgRef(card.id, el)}
             viewBox="0 0 520 240"
-            className="h-auto w-full"
+            className="h-full w-full"
             role="img"
             aria-label="Priority Breakdown Chart"
           >
@@ -928,12 +1174,12 @@ export function BoardAnalyticsView({
 
       case 'sprint_burndown': {
         if (!scrumBurndown) return null;
-        const padL = 54;
-        const padR = 30;
+        const padL = 44;
+        const padR = 22;
         const padT = 26;
-        const padB = 38;
-        const chartW = 760 - padL - padR;
-        const chartH = 240 - padT - padB;
+        const padB = 32;
+        const chartW = 540 - padL - padR;
+        const chartH = 220 - padT - padB;
         const maxY = Math.max(10, scrumBurndown.totalPoints);
         const toX = (idx: number) =>
           padL + (idx / (scrumBurndown.days.length - 1)) * chartW;
@@ -949,8 +1195,8 @@ export function BoardAnalyticsView({
         return (
           <svg
             ref={(el) => setSvgRef(card.id, el)}
-            viewBox="0 0 760 240"
-            className="h-auto w-full"
+            viewBox="0 0 540 220"
+            className="h-full w-full"
             role="img"
             aria-label="Sprint Burndown Chart"
           >
@@ -969,10 +1215,10 @@ export function BoardAnalyticsView({
                     strokeDasharray={r === 0 ? undefined : '3 3'}
                   />
                   <text
-                    x={padL - 10}
+                    x={padL - 8}
                     y={y + 4}
                     textAnchor="end"
-                    fontSize="11"
+                    fontSize="10"
                     fill={textMuted}
                   >
                     {labelVal}
@@ -996,7 +1242,7 @@ export function BoardAnalyticsView({
             <polyline
               fill="none"
               stroke={isDark ? '#60A5FA' : '#2563EB'}
-              strokeWidth="3"
+              strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
               points={actualPoints}
@@ -1006,19 +1252,19 @@ export function BoardAnalyticsView({
                 key={scrumBurndown.days[i]}
                 cx={toX(i)}
                 cy={toY(v)}
-                r={4.5}
+                r={4}
                 fill={isDark ? '#60A5FA' : '#2563EB'}
                 stroke={isDark ? '#0F172A' : '#FFFFFF'}
-                strokeWidth="2"
+                strokeWidth="1.5"
               />
             ))}
             {scrumBurndown.days.map((day, i) => (
               <text
                 key={day}
                 x={toX(i)}
-                y={240 - 12}
+                y={220 - 10}
                 textAnchor="middle"
-                fontSize="11"
+                fontSize="10"
                 fontWeight="500"
                 fill={textMuted}
               >
@@ -1026,26 +1272,26 @@ export function BoardAnalyticsView({
               </text>
             ))}
             <line
-              x1={560}
+              x1={356}
               y1={14}
-              x2={582}
+              x2={376}
               y2={14}
               stroke={textMuted}
               strokeWidth="2"
               strokeDasharray="5 3"
             />
-            <text x={588} y={18} fontSize="11" fill={textMuted}>
+            <text x={382} y={17} fontSize="10" fill={textMuted}>
               Ideal
             </text>
             <line
-              x1={638}
+              x1={424}
               y1={14}
-              x2={660}
+              x2={444}
               y2={14}
               stroke={isDark ? '#60A5FA' : '#2563EB'}
-              strokeWidth="3"
+              strokeWidth="2.5"
             />
-            <text x={666} y={18} fontSize="11" fill={textPrimary}>
+            <text x={450} y={17} fontSize="10" fill={textPrimary}>
               Actual (pts)
             </text>
           </svg>
@@ -1061,7 +1307,7 @@ export function BoardAnalyticsView({
           <svg
             ref={(el) => setSvgRef(card.id, el)}
             viewBox="0 0 520 240"
-            className="h-auto w-full"
+            className="h-full w-full"
             role="img"
             aria-label="Validation Stage Funnel Chart"
           >
@@ -1134,7 +1380,7 @@ export function BoardAnalyticsView({
           <svg
             ref={(el) => setSvgRef(card.id, el)}
             viewBox="0 0 520 260"
-            className="h-auto w-full"
+            className="h-full w-full"
             role="img"
             aria-label="Impact vs Effort 2x2 Matrix"
           >
@@ -1289,64 +1535,84 @@ export function BoardAnalyticsView({
       }
 
       case 'collaborator_workload': {
+        const openCol = isDark ? '#60A5FA' : '#2563EB';
+        const doneCol = isDark ? '#2DD4BF' : '#0D9488';
         const maxCount = Math.max(
           1,
-          ...metrics.workloadBuckets.map((b) => b.count)
+          ...metrics.workloadBuckets.map((b) => b.total)
         );
+        const barMaxW = 220;
         return (
           <svg
             ref={(el) => setSvgRef(card.id, el)}
-            viewBox="0 0 520 240"
-            className="h-auto w-full"
+            viewBox="0 0 540 220"
+            className="h-full w-full"
             role="img"
             aria-label="Collaborator Workload Chart"
           >
+            <circle cx={380} cy={12} r={4} fill={openCol} />
+            <text x={390} y={16} fontSize="10" fill={textMuted}>
+              Open
+            </text>
+            <circle cx={434} cy={12} r={4} fill={doneCol} />
+            <text x={444} y={16} fontSize="10" fill={textMuted}>
+              Completed
+            </text>
+
             {metrics.workloadBuckets.map((bucket, idx) => {
-              const y = 22 + idx * 35;
-              const barW = Math.max(
-                8,
-                Math.round((bucket.count / maxCount) * 260)
-              );
-              const pct =
-                metrics.total > 0
-                  ? Math.round((bucket.count / metrics.total) * 100)
-                  : 0;
+              const y = 32 + idx * 35;
+              const openW = Math.round((bucket.open / maxCount) * barMaxW);
+              const doneW = Math.round((bucket.completed / maxCount) * barMaxW);
+              const ptsText =
+                bucket.points > 0 ? ` · ${bucket.points} pts` : '';
               return (
                 <g key={bucket.label}>
                   <text
-                    x={130}
-                    y={y + 16}
+                    x={124}
+                    y={y + 15}
                     textAnchor="end"
-                    fontSize="12"
+                    fontSize="11"
                     fontWeight="500"
                     fill={textPrimary}
                   >
-                    {bucket.label.slice(0, 16)}
+                    {bucket.label.slice(0, 15)}
                   </text>
                   <rect
-                    x={144}
+                    x={136}
                     y={y + 4}
-                    width={260}
-                    height={16}
-                    rx={5}
+                    width={barMaxW}
+                    height={14}
+                    rx={4}
                     fill={trackBg}
                   />
-                  <rect
-                    x={144}
-                    y={y + 4}
-                    width={barW}
-                    height={16}
-                    rx={5}
-                    fill={bucket.color}
-                  />
+                  {openW > 0 && (
+                    <rect
+                      x={136}
+                      y={y + 4}
+                      width={openW}
+                      height={14}
+                      rx={2}
+                      fill={openCol}
+                    />
+                  )}
+                  {doneW > 0 && (
+                    <rect
+                      x={136 + openW}
+                      y={y + 4}
+                      width={doneW}
+                      height={14}
+                      rx={2}
+                      fill={doneCol}
+                    />
+                  )}
                   <text
-                    x={416}
-                    y={y + 16}
-                    fontSize="11"
+                    x={368}
+                    y={y + 15}
+                    fontSize="10.5"
                     fontWeight="600"
                     fill={textMuted}
                   >
-                    {bucket.count} ({pct}%)
+                    {bucket.open} open · {bucket.completed} done{ptsText}
                   </text>
                 </g>
               );
@@ -1364,7 +1630,7 @@ export function BoardAnalyticsView({
           <svg
             ref={(el) => setSvgRef(card.id, el)}
             viewBox="0 0 520 240"
-            className="h-auto w-full"
+            className="h-full w-full"
             role="img"
             aria-label="Due Date and Overdue Breakdown Chart"
           >
@@ -1435,7 +1701,7 @@ export function BoardAnalyticsView({
             <svg
               ref={(el) => setSvgRef(card.id, el)}
               viewBox="0 0 520 240"
-              className="h-auto w-full"
+              className="h-full w-full"
               role="img"
               aria-label="Tag Distribution Empty State"
             >
@@ -1476,7 +1742,7 @@ export function BoardAnalyticsView({
           <svg
             ref={(el) => setSvgRef(card.id, el)}
             viewBox="0 0 520 240"
-            className="h-auto w-full"
+            className="h-full w-full"
             role="img"
             aria-label="Tag Distribution Chart"
           >
@@ -1562,7 +1828,7 @@ export function BoardAnalyticsView({
           <svg
             ref={(el) => setSvgRef(card.id, el)}
             viewBox="0 0 520 240"
-            className="h-auto w-full"
+            className="h-full w-full"
             role="img"
             aria-label="Completion and Throughput Summary Chart"
           >
@@ -1675,88 +1941,87 @@ export function BoardAnalyticsView({
           1,
           ...metrics.statusByPriority.map((s) => s.total)
         );
-        const barMaxW = 420;
+        const barMaxW = 240;
         return (
           <svg
             ref={(el) => setSvgRef(card.id, el)}
-            viewBox="0 0 760 240"
-            className="h-auto w-full"
+            viewBox="0 0 540 220"
+            className="h-full w-full"
             role="img"
-            aria-label="Status by Priority Stacked Chart"
+            aria-label="Priority by Column and Status Chart"
           >
-            {/* Legend */}
-            <circle cx={490} cy={14} r={4.5} fill={highCol} />
-            <text x={500} y={18} fontSize="11" fill={textMuted}>
+            <circle cx={330} cy={12} r={4} fill={highCol} />
+            <text x={339} y={16} fontSize="10" fill={textMuted}>
               High
             </text>
-            <circle cx={555} cy={14} r={4.5} fill={medCol} />
-            <text x={565} y={18} fontSize="11" fill={textMuted}>
+            <circle cx={382} cy={12} r={4} fill={medCol} />
+            <text x={391} y={16} fontSize="10" fill={textMuted}>
               Medium
             </text>
-            <circle cx={635} cy={14} r={4.5} fill={lowCol} />
-            <text x={645} y={18} fontSize="11" fill={textMuted}>
+            <circle cx={448} cy={12} r={4} fill={lowCol} />
+            <text x={457} y={16} fontSize="10" fill={textMuted}>
               Low
             </text>
 
             {metrics.statusByPriority.map((row, idx) => {
-              const y = 38 + idx * 32;
+              const y = 32 + idx * 35;
               const highW = Math.round((row.high / maxTotal) * barMaxW);
               const medW = Math.round((row.medium / maxTotal) * barMaxW);
               const lowW = Math.round((row.low / maxTotal) * barMaxW);
               return (
                 <g key={row.label}>
                   <text
-                    x={160}
+                    x={124}
                     y={y + 15}
                     textAnchor="end"
-                    fontSize="12"
+                    fontSize="11"
                     fontWeight="500"
                     fill={textPrimary}
                   >
-                    {row.label.slice(0, 18)}
+                    {row.label.slice(0, 16)}
                   </text>
                   <rect
-                    x={175}
-                    y={y + 3}
+                    x={136}
+                    y={y + 4}
                     width={barMaxW}
-                    height={16}
+                    height={14}
                     rx={4}
                     fill={trackBg}
                   />
                   {highW > 0 && (
                     <rect
-                      x={175}
-                      y={y + 3}
+                      x={136}
+                      y={y + 4}
                       width={highW}
-                      height={16}
+                      height={14}
                       rx={2}
                       fill={highCol}
                     />
                   )}
                   {medW > 0 && (
                     <rect
-                      x={175 + highW}
-                      y={y + 3}
+                      x={136 + highW}
+                      y={y + 4}
                       width={medW}
-                      height={16}
+                      height={14}
                       rx={2}
                       fill={medCol}
                     />
                   )}
                   {lowW > 0 && (
                     <rect
-                      x={175 + highW + medW}
-                      y={y + 3}
+                      x={136 + highW + medW}
+                      y={y + 4}
                       width={lowW}
-                      height={16}
+                      height={14}
                       rx={2}
                       fill={lowCol}
                     />
                   )}
                   <text
-                    x={612}
+                    x={388}
                     y={y + 15}
-                    fontSize="11"
+                    fontSize="10.5"
                     fontWeight="600"
                     fill={textMuted}
                   >
@@ -1768,11 +2033,464 @@ export function BoardAnalyticsView({
           </svg>
         );
       }
+
+      case 'wip_load_vs_limit': {
+        if (metrics.wipLoadBuckets.length === 0) {
+          return (
+            <svg
+              ref={(el) => setSvgRef(card.id, el)}
+              viewBox="0 0 540 220"
+              className="h-full w-full"
+              role="img"
+              aria-label="WIP Load vs Limit Empty State"
+            >
+              <rect
+                x={24}
+                y={24}
+                width={492}
+                height={172}
+                rx={12}
+                fill="none"
+                stroke={gridLine}
+                strokeDasharray="6 4"
+              />
+              <text
+                x={270}
+                y={104}
+                textAnchor="middle"
+                fontSize="13"
+                fontWeight="600"
+                fill={textPrimary}
+              >
+                No WIP columns configured
+              </text>
+              <text
+                x={270}
+                y={126}
+                textAnchor="middle"
+                fontSize="11"
+                fill={textMuted}
+              >
+                Configure WIP limits for In Progress or Review in Board Settings.
+              </text>
+            </svg>
+          );
+        }
+
+        const maxScale = Math.max(
+          1,
+          ...metrics.wipLoadBuckets.map((b) =>
+            Math.max(b.count, b.limit ?? 0)
+          )
+        );
+        const barMaxW = 250;
+        const okCol = isDark ? '#60A5FA' : '#2563EB';
+        const warnCol = isDark ? '#FBBF24' : '#D97706';
+        const overCol = isDark ? '#FB7185' : '#E11D48';
+
+        return (
+          <svg
+            ref={(el) => setSvgRef(card.id, el)}
+            viewBox="0 0 540 220"
+            className="h-full w-full"
+            role="img"
+            aria-label="WIP Load vs Limit Chart"
+          >
+            <circle cx={310} cy={12} r={4} fill={okCol} />
+            <text x={320} y={16} fontSize="10" fill={textMuted}>
+              Under
+            </text>
+            <circle cx={372} cy={12} r={4} fill={warnCol} />
+            <text x={382} y={16} fontSize="10" fill={textMuted}>
+              At Limit
+            </text>
+            <circle cx={444} cy={12} r={4} fill={overCol} />
+            <text x={454} y={16} fontSize="10" fill={textMuted}>
+              Over
+            </text>
+
+            {metrics.wipLoadBuckets.slice(0, 4).map((bucket, idx) => {
+              const y = 44 + idx * 42;
+              const barW =
+                bucket.count > 0
+                  ? Math.max(8, Math.round((bucket.count / maxScale) * barMaxW))
+                  : 0;
+              const limitX =
+                bucket.limit !== null
+                  ? 136 + Math.round((bucket.limit / maxScale) * barMaxW)
+                  : null;
+              const barColor =
+                bucket.limit === null
+                  ? okCol
+                  : bucket.count > bucket.limit
+                    ? overCol
+                    : bucket.count === bucket.limit
+                      ? warnCol
+                      : okCol;
+              const statusText =
+                bucket.limit !== null
+                  ? `${bucket.count} / ${bucket.limit} WIP`
+                  : `${bucket.count} (no limit)`;
+
+              return (
+                <g key={bucket.label}>
+                  <text
+                    x={124}
+                    y={y + 15}
+                    textAnchor="end"
+                    fontSize="12"
+                    fontWeight="500"
+                    fill={textPrimary}
+                  >
+                    {bucket.label.slice(0, 16)}
+                  </text>
+                  <rect
+                    x={136}
+                    y={y + 3}
+                    width={barMaxW}
+                    height={16}
+                    rx={5}
+                    fill={trackBg}
+                  />
+                  {barW > 0 && (
+                    <rect
+                      x={136}
+                      y={y + 3}
+                      width={barW}
+                      height={16}
+                      rx={5}
+                      fill={barColor}
+                    />
+                  )}
+                  {limitX !== null && (
+                    <line
+                      x1={limitX}
+                      y1={y - 2}
+                      x2={limitX}
+                      y2={y + 24}
+                      stroke={textPrimary}
+                      strokeWidth="2"
+                      strokeDasharray="3 2"
+                    />
+                  )}
+                  <text
+                    x={398}
+                    y={y + 15}
+                    fontSize="11"
+                    fontWeight="600"
+                    fill={
+                      bucket.limit !== null && bucket.count > bucket.limit
+                        ? overCol
+                        : textMuted
+                    }
+                  >
+                    {statusText}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        );
+      }
+
+      case 'ticket_type_mix': {
+        const maxCount = Math.max(
+          1,
+          ...metrics.ticketTypeBuckets.map((b) => b.count)
+        );
+        return (
+          <svg
+            ref={(el) => setSvgRef(card.id, el)}
+            viewBox="0 0 540 220"
+            className="h-full w-full"
+            role="img"
+            aria-label="Ticket Type Mix Chart"
+          >
+            {metrics.ticketTypeBuckets.map((bucket, idx) => {
+              const y = 18 + idx * 33;
+              const barW = Math.max(
+                8,
+                Math.round((bucket.count / maxCount) * 260)
+              );
+              const pct =
+                metrics.total > 0
+                  ? Math.round((bucket.count / metrics.total) * 100)
+                  : 0;
+              return (
+                <g key={bucket.label}>
+                  <text
+                    x={124}
+                    y={y + 15}
+                    textAnchor="end"
+                    fontSize="11.5"
+                    fontWeight="500"
+                    fill={textPrimary}
+                  >
+                    {bucket.label.slice(0, 16)}
+                  </text>
+                  <rect
+                    x={136}
+                    y={y + 3}
+                    width={260}
+                    height={15}
+                    rx={5}
+                    fill={trackBg}
+                  />
+                  <rect
+                    x={136}
+                    y={y + 3}
+                    width={barW}
+                    height={15}
+                    rx={5}
+                    fill={bucket.color}
+                  />
+                  <text
+                    x={408}
+                    y={y + 15}
+                    fontSize="11"
+                    fontWeight="600"
+                    fill={textMuted}
+                  >
+                    {bucket.count} ({pct}%)
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        );
+      }
+
+      case 'open_ticket_aging': {
+        if (metrics.openTotal === 0) {
+          return (
+            <svg
+              ref={(el) => setSvgRef(card.id, el)}
+              viewBox="0 0 540 220"
+              className="h-full w-full"
+              role="img"
+              aria-label="Open Ticket Aging Empty State"
+            >
+              <rect
+                x={24}
+                y={24}
+                width={492}
+                height={172}
+                rx={12}
+                fill="none"
+                stroke={gridLine}
+                strokeDasharray="6 4"
+              />
+              <text
+                x={270}
+                y={104}
+                textAnchor="middle"
+                fontSize="13"
+                fontWeight="600"
+                fill={textPrimary}
+              >
+                No open tickets
+              </text>
+              <text
+                x={270}
+                y={126}
+                textAnchor="middle"
+                fontSize="11"
+                fill={textMuted}
+              >
+                All tickets on this board are currently completed.
+              </text>
+            </svg>
+          );
+        }
+
+        const maxCount = Math.max(
+          1,
+          ...metrics.agingBuckets.map((b) => b.count)
+        );
+        return (
+          <svg
+            ref={(el) => setSvgRef(card.id, el)}
+            viewBox="0 0 540 220"
+            className="h-full w-full"
+            role="img"
+            aria-label="Open Ticket Aging Chart"
+          >
+            {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
+              const y = 172 - ratio * 130;
+              return (
+                <line
+                  key={ratio}
+                  x1={50}
+                  y1={y}
+                  x2={495}
+                  y2={y}
+                  stroke={gridLine}
+                  strokeWidth="1"
+                  strokeDasharray={ratio === 0 ? undefined : '3 3'}
+                />
+              );
+            })}
+            {metrics.agingBuckets.map((bucket, idx) => {
+              const barW = 74;
+              const x = 96 + idx * 138;
+              const barH = Math.round((bucket.count / maxCount) * 130);
+              const y = 172 - barH;
+              const pct =
+                metrics.openTotal > 0
+                  ? Math.round((bucket.count / metrics.openTotal) * 100)
+                  : 0;
+              return (
+                <g key={bucket.label}>
+                  <rect
+                    x={x}
+                    y={barH > 0 ? y : 170}
+                    width={barW}
+                    height={barH > 0 ? barH : 2}
+                    rx={6}
+                    fill={bucket.color}
+                  />
+                  <text
+                    x={x + barW / 2}
+                    y={(barH > 0 ? y : 170) - 8}
+                    textAnchor="middle"
+                    fontSize="11.5"
+                    fontWeight="700"
+                    fill={textPrimary}
+                  >
+                    {bucket.count} ({pct}%)
+                  </text>
+                  <text
+                    x={x + barW / 2}
+                    y={196}
+                    textAnchor="middle"
+                    fontSize="11.5"
+                    fontWeight="600"
+                    fill={textMuted}
+                  >
+                    {bucket.label}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        );
+      }
+
+      case 'custom_field_distribution': {
+        if (!activeCustomField || metrics.customFieldBuckets.length === 0) {
+          return (
+            <svg
+              ref={(el) => setSvgRef(card.id, el)}
+              viewBox="0 0 540 220"
+              className="h-full w-full"
+              role="img"
+              aria-label="Custom Field Distribution Empty State"
+            >
+              <rect
+                x={24}
+                y={24}
+                width={492}
+                height={172}
+                rx={12}
+                fill="none"
+                stroke={gridLine}
+                strokeDasharray="6 4"
+              />
+              <text
+                x={270}
+                y={104}
+                textAnchor="middle"
+                fontSize="13"
+                fontWeight="600"
+                fill={textPrimary}
+              >
+                No Select or Checkbox custom fields
+              </text>
+              <text
+                x={270}
+                y={126}
+                textAnchor="middle"
+                fontSize="11"
+                fill={textMuted}
+              >
+                Add a Select or Checkbox custom field in List view to chart it here.
+              </text>
+            </svg>
+          );
+        }
+
+        const maxCount = Math.max(
+          1,
+          ...metrics.customFieldBuckets.map((b) => b.count)
+        );
+        return (
+          <svg
+            ref={(el) => setSvgRef(card.id, el)}
+            viewBox="0 0 540 220"
+            className="h-full w-full"
+            role="img"
+            aria-label={`Custom Field Distribution: ${activeCustomField.name}`}
+          >
+            {metrics.customFieldBuckets.map((bucket, idx) => {
+              const y = 20 + idx * 36;
+              const barW =
+                bucket.count > 0
+                  ? Math.max(8, Math.round((bucket.count / maxCount) * 260))
+                  : 0;
+              const pct =
+                metrics.total > 0
+                  ? Math.round((bucket.count / metrics.total) * 100)
+                  : 0;
+              return (
+                <g key={bucket.label}>
+                  <text
+                    x={124}
+                    y={y + 15}
+                    textAnchor="end"
+                    fontSize="11.5"
+                    fontWeight="500"
+                    fill={textPrimary}
+                  >
+                    {bucket.label.slice(0, 16)}
+                  </text>
+                  <rect
+                    x={136}
+                    y={y + 3}
+                    width={260}
+                    height={15}
+                    rx={5}
+                    fill={trackBg}
+                  />
+                  {barW > 0 && (
+                    <rect
+                      x={136}
+                      y={y + 3}
+                      width={barW}
+                      height={15}
+                      rx={5}
+                      fill={bucket.color}
+                    />
+                  )}
+                  <text
+                    x={408}
+                    y={y + 15}
+                    fontSize="11"
+                    fontWeight="600"
+                    fill={textMuted}
+                  >
+                    {bucket.count} ({pct}%)
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        );
+      }
     }
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Top Action Bar & Visual Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -1780,8 +2498,8 @@ export function BoardAnalyticsView({
             Analytics &amp; Presentation Diagrams
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Drag cards to reorder, toggle 1-col/2-col widths, or export PNG (2x)
-            and SVG slides.
+            Drag cards to reorder, add visuals, or export PNG (2x) and SVG
+            slides.
           </p>
         </div>
 
@@ -1799,40 +2517,52 @@ export function BoardAnalyticsView({
               </button>
 
               {addMenuOpen && (
-                <div className="absolute right-0 z-30 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
-                  <div className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                    Available Charts
-                  </div>
-                  <div className="mt-1 space-y-1">
-                    {availableVisuals.map((visual) => {
-                      const isActive = activeLayout.some(
-                        (c) => c.id === visual.id
-                      );
-                      return (
-                        <button
-                          key={visual.id}
-                          type="button"
-                          disabled={isActive}
-                          onClick={() => handleAddVisual(visual.id)}
-                          className={`flex w-full items-start justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
-                            isActive
-                              ? 'cursor-default bg-slate-50 text-slate-400 dark:bg-slate-800/50 dark:text-slate-500'
-                              : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white'
-                          }`}
-                        >
-                          <div className="min-w-0">
-                            <div className="font-medium">{visual.title}</div>
-                            <div className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">
-                              {visual.subtitle}
-                            </div>
-                          </div>
-                          {isActive && (
-                            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
+                <div className="absolute right-0 z-30 mt-2 max-h-[420px] w-80 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                  {VISUAL_CATEGORIES.map((category) => {
+                    const categoryItems = availableVisuals.filter(
+                      (v) => v.category === category
+                    );
+                    if (categoryItems.length === 0) return null;
+                    return (
+                      <div key={category} className="mb-2 last:mb-0">
+                        <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                          {category}
+                        </div>
+                        <div className="space-y-0.5">
+                          {categoryItems.map((visual) => {
+                            const isActive = activeLayout.some(
+                              (c) => c.id === visual.id
+                            );
+                            return (
+                              <button
+                                key={visual.id}
+                                type="button"
+                                disabled={isActive}
+                                onClick={() => handleAddVisual(visual.id)}
+                                className={`flex w-full items-start justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
+                                  isActive
+                                    ? 'cursor-default bg-slate-50 text-slate-400 dark:bg-slate-800/50 dark:text-slate-500'
+                                    : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white'
+                                }`}
+                              >
+                                <div className="min-w-0">
+                                  <div className="font-medium">
+                                    {visual.title}
+                                  </div>
+                                  <div className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">
+                                    {visual.subtitle}
+                                  </div>
+                                </div>
+                                {isActive && (
+                                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -1870,7 +2600,7 @@ export function BoardAnalyticsView({
 
       {/* Top-level summary KPIs */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-200/80 bg-white p-5 dark:border-white/[0.08] dark:bg-slate-900">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-4 dark:border-white/[0.08] dark:bg-slate-900">
           <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Total Items
           </div>
@@ -1878,7 +2608,7 @@ export function BoardAnalyticsView({
             {metrics.total}
           </div>
         </div>
-        <div className="rounded-xl border border-slate-200/80 bg-white p-5 dark:border-white/[0.08] dark:bg-slate-900">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-4 dark:border-white/[0.08] dark:bg-slate-900">
           <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Completed %
           </div>
@@ -1886,7 +2616,7 @@ export function BoardAnalyticsView({
             {metrics.completedPct}%
           </div>
         </div>
-        <div className="rounded-xl border border-slate-200/80 bg-white p-5 dark:border-white/[0.08] dark:bg-slate-900">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-4 dark:border-white/[0.08] dark:bg-slate-900">
           <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Active / In-Progress
           </div>
@@ -1896,27 +2626,46 @@ export function BoardAnalyticsView({
         </div>
       </div>
 
-      {/* Reorderable, Resizable Charts Grid */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {/* Reorderable Compact Charts Grid */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {activeLayout.map((card) => {
           const meta = CHART_CATALOG.find((c) => c.id === card.id);
           if (!meta) return null;
           const dynamicSubtitle =
             card.id === 'sprint_burndown' && scrumBurndown
               ? `${scrumBurndown.donePoints} of ${scrumBurndown.totalPoints} story points completed (${scrumBurndown.remainingPoints} remaining)`
-              : meta.subtitle;
+              : card.id === 'custom_field_distribution' && activeCustomField
+                ? `Field: ${activeCustomField.name}`
+                : meta.subtitle;
+
+          const customFieldPicker =
+            card.id === 'custom_field_distribution' &&
+            normalized.eligibleCustomFields.length > 1 ? (
+              <select
+                aria-label="Select custom field"
+                value={activeCustomField?.id ?? ''}
+                onChange={(e) => setSelectedCustomFieldId(e.target.value)}
+                className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 focus:border-slate-400 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                {normalized.eligibleCustomFields.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name}
+                  </option>
+                ))}
+              </select>
+            ) : undefined;
 
           return (
             <ChartCard
               key={card.id}
               title={meta.title}
               subtitle={dynamicSubtitle}
-              span={card.span}
               canRemove={Boolean(onUpdateLayout) && activeLayout.length > 1}
               isDragging={draggedCardId === card.id}
               isDropTarget={
                 dragOverCardId === card.id && draggedCardId !== card.id
               }
+              headerExtra={customFieldPicker}
               onDragStart={() => setDraggedCardId(card.id)}
               onDragOver={(e) => {
                 e.preventDefault();
@@ -1936,7 +2685,6 @@ export function BoardAnalyticsView({
                 setDraggedCardId(null);
                 setDragOverCardId(null);
               }}
-              onToggleSpan={() => handleToggleSpan(card.id)}
               onRemove={() => handleRemoveVisual(card.id)}
               onExportPng={() =>
                 handleExportSingle(card.id, meta.title, 'png')
