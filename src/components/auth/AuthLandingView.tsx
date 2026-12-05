@@ -1126,6 +1126,7 @@ export function AuthLandingView({
                               <input
                                 id="signup-accept-legal"
                                 type="checkbox"
+                                required
                                 checked={acceptedLegal}
                                 aria-required="true"
                                 aria-invalid={Boolean(
@@ -1149,7 +1150,7 @@ export function AuthLandingView({
                                   onClick={(e) =>
                                     handleLegalLinkClick(e, '/terms')
                                   }
-                                  className="whitespace-nowrap font-medium text-slate-900 hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
+                                  className="whitespace-nowrap font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
                                 >
                                   Terms of Service
                                 </a>{' '}
@@ -1159,7 +1160,7 @@ export function AuthLandingView({
                                   onClick={(e) =>
                                     handleLegalLinkClick(e, '/privacy')
                                   }
-                                  className="whitespace-nowrap font-medium text-slate-900 hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
+                                  className="whitespace-nowrap font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
                                 >
                                   Privacy Policy
                                 </a>
@@ -1178,7 +1179,9 @@ export function AuthLandingView({
 
                         <button
                           type="submit"
-                          disabled={isSubmitting || !registrationEnabled}
+                          disabled={
+                            !acceptedLegal || isSubmitting || !registrationEnabled
+                          }
                           className="mt-2 w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
                         >
                           {isSubmitting

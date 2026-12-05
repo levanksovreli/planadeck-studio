@@ -120,115 +120,75 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  1. Binding Agreement &amp; Contact
+                  1. Scope &amp; Solo MVP Service
                 </h2>
                 <p>
                   PlanaDeck Studio (&ldquo;Service&rdquo;) operates from{' '}
-                  <strong>Tbilisi, Georgia</strong>. You can reach us at{' '}
+                  <strong>Tbilisi, Georgia</strong>. Contact:{' '}
                   <a
                     href="mailto:support@planadeck.studio"
-                    className="font-medium text-slate-900 hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
+                    className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     support@planadeck.studio
                   </a>
-                  .
-                </p>
-                <p>
-                  By registering an account, checking the agreement box, or
-                  accessing PlanaDeck Studio, you enter into a binding agreement
-                  governed by these Terms of Service and our{' '}
+                  . By registering an account, checking the agreement box, or
+                  accessing the Service, you agree to these Terms of Service and
+                  our{' '}
                   <a
                     href="/privacy"
                     onClick={(e) => handleLinkClick(e, '/privacy')}
-                    className="font-medium text-slate-900 hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
+                    className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     Privacy Policy
                   </a>
                   .
                 </p>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  2. Eligibility &amp; Account Responsibility
-                </h2>
                 <p>
                   You must be at least 18 years old (or the age of legal
-                  majority in your jurisdiction) and legally capable of entering
-                  into a binding contract to use the Service. The current live
-                  MVP launch is available exclusively for individual{' '}
-                  <strong>Solo</strong> accounts; multi-user{' '}
-                  <strong>Company / Team</strong> workspaces are currently{' '}
-                  <strong>Coming Soon</strong>.
-                </p>
-                <p>
-                  You are responsible for maintaining the confidentiality of your
-                  login credentials, providing accurate registration details, and
-                  all activity occurring under your account or workspace.
-                  Individual credentials may not be shared across multiple
-                  people to circumvent seat limits.
-                </p>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  3. 7-Day Free Trial
-                </h2>
-                <p>
-                  Every new account includes a <strong>7-day free trial</strong>{' '}
-                  beginning at account registration, with no upfront payment
-                  method required. During the 7-day trial, you have full access
-                  to create and edit boards, tickets, sprints, discovery items,
-                  analytics, and CSV exports.
-                </p>
-                <p>
-                  You will never be automatically billed at the end of your
-                  trial. If you choose not to purchase a license after the
-                  trial, creating and editing boards or items is paused while
-                  your existing boards remain viewable and exportable to CSV.
-                </p>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  4. One-Time Lifetime License &amp; Payments
-                </h2>
-                <p>
-                  Continued creation and editing after the 7-day free trial
-                  requires purchasing a one-time Lifetime License (plus any
-                  applicable local sales tax or VAT calculated and collected at
-                  checkout) with <strong>no recurring subscription fees</strong>.
-                  The available live MVP plan is{' '}
-                  <strong>Solo ($49 for 1 user)</strong>, covering unlimited
-                  boards across Project Management (Kanban with customizable
-                  columns, analytics &amp; CSV export; Scrum backlog &amp; sprint
-                  planning) and Product Management (Discovery &amp; custom
-                  workflows), plus unlimited CSV exports.{' '}
-                  <strong>Company / Team</strong> multi-user plans (including
-                  Team and Advance seat expansion tiers) are currently{' '}
+                  majority in your jurisdiction) to use the Service. The current
+                  live MVP launch is available exclusively for individual{' '}
+                  <strong>Solo</strong> accounts (1 user per account);
+                  multi-user <strong>Company / Team</strong> plans are currently{' '}
                   <strong>Coming Soon</strong> and are not yet available for
-                  purchase.
+                  registration or purchase.
                 </p>
                 <p>
-                  <strong>Merchant of Record Reseller:</strong> All payments,
-                  tax calculation, invoicing, and receipts are processed by our{' '}
-                  <strong>Merchant of Record reseller</strong>, who acts as the
-                  authorized reseller of PlanaDeck Studio licenses. PlanaDeck
-                  Studio never receives or stores your raw payment card details.
-                </p>
-                <p>
-                  <strong>Active Service Lifetime &amp; Seat Limits:</strong>{' '}
+                  Every new Solo account includes a{' '}
+                  <strong>7-day free trial</strong> beginning at registration
+                  with no upfront payment method required. Continued creation
+                  and editing after the trial requires purchasing a one-time{' '}
+                  <strong>Solo Lifetime License ($49)</strong> with{' '}
+                  <strong>no recurring subscription fees</strong>.
                   &ldquo;Lifetime&rdquo; refers strictly to the{' '}
                   <strong>active commercial service lifetime</strong> of
-                  PlanaDeck Studio, tied to your account&rsquo;s seat limit, and not
-                  to the personal lifetime of the purchaser or an unconditional
-                  guarantee of perpetual availability.
+                  PlanaDeck Studio and not to the personal lifetime of the
+                  purchaser or an unconditional guarantee of perpetual
+                  availability. If you do not purchase a license after the
+                  trial, editing is paused while your existing boards remain
+                  viewable and exportable to CSV.
                 </p>
               </section>
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  5. Acceptable Use, Prohibited Behavior &amp; Termination
+                  2. Payments &amp; Merchant of Record
+                </h2>
+                <p>
+                  All payments, applicable local sales tax or VAT calculation,
+                  invoicing, and receipts are processed by{' '}
+                  <strong>Paddle.com</strong>, acting as our Merchant of Record,
+                  and are governed by{' '}
+                  <strong>Paddle&rsquo;s Buyer Terms</strong>. PlanaDeck Studio
+                  never receives or stores your raw payment card numbers, CVV
+                  codes, or bank account details. Nothing in these Terms limits
+                  mandatory statutory consumer rights that apply where required
+                  by law.
+                </p>
+              </section>
+
+              <section className="space-y-2">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+                  3. Acceptable Use &amp; Immediate Suspension
                 </h2>
                 <p>
                   You agree to use PlanaDeck Studio lawfully and responsibly.
@@ -236,122 +196,107 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 </p>
                 <ul className="list-disc space-y-1.5 pl-5">
                   <li>
-                    Upload, store, or transmit content that is unlawful,
-                    fraudulent, defamatory, infringing on third-party
-                    intellectual property, or malicious (including malware or
-                    phishing links);
+                    Use the Service for any illegal purpose or upload unlawful,
+                    fraudulent, infringing, or malicious content (including
+                    malware or phishing links);
                   </li>
                   <li>
-                    Store{' '}
-                    <strong>
-                      regulated sensitive, medical, or payment-card data
-                    </strong>{' '}
-                    in free-text fields or attachments (including protected
-                    health/medical records, raw credit/debit card numbers or CVV
-                    codes, bank account credentials, or government-issued
-                    identification numbers);
+                    Store regulated sensitive, medical, or payment-card data
+                    (such as protected health records, raw card numbers/CVVs,
+                    or government IDs) in free-text fields or attachments;
                   </li>
                   <li>
-                    Attempt to disrupt, scrape, overload, probe, bypass access
-                    controls or Row-Level Security, share credentials to evade
-                    seat limits, or reverse-engineer the Service or its
-                    underlying infrastructure.
+                    Scrape, overload, probe, bypass access controls or
+                    Row-Level Security, or reverse-engineer the Service or its
+                    underlying infrastructure;
+                  </li>
+                  <li>
+                    Share individual login credentials across multiple people on
+                    a Solo account, or engage in abusive, harassing, or
+                    fraudulent conduct.
                   </li>
                 </ul>
                 <p>
-                  <strong>User Content, Attachments &amp; External Links:</strong>{' '}
-                  You are solely responsible for all content, uploaded
-                  attachments, and external links in your workspace. PlanaDeck
-                  Studio does not review, endorse, or assume liability for
-                  third-party websites or resources linked from your tickets.
-                </p>
-                <p>
-                  <strong>Suspension &amp; Termination:</strong> We reserve the
-                  right to suspend or permanently terminate accounts that
-                  materially violate these Terms, engage in abusive or
-                  fraudulent activity, or threaten the security or stability of
-                  the Service, with or without prior notice depending on
-                  severity.
+                  We reserve the right to{' '}
+                  <strong>immediately suspend or terminate</strong> accounts
+                  that violate these Terms, abuse the Service, or threaten the
+                  security or stability of PlanaDeck Studio, with or without
+                  prior notice.
                 </p>
               </section>
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  6. Intellectual Property Ownership
+                  4. User Data &amp; Backup Responsibility
                 </h2>
                 <p>
-                  <strong>Your Content:</strong> You retain full ownership of all
-                  workspace names, board structures, tickets, sprint data,
-                  discovery notes, custom fields, attachments, and exported CSV
-                  files you create in PlanaDeck Studio. You grant us only the
-                  limited technical license necessary to host, store, process,
-                  back up, and display your content to you and your authorized
-                  workspace collaborators.
+                  You retain full ownership of all workspace names, boards,
+                  tickets, sprint items, discovery notes, attachments, and
+                  exported CSV files you create in PlanaDeck Studio. You grant
+                  us only the limited technical license necessary to host,
+                  store, process, and display your content back to you.
                 </p>
                 <p>
-                  <strong>Our Platform:</strong> PlanaDeck Studio retains all
-                  rights, title, and interest in and to the PlanaDeck Studio
-                  platform, source code, algorithms, interface design,
-                  documentation, trademarks, and branding.
+                  You are solely responsible for maintaining periodic backups of
+                  your workspace data using the built-in{' '}
+                  <strong>Download My Data (CSV)</strong> export tool. PlanaDeck
+                  Studio retains all rights, title, and interest in and to the
+                  platform, source code, interface design, and branding.
                 </p>
               </section>
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  7. Service Availability, Warranty Disclaimer &amp; Limitation of Liability
+                  5. Disclaimer of Warranties
                 </h2>
                 <p>
-                  <strong>No Guarantee of Uninterrupted Uptime:</strong> While
-                  we strive for high reliability, PlanaDeck Studio is provided
-                  on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis
-                  without any SLA or warranty of uninterrupted, error-free, or
-                  permanent uptime. Maintenance, third-party infrastructure
-                  outages, or force majeure events may temporarily affect
-                  access. Should PlanaDeck Studio ever be discontinued, we will
-                  provide reasonable advance notice (at least 60 days where
-                  practicable) so you can export your data via CSV. We strongly
-                  encourage periodic CSV backups of critical project data.
+                  TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, PLANADECK
+                  STUDIO IS PROVIDED ON AN{' '}
+                  <strong>&ldquo;AS-IS&rdquo;</strong> AND{' '}
+                  <strong>&ldquo;AS-AVAILABLE&rdquo;</strong> BASIS WITHOUT
+                  WARRANTIES OF ANY KIND, WHETHER EXPRESS, IMPLIED, OR
+                  STATUTORY, INCLUDING IMPLIED WARRANTIES OF MERCHANTABILITY,
+                  FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, OR
+                  UNINTERRUPTED, ERROR-FREE UPTIME.
                 </p>
+              </section>
+
+              <section className="space-y-2">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+                  6. Limitation of Liability
+                </h2>
                 <p>
-                  <strong>Disclaimer &amp; Liability Cap:</strong> To the
-                  fullest extent permitted by applicable law, we disclaim all
-                  implied warranties of merchantability, fitness for a
-                  particular purpose, and non-infringement. PlanaDeck Studio
-                  shall not be liable for any indirect, incidental, special,
-                  consequential, data-loss, or lost-profit damages. Our total
-                  aggregate
-                  liability for all claims arising out of or relating to the
-                  Service is strictly{' '}
+                  TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, PLANADECK
+                  STUDIO SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL,
+                  SPECIAL, CONSEQUENTIAL, DATA-LOSS, OR LOST-PROFIT DAMAGES
+                  ARISING OUT OF OR RELATING TO THE SERVICE. OUR TOTAL AGGREGATE
+                  LIABILITY FOR ALL CLAIMS IS STRICTLY{' '}
                   <strong>
-                    capped at the amount you actually paid for your PlanaDeck
-                    Studio license (or $0 if using the free trial)
+                    CAPPED AT THE FEES YOU ACTUALLY PAID TO US IN THE PRIOR 12
+                    MONTHS (OR $0 DURING THE FREE TRIAL)
                   </strong>
-                  .
+                  , SUBJECT TO MANDATORY APPLICABLE LAW.
                 </p>
               </section>
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  8. Governing Law, Dispute Resolution &amp; Contact
+                  7. Governing Law &amp; Jurisdiction
                 </h2>
                 <p>
-                  These Terms are governed by and construed in accordance with
-                  the laws of <strong>Georgia</strong>, without regard to
-                  conflict-of-law principles and without limiting any mandatory,
-                  non-waivable statutory consumer protections applicable in your
-                  jurisdiction. Any dispute arising out of or in connection with
-                  these Terms shall first be addressed in good faith by
-                  contacting us at{' '}
+                  These Terms are governed by the laws of{' '}
+                  <strong>Georgia</strong>, without regard to conflict-of-law
+                  principles. Any dispute arising out of or relating to these
+                  Terms shall first be addressed in good faith by contacting{' '}
                   <a
                     href="mailto:support@planadeck.studio"
-                    className="font-medium text-slate-900 hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
+                    className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     support@planadeck.studio
                   </a>
                   ; if unresolved within 30 days, disputes shall be submitted to
                   the competent courts of <strong>Tbilisi, Georgia</strong>,
-                  unless mandatory consumer law entitles you to bring claims in
-                  your local courts.
+                  subject to mandatory consumer protections where applicable.
                 </p>
               </section>
             </div>
@@ -377,15 +322,16 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  1. Data Controller &amp; Contact Details
+                  1. Data Controller &amp; Contact
                 </h2>
                 <p>
-                  PlanaDeck Studio is based in <strong>Tbilisi, Georgia</strong>
-                  , serving users globally. For any privacy questions, data
-                  access/export inquiries, or deletion requests, contact{' '}
+                  PlanaDeck Studio operates from{' '}
+                  <strong>Tbilisi, Georgia</strong> and acts as the Data
+                  Controller for personal data processed through the Service.
+                  For any privacy inquiries or GDPR requests, contact{' '}
                   <a
                     href="mailto:support@planadeck.studio"
-                    className="font-medium text-slate-900 hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
+                    className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     support@planadeck.studio
                   </a>
@@ -395,167 +341,155 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  2. Data We Collect
+                  2. Data Collected &amp; GDPR Lawful Bases
                 </h2>
                 <ul className="list-disc space-y-1.5 pl-5">
                   <li>
-                    <strong>Account Credentials &amp; Profile Data:</strong>{' '}
-                    Your full name, email address, securely hashed
-                    authentication credentials, account type (Solo for the live
-                    MVP launch; Company / Team workspaces are Coming Soon),
-                    workspace name, trial start timestamp, and license/seat
-                    status.
+                    <strong>Account &amp; Workspace Data:</strong> Full name,
+                    email address, hashed authentication credentials, Solo
+                    account type (Company / Team plans are Coming Soon),
+                    workspace name, trial start timestamp, license status,
+                    legal consent timestamps (
+                    <code className="font-mono text-xs">terms_accepted_at</code>
+                    ,{' '}
+                    <code className="font-mono text-xs">
+                      privacy_accepted_at
+                    </code>
+                    ), and all boards, tickets, sprints, discovery items,
+                    attachments, and notes you create.{' '}
+                    <em>
+                      Lawful basis: Contract Performance (GDPR Art. 6(1)(b)) and
+                      Legal Obligation (Art. 6(1)(c)) for consent records.
+                    </em>
                   </li>
                   <li>
-                    <strong>Workspace, Board &amp; Ticket Data:</strong> The
-                    boards, columns/stages, Kanban tickets, Scrum backlog and
-                    sprint items, Discovery insights, custom tags/fields,
-                    uploaded ticket attachments, external links, and notes you
-                    save inside your workspace.
+                    <strong>Paddle Billing Metadata:</strong> Order status,
+                    receipt/transaction identifiers, and tax country confirmation
+                    received from Paddle.com. PlanaDeck Studio never receives or
+                    stores raw payment card numbers or bank details.{' '}
+                    <em>
+                      Lawful basis: Contract Performance (Art. 6(1)(b)) and
+                      Legal Obligation (Art. 6(1)(c)) for tax/accounting
+                      records.
+                    </em>
                   </li>
                   <li>
-                    <strong>Consent Timestamps &amp; Versions:</strong> Proof of
-                    your explicit agreement to our Terms of Service and Privacy
-                    Policy at registration, including acceptance timestamps (
-                    <code className="font-mono text-xs">terms_accepted_at</code>,{' '}
-                    <code className="font-mono text-xs">privacy_accepted_at</code>
-                    ) and document versions (
-                    <code className="font-mono text-xs">terms_version</code>,{' '}
-                    <code className="font-mono text-xs">privacy_version</code>).
-                  </li>
-                  <li>
-                    <strong>Basic Technical &amp; Diagnostic Telemetry:</strong>{' '}
-                    Authentication session tokens stored in your browser to keep
-                    you signed in, standard HTTP request/error logs, and basic
-                    diagnostic telemetry needed to prevent abuse and keep the
-                    Service reliable.
-                  </li>
-                  <li>
-                    <strong>Billing &amp; Checkout Metadata:</strong> Order
-                    status, receipt identifiers, and tax country confirmation
-                    from our Merchant of Record when checkout is enabled.{' '}
-                    <strong>
-                      PlanaDeck Studio never collects, processes, or stores raw
-                      payment card numbers, CVV codes, or bank account details
-                      on our servers.
-                    </strong>
-                  </li>
-                </ul>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  3. Why &amp; How We Process Your Data
-                </h2>
-                <p>We process your data strictly on the basis of contract performance, legal compliance, and legitimate security interests to:</p>
-                <ul className="list-disc space-y-1.5 pl-5">
-                  <li>
-                    Authenticate your account and synchronize your boards and
-                    tickets across devices;
-                  </li>
-                  <li>
-                    Enforce your 7-day free trial timer, Lifetime License tier
-                    and seat limit, and maintain auditable legal consent logs;
-                  </li>
-                  <li>
-                    Respond to support inquiries, CSV export assistance, or
-                    statutory consumer/privacy requests;
-                  </li>
-                  <li>
-                    Monitor application health, diagnose errors, and protect
-                    against unauthorized access or abuse.
+                    <strong>Security &amp; Diagnostic Logs:</strong> Session
+                    authentication tokens stored in your browser, HTTP/edge
+                    request logs, and error/security diagnostics.{' '}
+                    <em>
+                      Lawful basis: Legitimate Interests (Art. 6(1)(f)) in
+                      maintaining security, preventing abuse, and ensuring
+                      service reliability.
+                    </em>
                   </li>
                 </ul>
                 <p>
-                  We do <strong>not</strong> sell your personal data, rent
-                  customer lists, or use your workspace boards to train
-                  third-party advertising or AI models.
+                  We do <strong>not</strong> sell personal data or use your
+                  workspace content to train third-party AI or advertising
+                  models.
                 </p>
               </section>
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  4. Third-Party Infrastructure Processors
+                  3. Sub-Processors &amp; International Transfers
                 </h2>
                 <p>
-                  We rely on trusted infrastructure processors to operate
-                  PlanaDeck Studio securely:
+                  We use the following named sub-processors to operate PlanaDeck
+                  Studio:
                 </p>
                 <ul className="list-disc space-y-1.5 pl-5">
                   <li>
-                    <strong>Supabase (Authentication &amp; PostgreSQL Database — EU / Frankfurt, Germany):</strong>{' '}
-                    Stores authentication records, user profiles, consent
-                    metadata, boards, and tickets in encrypted PostgreSQL
-                    storage.
+                    <strong>Supabase</strong> (Authentication &amp; PostgreSQL
+                    database hosting in the EU — Frankfurt, Germany, isolated per
+                    account via Row-Level Security);
                   </li>
                   <li>
-                    <strong>Vercel (Frontend Hosting &amp; Edge Network):</strong>{' '}
-                    Delivers the PlanaDeck Studio web application over HTTPS
-                    and processes standard edge request logs.
+                    <strong>Vercel</strong> (Frontend application hosting and
+                    global edge network);
                   </li>
                   <li>
-                    <strong>Merchant of Record Checkout Provider (when enabled):</strong>{' '}
-                    Processes one-time Lifetime License payments, calculates and
-                    remits applicable VAT/sales tax, and issues receipts without
-                    exposing raw payment card numbers to PlanaDeck Studio.
+                    <strong>Paddle</strong> (Paddle.com Merchant of Record
+                    payment processing, VAT/sales tax handling, and invoicing).
                   </li>
                 </ul>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  5. Security Measures &amp; International Data Transfers
-                </h2>
                 <p>
-                  <strong>Security Measures:</strong> All data in transit is
-                  encrypted via HTTPS/TLS, and cloud data at rest is encrypted
-                  within Supabase PostgreSQL. Access to workspace boards and
-                  tickets is strictly isolated per authenticated account via
-                  PostgreSQL Row-Level Security (RLS) policies. No method of
-                  electronic transmission or storage is 100% infallible, so we
-                  also encourage periodic CSV exports of critical data.
-                </p>
-                <p>
-                  <strong>International Data Transfers:</strong> PlanaDeck
-                  Studio operates from Tbilisi, Georgia, while primary cloud
-                  database infrastructure is hosted in the European Union
-                  (Frankfurt, Germany) and edge hosting operates globally. By
-                  using the Service, you acknowledge that your data may be
-                  transferred to and processed in jurisdictions outside your
-                  country of residence under appropriate technical and
-                  contractual safeguards.
+                  Where personal data is transferred outside the European
+                  Economic Area (EEA) or your country of residence, such
+                  transfers are protected by{' '}
+                  <strong>Standard Contractual Clauses (SCCs)</strong> and
+                  appropriate technical and organizational safeguards (HTTPS/TLS
+                  in transit and encryption at rest).
                 </p>
               </section>
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  6. Data Retention, CSV Portability &amp; Instant Self-Service Deletion
+                  4. Data Retention, CSV Export &amp; Account Deletion
                 </h2>
                 <p>
-                  We retain your email/profile authentication record and
-                  workspace data for as long as your account remains active so
-                  you can view and export your boards at any time—including via{' '}
-                  <strong>&ldquo;Download My Data (CSV)&rdquo;</strong> in
-                  Account &amp; Settings or after a 7-day trial ends.
+                  We retain your account and workspace data only while your
+                  account remains active. You can export your boards at any time
+                  via <strong>Download My Data (CSV)</strong> in{' '}
+                  <strong>Account &amp; Settings</strong> (including after a
+                  7-day trial ends), or permanently delete your account and all
+                  workspace data immediately via{' '}
+                  <strong>
+                    Account &amp; Settings → Data &amp; Legal → Delete Account
+                  </strong>
+                  . Self-service deletion removes your workspace data from
+                  active database storage, except for minimal billing/tax
+                  records Paddle is legally required to retain.
                 </p>
+              </section>
+
+              <section className="space-y-2">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+                  5. Your GDPR Rights
+                </h2>
                 <p>
-                  <strong>Instant Self-Service Account Deletion:</strong> You
-                  can permanently delete your account and all associated
-                  workspaces, boards, and tickets at any time directly inside
-                  the app via{' '}
-                  <strong>Account &amp; Settings → Data &amp; Legal → Delete Account</strong>.
-                  Self-service deletion executes immediately and removes your
-                  workspace data from active database storage. You may also
-                  submit a privacy, export, or deletion request by emailing{' '}
+                  Under the GDPR (and equivalent data protection laws), you have
+                  the right to:
+                </p>
+                <ul className="list-disc space-y-1.5 pl-5">
+                  <li>
+                    <strong>Access:</strong> Request confirmation and a copy of
+                    the personal data we hold about you;
+                  </li>
+                  <li>
+                    <strong>Rectification:</strong> Correct inaccurate or
+                    incomplete profile or account information;
+                  </li>
+                  <li>
+                    <strong>Erasure (&ldquo;Right to be Forgotten&rdquo;):</strong>{' '}
+                    Delete your account and personal data via self-service
+                    deletion or by contacting us;
+                  </li>
+                  <li>
+                    <strong>Data Portability:</strong> Export your workspace
+                    content in a structured, machine-readable CSV format;
+                  </li>
+                  <li>
+                    <strong>Restriction &amp; Objection:</strong> Request
+                    restriction of processing or object to processing based on
+                    legitimate interests;
+                  </li>
+                  <li>
+                    <strong>Supervisory Authority Complaint:</strong> Lodge a
+                    complaint with your local data protection supervisory
+                    authority.
+                  </li>
+                </ul>
+                <p>
+                  To exercise any of these rights, contact{' '}
                   <a
                     href="mailto:support@planadeck.studio"
-                    className="font-medium text-slate-900 hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
+                    className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     support@planadeck.studio
-                  </a>{' '}
-                  from your registered email address, except for minimal
-                  billing/tax records that our Merchant of Record reseller is
-                  legally required to retain.
+                  </a>
+                  .
                 </p>
               </section>
             </div>
