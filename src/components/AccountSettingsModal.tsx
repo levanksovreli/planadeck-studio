@@ -96,6 +96,7 @@ export function AccountSettingsModal({
 
   // Support copy & reset confirmation state
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedAccountId, setCopiedAccountId] = useState(false);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
   // Delete account confirmation modal state
@@ -120,6 +121,7 @@ export function AccountSettingsModal({
       setInviteEmail('');
       setInviteNotice(null);
       setCopiedEmail(false);
+      setCopiedAccountId(false);
       setConfirmResetOpen(false);
       setDeleteConfirmOpen(false);
       setDeleteConfirmText('');
@@ -185,6 +187,20 @@ export function AccountSettingsModal({
       setPasswordSuccess('Password updated successfully.');
     } finally {
       setPasswordSaving(false);
+    }
+  };
+
+  const formattedAccountId = `PLN-${user.id.slice(0, 8).toUpperCase()}`;
+
+  const handleCopyAccountId = async () => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(formattedAccountId);
+        setCopiedAccountId(true);
+        window.setTimeout(() => setCopiedAccountId(false), 2000);
+      }
+    } catch {
+      // Ignore clipboard errors in restricted environments
     }
   };
 
@@ -372,6 +388,44 @@ export function AccountSettingsModal({
                   readOnly
                   className="mt-1.5 w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-400"
                 />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="account-id"
+                  className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                >
+                  Account ID
+                </label>
+                <div className="mt-1.5 flex items-center gap-2">
+                  <input
+                    id="account-id"
+                    type="text"
+                    value={formattedAccountId}
+                    readOnly
+                    className="w-full flex-1 cursor-default rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 font-mono text-xs text-slate-700 focus:outline-none dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleCopyAccountId}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-white"
+                  >
+                    {copiedAccountId ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5 shrink-0" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  Share this Account ID if you ever contact support.
+                </p>
               </div>
             </form>
 
