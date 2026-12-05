@@ -27,7 +27,10 @@ import {
   Workspace,
   calculateAdvancePlan,
 } from './types/models';
-import { authRepository } from './storage/authRepository';
+import {
+  ACCOUNT_SUSPENDED_MESSAGE,
+  authRepository,
+} from './storage/authRepository';
 import {
   cloudStorageRepository,
   createEmptyAppState,
@@ -123,6 +126,7 @@ export default function App() {
   const [dbError, setDbError] = useState<string | null>(supabaseConfigError);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
   const [passwordUpdatedBanner, setPasswordUpdatedBanner] = useState(false);
+  const [suspendedMessage, setSuspendedMessage] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const hydratedUserIdRef = useRef<string | null>(null);
@@ -185,6 +189,18 @@ export default function App() {
       try {
         const result = await authRepository.hydrateSessionFromUser(authUser);
         if (!active) return;
+        if (result.suspended || !result.session) {
+          hydratedUserIdRef.current = null;
+          autoOpenedExpiredRef.current = null;
+          setIsPasswordRecovery(false);
+          setSession(null);
+          setState(createEmptyAppState());
+          setPreferredAuthTab('login');
+          if (result.suspended) {
+            setSuspendedMessage(ACCOUNT_SUSPENDED_MESSAGE);
+          }
+          return;
+        }
         if (result.dbError) {
           setDbError(result.dbError);
         }
@@ -209,7 +225,14 @@ export default function App() {
       .getSession()
       .then((restored) => {
         if (!active) return;
-        if (restored) {
+        if (restored?.suspended) {
+          setSession(null);
+          setState(createEmptyAppState());
+          setPreferredAuthTab('login');
+          setSuspendedMessage(ACCOUNT_SUSPENDED_MESSAGE);
+          return;
+        }
+        if (restored?.session) {
           if (restored.dbError) {
             setDbError(restored.dbError);
           }
@@ -530,6 +553,7 @@ export default function App() {
   };
 
   const handleAuthenticated = (nextSession: AuthSession) => {
+    setSuspendedMessage(null);
     setSession(nextSession);
     setNowMs(Date.now());
   };
@@ -538,6 +562,7 @@ export default function App() {
     hydratedUserIdRef.current = null;
     autoOpenedExpiredRef.current = null;
     setIsPasswordRecovery(false);
+    setSuspendedMessage(null);
     await authRepository.signOut();
     setSession(null);
     setDbError(supabaseConfigError);
@@ -613,6 +638,8 @@ export default function App() {
           <AuthLandingView
             key={preferredAuthTab}
             defaultTab={preferredAuthTab}
+            suspendedMessage={suspendedMessage}
+            onClearSuspendedMessage={() => setSuspendedMessage(null)}
             onSignUp={handleSignUp}
             onLogIn={handleLogIn}
             onRequestPasswordReset={handleRequestPasswordReset}

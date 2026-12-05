@@ -21,9 +21,56 @@ import {
 } from '../utils/auth';
 
 const PROFILE_COLUMNS =
-  'id, full_name, account_type, workspace_name, company_size, role, trial_started_at, is_paid';
+  'id, full_name, account_type, workspace_name, company_size, role, trial_started_at, is_paid, license_status';
 
 const PROFILE_COLUMNS_WITH_CONSENT = `${PROFILE_COLUMNS}, terms_accepted_at, terms_version, privacy_accepted_at, privacy_version`;
+
+export const ACCOUNT_SUSPENDED_MESSAGE =
+  'Your account has been suspended. Please contact support.';
+
+export const DEFAULT_REGISTRATION_CLOSED_MESSAGE =
+  'New account registrations are currently closed. Please check back later.';
+
+export interface RegistrationSettings {
+  registrationEnabled: boolean;
+  registrationClosedMessage: string;
+}
+
+export async function getRegistrationSettings(): Promise<RegistrationSettings> {
+  try {
+    const { data, error } = await supabase
+      .from('app_settings')
+      .select('registration_enabled, registration_closed_message')
+      .eq('id', 'global')
+      .maybeSingle<{
+        registration_enabled: boolean | null;
+        registration_closed_message: string | null;
+      }>();
+
+    if (error || !data) {
+      if (error) {
+        console.warn('[PlanaDeck Auth] Failed to read app_settings:', error.message);
+      }
+      return {
+        registrationEnabled: true,
+        registrationClosedMessage: DEFAULT_REGISTRATION_CLOSED_MESSAGE,
+      };
+    }
+
+    return {
+      registrationEnabled: data.registration_enabled ?? true,
+      registrationClosedMessage:
+        data.registration_closed_message?.trim() ||
+        DEFAULT_REGISTRATION_CLOSED_MESSAGE,
+    };
+  } catch (err) {
+    console.warn('[PlanaDeck Auth] Failed to read app_settings:', err);
+    return {
+      registrationEnabled: true,
+      registrationClosedMessage: DEFAULT_REGISTRATION_CLOSED_MESSAGE,
+    };
+  }
+}
 
 interface ProfileRow {
   id: string;
@@ -34,6 +81,7 @@ interface ProfileRow {
   role: string | null;
   trial_started_at: string | null;
   is_paid: boolean | null;
+  license_status?: string | null;
   terms_accepted_at?: string | null;
   terms_version?: string | null;
   privacy_accepted_at?: string | null;
@@ -91,8 +139,9 @@ export interface AuthActionResult {
 }
 
 export interface HydratedSessionResult {
-  session: AuthSession;
+  session: AuthSession | null;
   dbError: string | null;
+  suspended?: boolean;
 }
 
 export interface AuthRepository {
@@ -212,6 +261,7 @@ function mapRowToUserProfile(
     email: authUser.email ?? '',
     trialStartedAt: row.trial_started_at || fallbacks.trial_started_at,
     isPaid: Boolean(row.is_paid ?? fallbacks.is_paid),
+    licenseStatus: row.license_status ?? null,
     termsAcceptedAt: row.terms_accepted_at ?? fallbacks.terms_accepted_at ?? null,
     termsVersion: row.terms_version ?? fallbacks.terms_version ?? null,
     privacyAcceptedAt:
@@ -259,6 +309,13 @@ async function readOrWriteUserProfile(
   }
 
   if (existing) {
+    if (existing.license_status === 'suspended') {
+      return {
+        profile: mapRowToUserProfile(existing, authUser, fallbacks),
+        dbError: null,
+      };
+    }
+
     const needsHydration =
       Boolean(explicitValues) ||
       !existing.full_name ||
@@ -450,6 +507,14 @@ async function readOrWriteUserProfile(
 export const authRepository: AuthRepository = {
   async hydrateSessionFromUser(authUser: User): Promise<HydratedSessionResult> {
     const { profile, dbError } = await readOrWriteUserProfile(authUser);
+    if (profile.licenseStatus === 'suspended') {
+      await authRepository.signOut();
+      return {
+        session: null,
+        dbError,
+        suspended: true,
+      };
+    }
     return {
       session: {
         user: profile,
@@ -477,6 +542,14 @@ export const authRepository: AuthRepository = {
     input: SignUpInput,
     now: Date = new Date()
   ): Promise<AuthActionResult> {
+    const registrationSettings = await getRegistrationSettings();
+    if (!registrationSettings.registrationEnabled) {
+      return {
+        ok: false,
+        formError: registrationSettings.registrationClosedMessage,
+      };
+    }
+
     const validation = validateSignUpInput(input);
     if (!validation.valid) {
       return { ok: false, fieldErrors: validation.errors };
@@ -607,6 +680,14 @@ export const authRepository: AuthRepository = {
     persistRememberedEmail(normalizedEmail, rememberMe);
 
     const { profile, dbError } = await readOrWriteUserProfile(data.user);
+    if (profile.licenseStatus === 'suspended') {
+      await authRepository.signOut();
+      return {
+        ok: false,
+        formError: ACCOUNT_SUSPENDED_MESSAGE,
+      };
+    }
+
     const session: AuthSession = {
       user: profile,
       authenticatedAt: now.toISOString(),
@@ -711,6 +792,13 @@ export const authRepository: AuthRepository = {
 
     if (data.user) {
       const hydrated = await authRepository.hydrateSessionFromUser(data.user);
+      if (hydrated.suspended || !hydrated.session) {
+        return {
+          ok: false,
+          formError: ACCOUNT_SUSPENDED_MESSAGE,
+          dbError: dbError ?? hydrated.dbError,
+        };
+      }
       return {
         ok: true,
         session: {

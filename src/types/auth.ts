@@ -34,6 +34,8 @@ export interface UserProfile {
   trialStartedAt: string;
   /** True once the Early-Adopter Lifetime License is unlocked in Supabase `profiles.is_paid` */
   isPaid: boolean;
+  /** License/account status from `profiles.license_status` (e.g. 'active' | 'suspended') */
+  licenseStatus?: string | null;
   /** Optional plan tier ('solo' | 'team'); defaults to 'solo' */
   planTier?: PlanTier;
   /** Optional workspace seat limit; defaults to 1 */

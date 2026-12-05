@@ -76,19 +76,19 @@ export function TopBar({
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-xs dark:border-white/[0.08] dark:bg-slate-950/95">
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
-        {/* Left: Personalized Workspace Name, subtle PlanaDeck Studio label & Board Switcher */}
+        {/* Left: PlanaDeck Studio brand title, subtle workspace label & Board Switcher */}
         <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2.5">
           <button
             type="button"
             onClick={onGoHome}
-            className="flex min-w-0 max-w-[155px] sm:max-w-[280px] md:max-w-none items-center gap-2 rounded-lg px-1.5 py-1 text-left transition-colors duration-150 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20 dark:hover:text-slate-300 dark:focus-visible:ring-white/25"
+            className="flex min-w-0 max-w-[175px] sm:max-w-[280px] md:max-w-none items-center gap-2.5 rounded-lg px-1.5 py-1 text-left transition-colors duration-150 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20 dark:hover:text-slate-300 dark:focus-visible:ring-white/25"
           >
             <BrandMark size={24} />
             <span className="truncate font-display text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              {user.workspaceName}
-            </span>
-            <span className="hidden md:inline text-xs font-medium text-slate-400 whitespace-nowrap shrink-0 dark:text-slate-500">
               PlanaDeck Studio
+            </span>
+            <span className="hidden md:inline-block truncate max-w-[180px] lg:max-w-[260px] text-xs font-medium text-slate-400 dark:text-slate-500">
+              {user.workspaceName}
             </span>
           </button>
 

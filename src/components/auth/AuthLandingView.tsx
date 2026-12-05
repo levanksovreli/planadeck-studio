@@ -6,6 +6,7 @@ import {
   Eye,
   EyeOff,
   HelpCircle,
+  Lock,
   User,
   X,
 } from 'lucide-react';
@@ -15,7 +16,11 @@ import {
   COMPANY_SIZE_OPTIONS,
   CompanySize,
 } from '../../types/auth';
-import { AuthActionResult } from '../../storage/authRepository';
+import {
+  AuthActionResult,
+  DEFAULT_REGISTRATION_CLOSED_MESSAGE,
+  getRegistrationSettings,
+} from '../../storage/authRepository';
 import {
   readRememberedEmail,
   suggestWorkspaceName,
@@ -28,6 +33,8 @@ type AuthTab = 'login' | 'signup';
 
 interface AuthLandingViewProps {
   defaultTab: AuthTab;
+  suspendedMessage?: string | null;
+  onClearSuspendedMessage?: () => void;
   onSignUp: (input: {
     accountType: AccountType;
     fullName: string;
@@ -104,14 +111,22 @@ const FAQS = [
 
 export function AuthLandingView({
   defaultTab,
+  suspendedMessage,
+  onClearSuspendedMessage,
   onSignUp,
   onLogIn,
   onRequestPasswordReset,
   onAuthenticated,
   onNavigateLegal,
 }: AuthLandingViewProps) {
-  const [activeTab, setActiveTab] = useState<AuthTab>(defaultTab);
+  const [activeTab, setActiveTab] = useState<AuthTab>(
+    suspendedMessage ? 'login' : defaultTab
+  );
   const [accountType, setAccountType] = useState<AccountType>('individual');
+  const [registrationEnabled, setRegistrationEnabled] = useState(true);
+  const [registrationClosedMessage, setRegistrationClosedMessage] = useState(
+    DEFAULT_REGISTRATION_CLOSED_MESSAGE
+  );
 
   // Sign Up fields
   const [fullName, setFullName] = useState('');
@@ -145,6 +160,25 @@ export function AuthLandingView({
   // How It Works & FAQ modal
   const [isHowItWorksOpen, setIsHowItWorksOpen] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (suspendedMessage) {
+      setActiveTab('login');
+    }
+  }, [suspendedMessage]);
+
+  useEffect(() => {
+    if (activeTab !== 'signup') return;
+    let active = true;
+    void getRegistrationSettings().then((settings) => {
+      if (!active) return;
+      setRegistrationEnabled(settings.registrationEnabled);
+      setRegistrationClosedMessage(settings.registrationClosedMessage);
+    });
+    return () => {
+      active = false;
+    };
+  }, [activeTab]);
 
   useEffect(() => {
     if (!isHowItWorksOpen) {
@@ -191,10 +225,17 @@ export function AuthLandingView({
 
   const handleSignUpSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (isSubmitting) return;
+    if (isSubmitting || !registrationEnabled) return;
     setIsSubmitting(true);
     setSignUpFormError('');
     try {
+      const latestSettings = await getRegistrationSettings();
+      if (!latestSettings.registrationEnabled) {
+        setRegistrationEnabled(false);
+        setRegistrationClosedMessage(latestSettings.registrationClosedMessage);
+        return;
+      }
+
       const result = await onSignUp({
         accountType,
         fullName,
@@ -225,6 +266,7 @@ export function AuthLandingView({
     if (isSubmitting) return;
     setIsSubmitting(true);
     setLoginFormError('');
+    onClearSuspendedMessage?.();
     try {
       const result = await onLogIn({
         email: loginEmail,
@@ -506,15 +548,29 @@ export function AuthLandingView({
                   className="mt-6 space-y-4"
                   noValidate
                 >
+                  {!registrationEnabled && (
+                    <div
+                      role="alert"
+                      className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs font-medium text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-200"
+                    >
+                      <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                      <span>{registrationClosedMessage}</span>
+                    </div>
+                  )}
+
                   {signUpFormError && (
                     <div
                       role="alert"
-                      className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800"
+                      className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-200"
                     >
                       {signUpFormError}
                     </div>
                   )}
 
+                  <fieldset
+                    disabled={!registrationEnabled}
+                    className="space-y-4 disabled:opacity-60"
+                  >
                   <div>
                     <span className="block text-xs font-medium text-slate-500 dark:text-slate-400">
                       Account Type
@@ -928,13 +984,14 @@ export function AuthLandingView({
 
                   <button
                     type="submit"
-                    disabled={isSubmitting}
-                    className="mt-2 w-full rounded-lg bg-slate-900 dark:bg-slate-100 px-4 py-2.5 text-sm font-medium text-white dark:text-slate-900 transition-colors hover:bg-slate-800 dark:hover:bg-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                    disabled={isSubmitting || !registrationEnabled}
+                    className="mt-2 w-full rounded-lg bg-slate-900 dark:bg-slate-100 px-4 py-2.5 text-sm font-medium text-white dark:text-slate-900 transition-colors hover:bg-slate-800 dark:hover:bg-white disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
                   >
                     {isSubmitting
                       ? 'Starting Free Trial...'
                       : 'Start 7-Day Free Trial'}
                   </button>
+                  </fieldset>
 
                   <p className="text-center text-xs text-slate-500 dark:text-slate-400">
                     Already have an account?{' '}
@@ -956,12 +1013,12 @@ export function AuthLandingView({
                   className="mt-6 space-y-4"
                   noValidate
                 >
-                  {loginFormError && (
+                  {(suspendedMessage || loginFormError) && (
                     <div
                       role="alert"
-                      className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800"
+                      className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-200"
                     >
-                      {loginFormError}
+                      {suspendedMessage || loginFormError}
                     </div>
                   )}
 
