@@ -61,7 +61,7 @@ const HIGHLIGHTS = [
   {
     title: '7-day free trial, then $49 one-time',
     description:
-      'Explore everything free for 7 days, then unlock Founding Lifetime Access ($49, first 50 licenses — regularly $99) for 1 collaborator (your personal workspace), or Founding Company Lifetime Access ($149, regularly $249) for up to 10 collaborators.',
+      'Explore everything free for 7 days, then unlock Solo Lifetime Access ($49 one-time for 1 user) or Team Lifetime Access ($149 one-time for up to 10 members).',
   },
 ];
 
@@ -88,19 +88,14 @@ const HOW_IT_WORKS = [
 
 const FAQS = [
   {
-    question: 'What does Founding Lifetime Access ($49 / $149) cover?',
+    question: 'What does Lifetime Access ($49 / $149) cover?',
     answer:
-      'Founding Lifetime Access ($49 one-time, first 50 licenses — regularly $99) covers 1 collaborator in your personal workspace. Founding Company Lifetime Access ($149 one-time, regularly $249) covers up to 10 collaborators in a shared company workspace across all Project & Product Management boards, unlimited tickets, analytics, and exports—with zero recurring fees.',
+      'Solo ($49 one-time) covers 1 user in a personal workspace. Team ($149 one-time) covers up to 10 members in a shared workspace across all Project & Product Management boards, unlimited tickets, analytics, and exports—with zero recurring fees.',
   },
   {
     question: 'What happens after day 7 if I don’t upgrade?',
     answer:
       'There are no surprise charges. Creating and editing items pauses, while your existing boards remain visible and exportable to CSV anytime.',
-  },
-  {
-    question: 'How do 14-day refunds work?',
-    answer:
-      'In addition to the 7-day free trial, Founding Lifetime ($49) and Founding Company ($149) purchases include a 14-day refund window from the purchase date. Email support@planadeck.studio and refunds are processed in 5–10 business days via our Merchant of Record.',
   },
 ];
 
@@ -1025,7 +1020,6 @@ export function AuthLandingView({
               [
                 { path: '/terms', label: 'Terms of Service' },
                 { path: '/privacy', label: 'Privacy Policy' },
-                { path: '/refunds', label: 'Refund Policy' },
               ] as const
             ).map((link, idx) => (
               <React.Fragment key={link.path}>

@@ -19,7 +19,6 @@ const PLAN_DETAILS: Record<
   {
     title: string;
     price: string;
-    regularPrice: string;
     subtitle: string;
     ctaLabel: string;
   }
@@ -27,14 +26,12 @@ const PLAN_DETAILS: Record<
   solo: {
     title: 'Solo',
     price: `$${PLAN_TIERS.solo.priceUsd}`,
-    regularPrice: '$99',
     subtitle: '1 user',
     ctaLabel: `Get Solo — $${PLAN_TIERS.solo.priceUsd}`,
   },
   team: {
     title: 'Team',
     price: `$${PLAN_TIERS.team.priceUsd}`,
-    regularPrice: '$249',
     subtitle: 'Up to 10 members',
     ctaLabel: `Get Team — $${PLAN_TIERS.team.priceUsd}`,
   },
@@ -203,12 +200,12 @@ export function UpgradeModal({
                       {plan.subtitle}
                     </span>
                   </div>
-                  <div className="mt-3 flex items-baseline gap-2">
+                  <div className="mt-3 flex items-baseline gap-1.5">
                     <span className="font-display text-2xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
                       {plan.price}
                     </span>
-                    <span className="text-xs text-slate-400 line-through tabular-nums dark:text-slate-500">
-                      {plan.regularPrice}
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                      one-time
                     </span>
                   </div>
                 </button>
