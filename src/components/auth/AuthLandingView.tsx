@@ -334,9 +334,9 @@ export function AuthLandingView({
   ];
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#FAFAFA] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex min-h-screen flex-col justify-between overflow-x-hidden bg-[#FAFAFA] py-4 text-slate-900 sm:py-5 dark:bg-slate-950 dark:text-slate-100">
       {/* Top Bar */}
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 pt-6 sm:px-8">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 sm:px-8">
         <div className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
           <BrandMark size={26} />
           <span>PlanaDeck Studio</span>
@@ -344,12 +344,12 @@ export function AuthLandingView({
         <ThemeToggle className="shrink-0 justify-center" />
       </header>
 
-      <main className="flex min-h-[calc(100vh-5rem)] flex-1 items-center py-10">
+      <main className="flex flex-1 items-center py-6">
         <div className="mx-auto w-full max-w-6xl px-6 sm:px-8">
           {/* Two-Column Split Layout */}
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left Column: Headline, Summary & Interactive Tabs */}
-          <section className="space-y-8 lg:col-span-7">
+          <section className="space-y-6 lg:col-span-7">
             <div className="space-y-2.5">
               <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl dark:text-white">
                 Calm project and product boards
@@ -586,7 +586,7 @@ export function AuthLandingView({
 
           {/* Right Column: Auth Card */}
           <section aria-label="Account access" className="lg:col-span-5">
-            <div className="w-full rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 dark:border-slate-800 dark:bg-slate-900">
+            <div className="w-full rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
               {isResetMode ? (
                 <div>
                   <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
@@ -1362,17 +1362,16 @@ export function AuthLandingView({
       </main>
 
       {/* Minimal Footer */}
-      <footer className="border-t border-slate-200 dark:border-slate-800">
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-3 px-6 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-8 dark:text-slate-400">
-          <span className="font-medium text-slate-700 dark:text-slate-200">
-            © 2026 PlanaDeck Studio
-          </span>
-
-          <nav
-            aria-label="Legal and support"
-            className="flex flex-wrap items-center gap-2.5"
-          >
-            {LEGAL_LINKS.map((link, idx) => (
+      <footer className="mx-auto w-full max-w-6xl px-6 sm:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-3 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+          <nav aria-label="Legal" className="flex flex-wrap items-center gap-2.5">
+            {(
+              [
+                { path: '/terms', label: 'Terms' },
+                { path: '/privacy', label: 'Privacy' },
+                { path: '/refund-policy', label: 'Refund Policy' },
+              ] as const
+            ).map((link, idx) => (
               <React.Fragment key={link.path}>
                 {idx > 0 && (
                   <span
@@ -1391,19 +1390,14 @@ export function AuthLandingView({
                 </a>
               </React.Fragment>
             ))}
-            <span
-              aria-hidden="true"
-              className="text-slate-300 dark:text-slate-700"
-            >
-              |
-            </span>
-            <a
-              href="mailto:support@planadeck.studio"
-              className="transition-colors hover:text-slate-900 dark:hover:text-white"
-            >
-              support@planadeck.studio
-            </a>
           </nav>
+
+          <a
+            href="mailto:support@planadeck.studio"
+            className="transition-colors hover:text-slate-900 dark:hover:text-white"
+          >
+            support@planadeck.studio
+          </a>
         </div>
       </footer>
     </div>
