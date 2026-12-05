@@ -6,11 +6,9 @@ import {
   ChevronUp,
   Copy,
   Download,
-  ExternalLink,
   KeyRound,
   Lock,
   LogOut,
-  Mail,
   ShieldCheck,
   Trash2,
   User,
@@ -740,17 +738,12 @@ export function AccountSettingsModal({
 
         {/* Data & Legal Tab */}
         {activeTab === 'data' && (
-          <div role="tabpanel" className="space-y-4">
-            <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+          <div role="tabpanel" className="space-y-3">
+            <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-800/40">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
-                    Export Workspace Data
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Download all boards and items as a CSV file.
-                  </p>
-                </div>
+                <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
+                  Export Workspace Data
+                </p>
                 <button
                   type="button"
                   onClick={onDownloadMyData}
@@ -761,48 +754,34 @@ export function AccountSettingsModal({
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-200/80 pt-3 text-xs dark:border-slate-700/80">
+              <div className="flex flex-wrap items-center gap-2.5 border-t border-slate-200/80 pt-3 text-xs dark:border-slate-700/80">
                 <a
                   href="/terms"
                   onClick={(e) => handleLegalClick(e, '/terms')}
-                  className="inline-flex items-center gap-1 text-slate-600 underline-offset-2 hover:text-slate-900 hover:underline dark:text-slate-300 dark:hover:text-white"
+                  className="text-slate-600 no-underline hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
                 >
-                  <span>Terms of Service</span>
-                  <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
+                  Terms of Service
                 </a>
+                <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+                  |
+                </span>
                 <a
                   href="/privacy"
                   onClick={(e) => handleLegalClick(e, '/privacy')}
-                  className="inline-flex items-center gap-1 text-slate-600 underline-offset-2 hover:text-slate-900 hover:underline dark:text-slate-300 dark:hover:text-white"
+                  className="text-slate-600 no-underline hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
                 >
-                  <span>Privacy Policy</span>
-                  <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
+                  Privacy Policy
                 </a>
               </div>
 
               <div className="space-y-3 border-t border-slate-200/80 pt-3 dark:border-slate-700/80">
-                <div className="space-y-1.5">
-                  <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
-                    Account Deletion &amp; Support
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Need help or want to permanently delete your account?
-                    Contact{' '}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <a
                       href={`mailto:${SUPPORT_EMAIL}`}
-                      className="font-medium text-slate-700 underline underline-offset-2 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white"
+                      className="text-xs font-medium text-slate-700 no-underline hover:text-slate-900 dark:text-slate-200 dark:hover:text-white"
                     >
                       {SUPPORT_EMAIL}
-                    </a>
-                    .
-                  </p>
-                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                    <a
-                      href={`mailto:${SUPPORT_EMAIL}`}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
-                    >
-                      <Mail className="h-3.5 w-3.5 shrink-0" />
-                      <span>Email Support</span>
                     </a>
                     <button
                       type="button"
@@ -817,81 +796,74 @@ export function AccountSettingsModal({
                       ) : (
                         <>
                           <Copy className="h-3.5 w-3.5 shrink-0" />
-                          <span>Copy {SUPPORT_EMAIL}</span>
+                          <span>Copy Email</span>
                         </>
                       )}
                     </button>
                   </div>
-                </div>
 
-                <div className="border-t border-slate-200/80 pt-3 dark:border-slate-700/80">
-                  {!confirmResetOpen ? (
+                  {!confirmResetOpen && (
                     <button
                       type="button"
                       onClick={() => setConfirmResetOpen(true)}
                       className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-600 transition-colors hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300"
                     >
                       <LogOut className="h-3.5 w-3.5 shrink-0" />
-                      <span>Reset Local Workspace Cache &amp; Sign Out</span>
+                      <span>Reset Cache &amp; Sign Out</span>
                     </button>
-                  ) : (
-                    <div className="flex flex-col gap-2 rounded-lg border border-rose-200 bg-rose-50/70 p-3 dark:border-rose-800/70 dark:bg-rose-950/40 sm:flex-row sm:items-center sm:justify-between">
-                      <p className="text-xs text-rose-900 dark:text-rose-200">
-                        Clear local session cache and sign out? Your cloud
-                        boards remain saved in Supabase.
-                      </p>
-                      <div className="flex shrink-0 items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setConfirmResetOpen(false)}
-                          className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            onClose();
-                            await onResetLocalAndLogOut();
-                          }}
-                          className="rounded-md bg-rose-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500"
-                        >
-                          Confirm Sign Out
-                        </button>
-                      </div>
-                    </div>
                   )}
                 </div>
+
+                {confirmResetOpen && (
+                  <div className="flex flex-col gap-2 rounded-lg border border-rose-200 bg-rose-50/70 p-3 dark:border-rose-800/70 dark:bg-rose-950/40 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-xs text-rose-900 dark:text-rose-200">
+                      Clear local cache and sign out? Cloud boards stay saved.
+                    </p>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setConfirmResetOpen(false)}
+                        className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          onClose();
+                          await onResetLocalAndLogOut();
+                        }}
+                        className="rounded-md bg-rose-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500"
+                      >
+                        Confirm Sign Out
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
             {/* Danger Zone */}
-            <div className="space-y-3 rounded-xl border border-rose-200 bg-rose-50/50 p-4 dark:border-rose-900/70 dark:bg-rose-950/30">
-              <div className="flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
-                <h3 className="text-xs font-semibold text-rose-900 dark:text-rose-200">
-                  Danger Zone
-                </h3>
-              </div>
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-xs font-medium text-rose-900 dark:text-rose-100">
-                    Delete Account
-                  </p>
-                  <p className="mt-0.5 text-xs text-rose-700/90 dark:text-rose-300/80">
-                    Permanently delete your account and all associated
-                    workspaces and data. This action cannot be undone.
-                  </p>
+            <div className="flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50/50 p-3.5 dark:border-rose-900/70 dark:bg-rose-950/30 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-1.5">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-rose-600 dark:text-rose-400" />
+                  <h3 className="text-xs font-semibold text-rose-900 dark:text-rose-200">
+                    Danger Zone
+                  </h3>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleOpenDeleteModal}
-                  className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 dark:bg-rose-600 dark:hover:bg-rose-500"
-                >
-                  <Trash2 className="h-3.5 w-3.5 shrink-0" />
-                  <span>Delete Account</span>
-                </button>
+                <p className="text-xs text-rose-700/90 dark:text-rose-300/80">
+                  Permanently delete your account and all data.
+                </p>
               </div>
+              <button
+                type="button"
+                onClick={handleOpenDeleteModal}
+                className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 dark:bg-rose-600 dark:hover:bg-rose-500"
+              >
+                <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                <span>Delete Account</span>
+              </button>
             </div>
           </div>
         )}
@@ -902,24 +874,24 @@ export function AccountSettingsModal({
             <a
               href="/terms"
               onClick={(e) => handleLegalClick(e, '/terms')}
-              className="hover:text-slate-900 hover:underline dark:hover:text-slate-200"
+              className="no-underline hover:text-slate-900 dark:hover:text-slate-200"
             >
               Terms of Service
             </a>
             <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
-              ·
+              |
             </span>
             <a
               href="/privacy"
               onClick={(e) => handleLegalClick(e, '/privacy')}
-              className="hover:text-slate-900 hover:underline dark:hover:text-slate-200"
+              className="no-underline hover:text-slate-900 dark:hover:text-slate-200"
             >
               Privacy Policy
             </a>
           </nav>
           <a
             href={`mailto:${SUPPORT_EMAIL}`}
-            className="hover:text-slate-900 hover:underline dark:hover:text-slate-200"
+            className="no-underline hover:text-slate-900 dark:hover:text-slate-200"
           >
             {SUPPORT_EMAIL}
           </a>
