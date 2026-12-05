@@ -1,9 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PRIVACY_VERSION, TERMS_VERSION } from '../types/auth';
+import { createAdaptiveAuthStorage } from '../lib/supabase';
 import {
+  REMEMBERED_EMAIL_STORAGE_KEY,
+  StorageLike,
   deriveLocalPasswordVerifier,
   getUserInitials,
+  persistRememberedEmail,
+  readRememberedEmail,
   suggestWorkspaceName,
   validateLoginInput,
   validateNewPassword,
@@ -136,4 +141,58 @@ test('validatePasswordResetEmail and validateNewPassword enforce rules', () => {
   const valid = validateNewPassword('password123', 'password123');
   assert.equal(valid.valid, true);
   assert.deepEqual(valid.errors, {});
+});
+
+function createMemoryStorage(): StorageLike {
+  const map = new Map<string, string>();
+  return {
+    getItem: (key: string) => map.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      map.set(key, value);
+    },
+    removeItem: (key: string) => {
+      map.delete(key);
+    },
+  };
+}
+
+test('persistRememberedEmail and readRememberedEmail store normalized email or clear on uncheck', () => {
+  const storage = createMemoryStorage();
+
+  assert.equal(readRememberedEmail(storage), '');
+
+  persistRememberedEmail('  Alex.Rivera@Example.com ', true, storage);
+  assert.equal(readRememberedEmail(storage), 'alex.rivera@example.com');
+  assert.equal(
+    storage.getItem(REMEMBERED_EMAIL_STORAGE_KEY),
+    'alex.rivera@example.com'
+  );
+
+  persistRememberedEmail('alex.rivera@example.com', false, storage);
+  assert.equal(readRememberedEmail(storage), '');
+  assert.equal(storage.getItem(REMEMBERED_EMAIL_STORAGE_KEY), null);
+});
+
+test('createAdaptiveAuthStorage routes tokens to localStorage vs sessionStorage based on session scope', () => {
+  const localStore = createMemoryStorage();
+  const sessionStore = createMemoryStorage();
+  const adaptive = createAdaptiveAuthStorage(localStore, sessionStore);
+
+  // Persistent mode (default): writes to localStorage
+  adaptive.setItem('sb-test-auth-token', 'token-persistent');
+  assert.equal(localStore.getItem('sb-test-auth-token'), 'token-persistent');
+  assert.equal(sessionStore.getItem('sb-test-auth-token'), null);
+  assert.equal(adaptive.getItem('sb-test-auth-token'), 'token-persistent');
+
+  // Session-scoped mode (Remember me unchecked): writes only to sessionStorage
+  sessionStore.setItem('planadeck_session_scope', 'session');
+  adaptive.setItem('sb-test-auth-token', 'token-session');
+  assert.equal(sessionStore.getItem('sb-test-auth-token'), 'token-session');
+  assert.equal(localStore.getItem('sb-test-auth-token'), null);
+  assert.equal(adaptive.getItem('sb-test-auth-token'), 'token-session');
+
+  // Removing clears both stores
+  adaptive.removeItem('sb-test-auth-token');
+  assert.equal(localStore.getItem('sb-test-auth-token'), null);
+  assert.equal(sessionStore.getItem('sb-test-auth-token'), null);
 });

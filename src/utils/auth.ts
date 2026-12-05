@@ -8,6 +8,54 @@ import {
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const MIN_PASSWORD_LENGTH = 6;
+export const REMEMBERED_EMAIL_STORAGE_KEY = 'planadeck_remembered_email';
+
+export interface StorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+function getDefaultLocalStorage(): StorageLike | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+export function readRememberedEmail(
+  storage: StorageLike | null = getDefaultLocalStorage()
+): string {
+  if (!storage) return '';
+  try {
+    const raw = storage.getItem(REMEMBERED_EMAIL_STORAGE_KEY);
+    return typeof raw === 'string' ? raw.trim() : '';
+  } catch {
+    return '';
+  }
+}
+
+export function persistRememberedEmail(
+  email: string,
+  rememberMe: boolean,
+  storage: StorageLike | null = getDefaultLocalStorage()
+): void {
+  if (!storage) return;
+  try {
+    if (rememberMe) {
+      const normalized = normalizeEmail(email);
+      if (normalized) {
+        storage.setItem(REMEMBERED_EMAIL_STORAGE_KEY, normalized);
+      }
+    } else {
+      storage.removeItem(REMEMBERED_EMAIL_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage quota or private-browsing access errors
+  }
+}
 
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();

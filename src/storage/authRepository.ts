@@ -1,5 +1,5 @@
 import type { PostgrestError, User } from '@supabase/supabase-js';
-import { supabase } from '../lib/supabase';
+import { setAuthSessionPersistence, supabase } from '../lib/supabase';
 import {
   AccountType,
   AuthSession,
@@ -12,6 +12,7 @@ import {
 } from '../types/auth';
 import {
   normalizeEmail,
+  persistRememberedEmail,
   suggestWorkspaceName,
   validateLoginInput,
   validateNewPassword,
@@ -581,6 +582,12 @@ export const authRepository: AuthRepository = {
     }
 
     const normalizedEmail = normalizeEmail(input.email);
+    const rememberMe = input.rememberMe !== false;
+    setAuthSessionPersistence(rememberMe);
+    if (!rememberMe) {
+      persistRememberedEmail('', false);
+    }
+
     const { data, error } = await supabase.auth.signInWithPassword({
       email: normalizedEmail,
       password: input.password,
@@ -597,6 +604,8 @@ export const authRepository: AuthRepository = {
       };
     }
 
+    persistRememberedEmail(normalizedEmail, rememberMe);
+
     const { profile, dbError } = await readOrWriteUserProfile(data.user);
     const session: AuthSession = {
       user: profile,
@@ -612,6 +621,7 @@ export const authRepository: AuthRepository = {
     if (error) {
       console.error('[PlanaDeck Auth] signOut error:', error);
     }
+    setAuthSessionPersistence(true);
   },
 
   async requestPasswordReset(email: string): Promise<AuthActionResult> {

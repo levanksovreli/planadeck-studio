@@ -17,6 +17,7 @@ import {
 } from '../../types/auth';
 import { AuthActionResult } from '../../storage/authRepository';
 import {
+  readRememberedEmail,
   suggestWorkspaceName,
   validateNewPassword,
 } from '../../utils/auth';
@@ -40,6 +41,7 @@ interface AuthLandingViewProps {
   onLogIn: (input: {
     email: string;
     password: string;
+    rememberMe?: boolean;
   }) => Promise<AuthActionResult> | AuthActionResult;
   onRequestPasswordReset: (
     email: string
@@ -126,8 +128,9 @@ export function AuthLandingView({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Log In fields
-  const [loginEmail, setLoginEmail] = useState('');
+  const [loginEmail, setLoginEmail] = useState(() => readRememberedEmail());
   const [loginPassword, setLoginPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [loginErrors, setLoginErrors] = useState<Record<string, string>>({});
   const [loginFormError, setLoginFormError] = useState('');
@@ -226,6 +229,7 @@ export function AuthLandingView({
       const result = await onLogIn({
         email: loginEmail,
         password: loginPassword,
+        rememberMe,
       });
 
       if (!result.ok || !result.session) {
@@ -1059,6 +1063,23 @@ export function AuthLandingView({
                         {loginErrors.password}
                       </p>
                     )}
+                  </div>
+
+                  {/* Remember me */}
+                  <div className="flex items-center">
+                    <label
+                      htmlFor="login-remember-me"
+                      className="flex cursor-pointer items-center gap-2.5 text-xs leading-5 text-slate-600 dark:text-slate-300"
+                    >
+                      <input
+                        id="login-remember-me"
+                        type="checkbox"
+                        checked={rememberMe}
+                        onChange={(e) => setRememberMe(e.target.checked)}
+                        className="h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/25 focus-visible:ring-offset-0 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus-visible:ring-slate-400/35"
+                      />
+                      <span className="whitespace-nowrap">Remember me</span>
+                    </label>
                   </div>
 
                   <button
