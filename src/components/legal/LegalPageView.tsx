@@ -52,7 +52,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
     <div className="min-h-screen overflow-x-hidden bg-[#FAFAFA] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {/* Top Bar */}
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-xs dark:border-white/[0.08] dark:bg-slate-950/95">
-        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-3 px-6">
           <a
             href="/"
             onClick={(e) => handleLinkClick(e, '/')}
@@ -111,7 +111,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
       </header>
 
       {/* Main Document Content */}
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
+      <main className="mx-auto max-w-4xl px-6 py-12">
         <article className="rounded-xl border border-slate-200/80 bg-white p-6 sm:p-10 dark:border-white/[0.08] dark:bg-slate-900 [&_h1]:dark:text-white [&_h2]:dark:text-slate-100 [&_h3]:dark:text-slate-100 [&_li]:dark:text-slate-300 [&_strong]:dark:text-slate-100 [&_a]:dark:text-slate-200 [&_a]:dark:hover:text-white">
           {route === 'terms' && (
             <div className="space-y-6 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
