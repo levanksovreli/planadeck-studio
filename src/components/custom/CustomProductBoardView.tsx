@@ -8,7 +8,6 @@ import {
   Plus,
   Search,
   SlidersHorizontal,
-  Trash2,
 } from 'lucide-react';
 import {
   ChecklistItem,
@@ -31,6 +30,7 @@ import {
   priorityDotClass,
 } from '../../utils/priority';
 import { FilteredEmptyState } from '../BoardFilterBar';
+import { InlineDeleteButton } from '../InlineDeleteButton';
 import { ColumnActionsMenu } from '../ColumnActionsMenu';
 import { DueDateBadge } from '../DueDateBadge';
 import { ManageColumnsModal } from '../ManageColumnsModal';
@@ -65,6 +65,7 @@ export function CustomProductBoardView({
   const { data } = workspace;
   const [viewMode, setViewMode] = useState<'board' | 'analytics'>('board');
   const [detailItemId, setDetailItemId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   // Workspace rename
   const [renamingWs, setRenamingWs] = useState(false);
@@ -928,18 +929,18 @@ export function CustomProductBoardView({
                                 {item.title}
                               </h3>
                               {canEdit && (
-                                <button
-                                  type="button"
-                                  aria-label="Delete ticket"
-                                  title="Delete ticket"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
+                                <InlineDeleteButton
+                                  revealOnGroupHover
+                                  isConfirming={confirmDeleteId === item.id}
+                                  onRequestConfirm={() =>
+                                    setConfirmDeleteId(item.id)
+                                  }
+                                  onConfirm={() => {
+                                    setConfirmDeleteId(null);
                                     handleDeleteItem(item.id);
                                   }}
-                                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-slate-400 opacity-100 transition-colors hover:bg-rose-50 hover:text-rose-600 focus:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/30 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 dark:text-slate-500 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5 shrink-0" />
-                                </button>
+                                  onCancel={() => setConfirmDeleteId(null)}
+                                />
                               )}
                             </div>
 
