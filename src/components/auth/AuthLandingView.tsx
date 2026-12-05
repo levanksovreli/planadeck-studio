@@ -32,7 +32,7 @@ import { ThemeToggle } from '../ThemeToggle';
 
 type AuthTab = 'login' | 'signup';
 type OverviewTab = 'project' | 'product' | 'pricing';
-type LegalPath = '/terms' | '/privacy' | '/refund-policy';
+type LegalPath = '/terms' | '/privacy';
 
 interface AuthLandingViewProps {
   defaultTab: AuthTab;
@@ -67,9 +67,8 @@ const OVERVIEW_TABS: ReadonlyArray<{ id: OverviewTab; label: string }> = [
 ];
 
 const LEGAL_LINKS: ReadonlyArray<{ path: LegalPath; label: string }> = [
-  { path: '/terms', label: 'Terms of Service' },
-  { path: '/privacy', label: 'Privacy Policy' },
-  { path: '/refund-policy', label: 'Refund Policy' },
+  { path: '/terms', label: 'Terms' },
+  { path: '/privacy', label: 'Privacy' },
 ];
 
 export function AuthLandingView({
@@ -540,13 +539,7 @@ export function AuthLandingView({
 
                     {/* Contact & Legal Links */}
                     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-slate-200 pt-4 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-300">
-                      {(
-                        [
-                          { path: '/terms', label: 'Terms' },
-                          { path: '/privacy', label: 'Privacy' },
-                          { path: '/refund-policy', label: 'Refund Policy' },
-                        ] as const
-                      ).map((link, idx) => (
+                      {LEGAL_LINKS.map((link, idx) => (
                         <React.Fragment key={link.path}>
                           {idx > 0 && (
                             <span
@@ -1365,13 +1358,7 @@ export function AuthLandingView({
       <footer className="mx-auto w-full max-w-6xl px-6 sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-3 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
           <nav aria-label="Legal" className="flex flex-wrap items-center gap-2.5">
-            {(
-              [
-                { path: '/terms', label: 'Terms' },
-                { path: '/privacy', label: 'Privacy' },
-                { path: '/refund-policy', label: 'Refund Policy' },
-              ] as const
-            ).map((link, idx) => (
+            {LEGAL_LINKS.map((link, idx) => (
               <React.Fragment key={link.path}>
                 {idx > 0 && (
                   <span

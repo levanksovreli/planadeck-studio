@@ -164,7 +164,7 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const navigateTo = (path: '/' | '/terms' | '/privacy' | '/refund-policy') => {
+  const navigateTo = (path: '/' | '/terms' | '/privacy') => {
     if (typeof window !== 'undefined' && window.location.pathname !== path) {
       window.history.pushState({}, '', path);
     }
@@ -1202,28 +1202,6 @@ export default function App() {
               className="transition-colors hover:text-slate-800 dark:hover:text-slate-200"
             >
               Privacy Policy
-            </a>
-            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
-              |
-            </span>
-            <a
-              href="/refund-policy"
-              onClick={(e) => {
-                if (
-                  e.metaKey ||
-                  e.ctrlKey ||
-                  e.shiftKey ||
-                  e.altKey ||
-                  e.button !== 0
-                ) {
-                  return;
-                }
-                e.preventDefault();
-                navigateTo('/refund-policy');
-              }}
-              className="transition-colors hover:text-slate-800 dark:hover:text-slate-200"
-            >
-              Refund Policy
             </a>
           </nav>
           <a

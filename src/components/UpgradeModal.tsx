@@ -24,7 +24,7 @@ interface UpgradeModalProps {
     advanceExtraBlocks?: number
   ) => Promise<string | void> | string | void;
   onDownloadMyData?: () => void;
-  onNavigateLegal?: (path: '/terms' | '/privacy' | '/refund-policy') => void;
+  onNavigateLegal?: (path: '/terms' | '/privacy') => void;
 }
 
 const INCLUDED_FEATURES = [
@@ -118,7 +118,7 @@ export function UpgradeModal({
 
   const handleLegalClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
-    path: '/terms' | '/privacy' | '/refund-policy'
+    path: '/terms' | '/privacy'
   ) => {
     if (
       !onNavigateLegal ||
@@ -351,14 +351,6 @@ export function UpgradeModal({
                 className="hover:text-slate-900 hover:underline dark:hover:text-slate-200"
               >
                 Privacy Policy
-              </a>
-              <span aria-hidden="true">·</span>
-              <a
-                href="/refund-policy"
-                onClick={(e) => handleLegalClick(e, '/refund-policy')}
-                className="hover:text-slate-900 hover:underline dark:hover:text-slate-200"
-              >
-                Refund Policy
               </a>
             </div>
           </div>
