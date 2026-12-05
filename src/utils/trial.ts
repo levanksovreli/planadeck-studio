@@ -46,7 +46,12 @@ export function getTrialStatus(
   license: LicenseState,
   nowMs: number = Date.now()
 ): TrialStatusInfo {
-  const planTier: PlanTier = license.planTier === 'team' ? 'team' : 'solo';
+  const planTier: PlanTier =
+    license.planTier === 'advance'
+      ? 'advance'
+      : license.planTier === 'team'
+        ? 'team'
+        : 'solo';
   const defaultSeats = PLAN_TIERS[planTier].includedSeats;
   const seatLimit = Math.max(1, license.seatLimit ?? defaultSeats);
   const usedSeats = Math.max(1, license.usedSeats ?? 1);

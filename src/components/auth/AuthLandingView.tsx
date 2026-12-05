@@ -61,7 +61,7 @@ const HIGHLIGHTS = [
   {
     title: '7-day free trial, then $49 one-time',
     description:
-      'Explore everything free for 7 days, then unlock Solo Lifetime Access ($49 one-time for 1 user) or Team Lifetime Access ($149 one-time for up to 10 members).',
+      'Explore everything free for 7 days, then unlock Solo ($49 one-time for 1 user), Team ($149 one-time for up to 100 users), or Advance ($149 + $49 per 50 users one-time).',
   },
 ];
 
@@ -88,9 +88,9 @@ const HOW_IT_WORKS = [
 
 const FAQS = [
   {
-    question: 'What does Lifetime Access ($49 / $149) cover?',
+    question: 'What does Lifetime Access ($49 / $149 / Advance) cover?',
     answer:
-      'Solo ($49 one-time) covers 1 user in a personal workspace. Team ($149 one-time) covers up to 10 members in a shared workspace across all Project & Product Management boards, unlimited tickets, analytics, and exports—with zero recurring fees.',
+      'Solo ($49 one-time) covers 1 user. Team ($149 one-time) covers up to 100 users. Advance ($149 + $49 per 50 users one-time) scales for larger teams above 100 users—all with full Kanban, Scrum, Discovery, and Custom Product boards, analytics, and exports with zero recurring fees.',
   },
   {
     question: 'What happens after day 7 if I don’t upgrade?',

@@ -25,6 +25,7 @@ import {
   PlanTier,
   ScrumBoardData,
   Workspace,
+  calculateAdvancePlan,
 } from './types/models';
 import { authRepository } from './storage/authRepository';
 import {
@@ -794,18 +795,25 @@ export default function App() {
 
   // Placeholder checkout handler wired to the Lifetime Access checkout button
   const handlePlaceholderLifetimeCheckout = async (
-    planTier: PlanTier = 'solo'
+    planTier: PlanTier = 'solo',
+    advanceExtraBlocks = 1
   ): Promise<string> => {
     const plan = PLAN_TIERS[planTier];
+    const advance =
+      planTier === 'advance' ? calculateAdvancePlan(advanceExtraBlocks) : null;
+    const priceUsd = advance ? advance.priceUsd : plan.priceUsd;
+    const userLimit = advance ? advance.includedUsers : plan.includedSeats;
+
     console.info(
-      `[PlanaDeck Checkout Placeholder] Unlock ${plan.name} ($${plan.priceUsd}) requested`,
+      `[PlanaDeck Checkout Placeholder] Unlock ${plan.name} ($${priceUsd}) requested`,
       {
         userId: session.user.id,
         email: session.user.email,
         planTier,
+        userLimit,
       }
     );
-    const notice = `Checkout placeholder: Merchant of Record checkout (${plan.name} — $${plan.priceUsd} one-time for ${plan.includedSeats === 1 ? '1 collaborator' : `up to ${plan.includedSeats} collaborators`}) will open here once connected.`;
+    const notice = `Checkout placeholder: Merchant of Record checkout (${plan.name} — $${priceUsd} one-time for ${userLimit === 1 ? '1 user' : `up to ${userLimit} users`}) will open here once connected.`;
     showToast('Checkout placeholder triggered (not yet connected).');
     return notice;
   };

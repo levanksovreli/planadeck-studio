@@ -25,7 +25,7 @@ export const DEFAULT_PRIORITY: Priority = 'Low';
 
 export type BillingProvider = 'local_mvp' | 'paddle' | 'dodo';
 
-export type PlanTier = 'solo' | 'team';
+export type PlanTier = 'solo' | 'team' | 'advance';
 
 export interface PlanTierConfig {
   id: PlanTier;
@@ -37,17 +37,36 @@ export interface PlanTierConfig {
 export const PLAN_TIERS: Record<PlanTier, PlanTierConfig> = {
   solo: {
     id: 'solo',
-    name: 'Founding Lifetime Access',
+    name: 'Solo Lifetime Access',
     priceUsd: 49,
     includedSeats: 1,
   },
   team: {
     id: 'team',
-    name: 'Founding Company Lifetime Access',
+    name: 'Team Lifetime Access',
     priceUsd: 149,
-    includedSeats: 10,
+    includedSeats: 100,
+  },
+  advance: {
+    id: 'advance',
+    name: 'Advance Lifetime Access',
+    priceUsd: 198,
+    includedSeats: 150,
   },
 };
+
+export function calculateAdvancePlan(extraBlocks: number): {
+  extraBlocks: number;
+  priceUsd: number;
+  includedUsers: number;
+} {
+  const blocks = Math.max(1, Math.round(extraBlocks));
+  return {
+    extraBlocks: blocks,
+    priceUsd: 149 + blocks * 49,
+    includedUsers: 100 + blocks * 50,
+  };
+}
 
 export const EXTRA_SEAT_PACKS = {
   single: { id: 'extra_seat_1' as const, seats: 1, priceUsd: 29, label: '+1 collaborator' },
