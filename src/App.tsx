@@ -883,29 +883,30 @@ export default function App() {
         </div>
       )}
 
-      {/* Subtle top banner during active 168-hour (7-day) free trial when is_paid is false */}
+      {/* Subtle low-contrast trial status pill during active 168-hour (7-day) free trial when is_paid is false */}
       {trialStatus.phase === 'active_trial' && (
         <div
           role="status"
-          className="border-b border-slate-200/80 bg-slate-50/80 px-4 py-2.5 sm:px-6 sm:py-2 dark:border-white/[0.08] dark:bg-slate-900/60"
+          className="mx-auto flex max-w-[1440px] justify-center px-4 pt-3 sm:px-6"
         >
-          <div className="mx-auto flex max-w-[1440px] flex-col items-stretch gap-2 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:gap-3 dark:text-slate-400">
-            <div className="inline-flex min-w-0 items-center gap-2">
-              <Clock className="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500" />
-              <span className="tabular-nums">
-                Free trial active ·{' '}
-                <span className="font-medium text-slate-900 dark:text-slate-100">
-                  {trialStatus.remainingTimeLabel}
-                </span>{' '}
-                remaining
-              </span>
-            </div>
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-slate-200/70 bg-slate-100/70 px-3 py-1 text-[11px] text-slate-500 dark:border-white/[0.08] dark:bg-slate-900/60 dark:text-slate-400">
+            <Clock className="h-3 w-3 shrink-0 text-slate-400 dark:text-slate-500" />
+            <span className="tabular-nums">
+              Trial:{' '}
+              <span className="font-medium text-slate-700 dark:text-slate-300">
+                {trialStatus.remainingTimeLabel}
+              </span>{' '}
+              left
+            </span>
+            <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
+              ·
+            </span>
             <button
               type="button"
               onClick={() => setUpgradeModalOpen(true)}
-              className="inline-flex w-full shrink-0 items-center justify-center rounded-lg border border-slate-200/80 bg-white px-3 py-1.5 font-medium text-slate-900 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-100 whitespace-nowrap sm:w-auto sm:px-2.5 sm:py-1 dark:border-white/[0.08] dark:bg-slate-800 dark:text-slate-100 dark:hover:border-white/[0.16] dark:hover:bg-slate-700"
+              className="font-medium text-slate-600 underline decoration-slate-300 underline-offset-2 transition-colors hover:text-slate-900 hover:decoration-slate-500 dark:text-slate-300 dark:decoration-slate-600 dark:hover:text-white dark:hover:decoration-slate-400"
             >
-              Unlock Early-Adopter Lifetime Access ($99)
+              Lifetime access ($99)
             </button>
           </div>
         </div>
