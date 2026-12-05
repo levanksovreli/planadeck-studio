@@ -48,6 +48,7 @@ export type DetailViewPayload =
       item: KanbanTicket;
       columns: KanbanColumn[];
       ticketTypes: string[];
+      customFields?: CustomFieldDefinition[];
       onUpdate: (next: KanbanTicket) => void;
     }
   | {
@@ -56,12 +57,14 @@ export type DetailViewPayload =
       statuses: string[];
       itemTypes: string[];
       sprints: ScrumSprint[];
+      customFields?: CustomFieldDefinition[];
       onUpdate: (next: ScrumItem) => void;
     }
   | {
       kind: 'discovery';
       item: DiscoveryItem;
       statuses: string[];
+      customFields?: CustomFieldDefinition[];
       onUpdate: (next: DiscoveryItem) => void;
     }
   | {
@@ -1518,14 +1521,51 @@ export function TicketDetailView({
                 </div>
               )}
 
-              {payload.kind === 'custom_product' &&
-                payload.customFields.length > 0 && (
+              {(() => {
+                const activeCustomFields = payload.customFields ?? [];
+                if (activeCustomFields.length === 0) return null;
+                const currentCustomValues = payload.item.customValues ?? {};
+                const updateCustomValue = (fieldId: string, val: string) => {
+                  if (onRequireEdit && !onRequireEdit()) return;
+                  const nextCustomValues = {
+                    ...currentCustomValues,
+                    [fieldId]: val,
+                  };
+                  const ts = nowIso();
+                  if (payload.kind === 'kanban') {
+                    payload.onUpdate({
+                      ...payload.item,
+                      customValues: nextCustomValues,
+                      updatedAt: ts,
+                    });
+                  } else if (payload.kind === 'scrum') {
+                    payload.onUpdate({
+                      ...payload.item,
+                      customValues: nextCustomValues,
+                      updatedAt: ts,
+                    });
+                  } else if (payload.kind === 'discovery') {
+                    payload.onUpdate({
+                      ...payload.item,
+                      customValues: nextCustomValues,
+                      updatedAt: ts,
+                    });
+                  } else {
+                    payload.onUpdate({
+                      ...payload.item,
+                      customValues: nextCustomValues,
+                      updatedAt: ts,
+                    });
+                  }
+                };
+
+                return (
                   <div className="space-y-3 border-t border-slate-100 pt-3 dark:border-slate-800">
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                       Custom Fields
                     </div>
-                    {payload.customFields.map((field) => {
-                      const val = payload.item.customValues[field.id] ?? '';
+                    {activeCustomFields.map((field) => {
+                      const val = currentCustomValues[field.id] ?? '';
                       return (
                         <div key={field.id}>
                           <label
@@ -1534,22 +1574,31 @@ export function TicketDetailView({
                           >
                             {field.name}
                           </label>
-                          {field.type === 'select' ? (
+                          {field.type === 'checkbox' ? (
+                            <label className="mt-1.5 inline-flex cursor-pointer items-center gap-2 text-xs text-slate-700 dark:text-slate-200">
+                              <input
+                                id={`detail-cf-${field.id}`}
+                                type="checkbox"
+                                disabled={!canEdit}
+                                checked={val === 'true'}
+                                onChange={(e) =>
+                                  updateCustomValue(
+                                    field.id,
+                                    e.target.checked ? 'true' : 'false'
+                                  )
+                                }
+                                className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900/20 dark:border-slate-600 dark:bg-slate-800"
+                              />
+                              <span>{val === 'true' ? 'Yes' : 'No'}</span>
+                            </label>
+                          ) : field.type === 'select' ? (
                             <select
                               id={`detail-cf-${field.id}`}
                               disabled={!canEdit}
                               value={val}
-                              onChange={(e) => {
-                                if (onRequireEdit && !onRequireEdit()) return;
-                                payload.onUpdate({
-                                  ...payload.item,
-                                  customValues: {
-                                    ...payload.item.customValues,
-                                    [field.id]: e.target.value,
-                                  },
-                                  updatedAt: nowIso(),
-                                });
-                              }}
+                              onChange={(e) =>
+                                updateCustomValue(field.id, e.target.value)
+                              }
                               className={`mt-1 ${INPUT_CLASS}`}
                             >
                               <option value="">Select {field.name}...</option>
@@ -1565,17 +1614,9 @@ export function TicketDetailView({
                               type={field.type}
                               disabled={!canEdit}
                               value={val}
-                              onChange={(e) => {
-                                if (onRequireEdit && !onRequireEdit()) return;
-                                payload.onUpdate({
-                                  ...payload.item,
-                                  customValues: {
-                                    ...payload.item.customValues,
-                                    [field.id]: e.target.value,
-                                  },
-                                  updatedAt: nowIso(),
-                                });
-                              }}
+                              onChange={(e) =>
+                                updateCustomValue(field.id, e.target.value)
+                              }
                               className={`mt-1 ${INPUT_CLASS}`}
                             />
                           )}
@@ -1583,7 +1624,8 @@ export function TicketDetailView({
                       );
                     })}
                   </div>
-                )}
+                );
+              })()}
             </div>
           </aside>
         </div>

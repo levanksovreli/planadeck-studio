@@ -10,10 +10,12 @@ import {
   Pencil,
   Plus,
   Search,
+  SlidersHorizontal,
   Trash2,
 } from 'lucide-react';
 import {
   ChecklistItem,
+  CustomFieldDefinition,
   DISCOVERY_STATUSES,
   DiscoveryBoardData,
   DiscoveryItem,
@@ -24,6 +26,8 @@ import {
 import { createId } from '../../storage/repository';
 import { generateDiscoveryCsv, triggerCsvDownload } from '../../utils/csv';
 import { FilteredEmptyState } from '../BoardFilterBar';
+import { CustomFieldCell } from '../CustomFieldCell';
+import { CustomFieldsModal } from '../CustomFieldsModal';
 import { CurrentUserInfo, TicketDetailView } from '../TicketDetailView';
 import { BoardAnalyticsView } from '../analytics/BoardAnalyticsView';
 import { DiscoveryItemModal } from './DiscoveryItemModal';
@@ -86,6 +90,7 @@ export function DiscoveryBoardView({
   const [wipDraft, setWipDraft] = useState('');
   const [inlineAddStage, setInlineAddStage] = useState<string | null>(null);
   const [inlineAddTitle, setInlineAddTitle] = useState('');
+  const [customFieldsModalOpen, setCustomFieldsModalOpen] = useState(false);
 
   // Modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -260,6 +265,61 @@ export function DiscoveryBoardView({
     }
     setEditingWipStage(null);
     setWipDraft('');
+  };
+
+  const customFields = data.customFields ?? [];
+
+  const handleAddCustomField = (field: CustomFieldDefinition) => {
+    if (!onRequireEdit()) return;
+    onUpdateData((prev) => ({
+      ...prev,
+      customFields: [...(prev.customFields ?? []), field],
+    }));
+  };
+
+  const handleRenameCustomField = (fieldId: string, nextName: string) => {
+    if (!onRequireEdit()) return;
+    onUpdateData((prev) => ({
+      ...prev,
+      customFields: (prev.customFields ?? []).map((f) =>
+        f.id === fieldId ? { ...f, name: nextName } : f
+      ),
+    }));
+  };
+
+  const handleRemoveCustomField = (fieldId: string) => {
+    if (!onRequireEdit()) return;
+    onUpdateData((prev) => ({
+      ...prev,
+      customFields: (prev.customFields ?? []).filter((f) => f.id !== fieldId),
+      items: prev.items.map((item) => {
+        if (!item.customValues) return item;
+        const nextValues = { ...item.customValues };
+        delete nextValues[fieldId];
+        return { ...item, customValues: nextValues };
+      }),
+    }));
+  };
+
+  const handleUpdateItemCustomValue = (
+    itemId: string,
+    fieldId: string,
+    value: string
+  ) => {
+    if (!onRequireEdit()) return;
+    const nowIso = new Date().toISOString();
+    onUpdateData((prev) => ({
+      ...prev,
+      items: prev.items.map((item) =>
+        item.id === itemId
+          ? {
+              ...item,
+              customValues: { ...(item.customValues ?? {}), [fieldId]: value },
+              updatedAt: nowIso,
+            }
+          : item
+      ),
+    }));
   };
 
   const handleDelete = (itemId: string) => {
@@ -626,17 +686,36 @@ export function DiscoveryBoardView({
           </div>
         )}
 
-        <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 shrink-0 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
-          <input
-            id="board-search-input"
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            aria-label="Search discovery items"
-            placeholder="Search problems or insights... (press /)"
-            className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400"
-          />
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <div className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 shrink-0 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+            <input
+              id="board-search-input"
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Search discovery items"
+              placeholder="Search problems or insights... (press /)"
+              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400"
+            />
+          </div>
+          {viewMode === 'list' && (
+            <button
+              type="button"
+              onClick={() => {
+                if (!onRequireEdit()) return;
+                setCustomFieldsModalOpen(true);
+              }}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-white"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
+              <span>
+                {customFields.length > 0
+                  ? `Custom Fields (${customFields.length})`
+                  : '+ Add Field'}
+              </span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -991,9 +1070,9 @@ export function DiscoveryBoardView({
                       <button
                         type="button"
                         onClick={() => handleOpenEdit(item)}
-                        className="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                        className="rounded px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:ring-white/25"
                       >
-                        Edit
+                        Edit ticket
                       </button>
                     </div>
 
@@ -1020,6 +1099,33 @@ export function DiscoveryBoardView({
                         <p className="mt-0.5 text-sm text-slate-800 dark:text-slate-200">
                           {item.nextStep}
                         </p>
+                      </div>
+                    )}
+
+                    {customFields.length > 0 && (
+                      <div className="mt-3 space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+                        {customFields.map((field) => (
+                          <div
+                            key={field.id}
+                            className="flex items-center justify-between gap-2 text-xs"
+                          >
+                            <span className="truncate text-slate-400 dark:text-slate-500">
+                              {field.name}
+                            </span>
+                            <CustomFieldCell
+                              field={field}
+                              value={item.customValues?.[field.id] ?? ''}
+                              canEdit={canEdit}
+                              onChange={(val) =>
+                                handleUpdateItemCustomValue(
+                                  item.id,
+                                  field.id,
+                                  val
+                                )
+                              }
+                            />
+                          </div>
+                        ))}
                       </div>
                     )}
                   </div>
@@ -1079,6 +1185,15 @@ export function DiscoveryBoardView({
         onDelete={handleDelete}
       />
 
+      <CustomFieldsModal
+        open={customFieldsModalOpen}
+        fields={customFields}
+        onClose={() => setCustomFieldsModalOpen(false)}
+        onAddField={handleAddCustomField}
+        onRenameField={handleRenameCustomField}
+        onRemoveField={handleRemoveCustomField}
+      />
+
       {detailItem && (
         <TicketDetailView
           boardName={workspace.name}
@@ -1089,6 +1204,7 @@ export function DiscoveryBoardView({
             kind: 'discovery',
             item: detailItem,
             statuses,
+            customFields,
             onUpdate: (nextItem) => {
               onUpdateData((prev) => ({
                 ...prev,

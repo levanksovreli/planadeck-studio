@@ -106,6 +106,21 @@ export interface TicketComment {
   attachments?: TicketAttachment[];
 }
 
+export type CustomFieldType =
+  | 'text'
+  | 'number'
+  | 'select'
+  | 'date'
+  | 'checkbox';
+
+export interface CustomFieldDefinition {
+  id: string;
+  name: string;
+  type: CustomFieldType;
+  /** Used when type === 'select' */
+  options: string[];
+}
+
 export interface KanbanColumn {
   id: string;
   name: string;
@@ -129,6 +144,8 @@ export interface KanbanTicket {
   checklist?: ChecklistItem[];
   comments?: TicketComment[];
   attachments?: TicketAttachment[];
+  /** Keyed by CustomFieldDefinition.id */
+  customValues?: Record<string, string>;
   order: number;
   createdAt: string;
   updatedAt: string;
@@ -158,6 +175,7 @@ export interface KanbanBoardData {
   /** Built-in types plus any user-added custom ticket types */
   ticketTypes: string[];
   nextTicketNumber: number;
+  customFields?: CustomFieldDefinition[];
   analyticsLayout?: AnalyticsCardConfig[];
 }
 
@@ -190,6 +208,8 @@ export interface ScrumItem {
   checklist?: ChecklistItem[];
   comments?: TicketComment[];
   attachments?: TicketAttachment[];
+  /** Keyed by CustomFieldDefinition.id */
+  customValues?: Record<string, string>;
   /** null means the item sits in the Backlog; otherwise assigned to a sprint */
   sprintId: string | null;
   status: ScrumStatus;
@@ -229,6 +249,7 @@ export interface ScrumBoardData {
   /** Optional WIP limits keyed by status name */
   statusWipLimits?: Record<string, number | null>;
   nextItemNumber: number;
+  customFields?: CustomFieldDefinition[];
   analyticsLayout?: AnalyticsCardConfig[];
 }
 
@@ -257,6 +278,8 @@ export interface DiscoveryItem {
   tags?: string[];
   checklist?: ChecklistItem[];
   comments?: TicketComment[];
+  /** Keyed by CustomFieldDefinition.id */
+  customValues?: Record<string, string>;
   /** 1-5 scale for Impact vs Effort matrix */
   impact?: number;
   /** 1-5 scale for Impact vs Effort matrix */
@@ -271,6 +294,7 @@ export interface DiscoveryBoardData {
   statuses?: string[];
   /** Optional WIP limits keyed by status name */
   statusWipLimits?: Record<string, number | null>;
+  customFields?: CustomFieldDefinition[];
   analyticsLayout?: AnalyticsCardConfig[];
 }
 
@@ -278,21 +302,11 @@ export interface DiscoveryBoardData {
 // TRACK 2 — OPTION 2: CUSTOM PRODUCT BOARD
 // ============================================================================
 
-export type CustomFieldType = 'text' | 'number' | 'select' | 'date';
-
 export interface CustomProductStage {
   id: string;
   name: string;
   order: number;
   wipLimit?: number | null;
-}
-
-export interface CustomFieldDefinition {
-  id: string;
-  name: string;
-  type: CustomFieldType;
-  /** Used when type === 'select' */
-  options: string[];
 }
 
 export interface CustomProductItem {

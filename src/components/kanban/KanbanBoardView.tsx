@@ -8,10 +8,12 @@ import {
   List,
   Pencil,
   Plus,
+  SlidersHorizontal,
   Trash2,
 } from 'lucide-react';
 import {
   ChecklistItem,
+  CustomFieldDefinition,
   KanbanBoardData,
   KanbanColumn,
   KanbanTicket,
@@ -29,6 +31,8 @@ import {
 import { generateKanbanCsv, triggerCsvDownload } from '../../utils/csv';
 import { isTicketOverdue } from '../../utils/dueDate';
 import { BoardFilterBar, FilteredEmptyState } from '../BoardFilterBar';
+import { CustomFieldCell } from '../CustomFieldCell';
+import { CustomFieldsModal } from '../CustomFieldsModal';
 import { DueDateBadge } from '../DueDateBadge';
 import { CurrentUserInfo, TicketDetailView } from '../TicketDetailView';
 import { BoardAnalyticsView } from '../analytics/BoardAnalyticsView';
@@ -96,6 +100,7 @@ export function KanbanBoardView({
   const [inlineAddTitle, setInlineAddTitle] = useState('');
   const [editingWipColId, setEditingWipColId] = useState<string | null>(null);
   const [wipDraft, setWipDraft] = useState('');
+  const [customFieldsModalOpen, setCustomFieldsModalOpen] = useState(false);
 
   // Drag-and-drop state
   const [draggedTicketId, setDraggedTicketId] = useState<string | null>(null);
@@ -411,6 +416,61 @@ export function KanbanBoardView({
     }
     setEditingWipColId(null);
     setWipDraft('');
+  };
+
+  const customFields = data.customFields ?? [];
+
+  const handleAddCustomField = (field: CustomFieldDefinition) => {
+    if (!onRequireEdit()) return;
+    onUpdateData((prev) => ({
+      ...prev,
+      customFields: [...(prev.customFields ?? []), field],
+    }));
+  };
+
+  const handleRenameCustomField = (fieldId: string, nextName: string) => {
+    if (!onRequireEdit()) return;
+    onUpdateData((prev) => ({
+      ...prev,
+      customFields: (prev.customFields ?? []).map((f) =>
+        f.id === fieldId ? { ...f, name: nextName } : f
+      ),
+    }));
+  };
+
+  const handleRemoveCustomField = (fieldId: string) => {
+    if (!onRequireEdit()) return;
+    onUpdateData((prev) => ({
+      ...prev,
+      customFields: (prev.customFields ?? []).filter((f) => f.id !== fieldId),
+      tickets: prev.tickets.map((t) => {
+        if (!t.customValues) return t;
+        const nextValues = { ...t.customValues };
+        delete nextValues[fieldId];
+        return { ...t, customValues: nextValues };
+      }),
+    }));
+  };
+
+  const handleUpdateTicketCustomValue = (
+    ticketId: string,
+    fieldId: string,
+    value: string
+  ) => {
+    if (!onRequireEdit()) return;
+    const nowIso = new Date().toISOString();
+    onUpdateData((prev) => ({
+      ...prev,
+      tickets: prev.tickets.map((t) =>
+        t.id === ticketId
+          ? {
+              ...t,
+              customValues: { ...(t.customValues ?? {}), [fieldId]: value },
+              updatedAt: nowIso,
+            }
+          : t
+      ),
+    }));
   };
 
   const handleDeleteTicket = (ticketId: string) => {
@@ -1072,30 +1132,50 @@ export function KanbanBoardView({
       {/* VIEW 2: LIST VIEW */}
       {activeTab === 'list' && (
         <div className="mt-4 space-y-4">
-          {sortedColumns.length > 1 && (
-            <div className="flex items-center gap-2">
-              <label
-                htmlFor="kanban-list-column-filter"
-                className="text-xs font-medium text-slate-500 dark:text-slate-400"
-              >
-                Column:
-              </label>
-              <select
-                id="kanban-list-column-filter"
-                value={filterColumnId}
-                onChange={(e) => setFilterColumnId(e.target.value)}
-                aria-label="Filter by column"
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:focus:border-slate-400"
-              >
-                <option value="all">All Columns</option>
-                {sortedColumns.map((col) => (
-                  <option key={col.id} value={col.id}>
-                    {col.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {sortedColumns.length > 1 ? (
+              <div className="flex items-center gap-2">
+                <label
+                  htmlFor="kanban-list-column-filter"
+                  className="text-xs font-medium text-slate-500 dark:text-slate-400"
+                >
+                  Column:
+                </label>
+                <select
+                  id="kanban-list-column-filter"
+                  value={filterColumnId}
+                  onChange={(e) => setFilterColumnId(e.target.value)}
+                  aria-label="Filter by column"
+                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:focus:border-slate-400"
+                >
+                  <option value="all">All Columns</option>
+                  {sortedColumns.map((col) => (
+                    <option key={col.id} value={col.id}>
+                      {col.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <div />
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                if (!onRequireEdit()) return;
+                setCustomFieldsModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-white"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
+              <span>
+                {customFields.length > 0
+                  ? `Custom Fields (${customFields.length})`
+                  : '+ Add Field'}
+              </span>
+            </button>
+          </div>
 
           {data.tickets.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center dark:border-slate-700 dark:bg-slate-900">
@@ -1146,6 +1226,14 @@ export function KanbanBoardView({
                     <th className="px-4 py-3 whitespace-nowrap">Type</th>
                     <th className="px-4 py-3 whitespace-nowrap">Priority</th>
                     <th className="px-4 py-3 whitespace-nowrap">Due Date</th>
+                    {customFields.map((field) => (
+                      <th
+                        key={field.id}
+                        className="px-4 py-3 whitespace-nowrap"
+                      >
+                        {field.name}
+                      </th>
+                    ))}
                     <th className="px-4 py-3 text-right whitespace-nowrap">
                       Actions
                     </th>
@@ -1203,13 +1291,29 @@ export function KanbanBoardView({
                           </span>
                         )}
                       </td>
+                      {customFields.map((field) => (
+                        <td key={field.id} className="px-4 py-3 whitespace-nowrap">
+                          <CustomFieldCell
+                            field={field}
+                            value={ticket.customValues?.[field.id] ?? ''}
+                            canEdit={canEdit}
+                            onChange={(val) =>
+                              handleUpdateTicketCustomValue(
+                                ticket.id,
+                                field.id,
+                                val
+                              )
+                            }
+                          />
+                        </td>
+                      ))}
                       <td className="px-4 py-3 text-right whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => handleOpenEditTicket(ticket)}
-                          className="text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                          className="rounded px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:ring-white/25"
                         >
-                          Edit
+                          Edit ticket
                         </button>
                       </td>
                     </tr>
@@ -1249,6 +1353,15 @@ export function KanbanBoardView({
         onDelete={handleDeleteTicket}
       />
 
+      <CustomFieldsModal
+        open={customFieldsModalOpen}
+        fields={customFields}
+        onClose={() => setCustomFieldsModalOpen(false)}
+        onAddField={handleAddCustomField}
+        onRenameField={handleRenameCustomField}
+        onRemoveField={handleRemoveCustomField}
+      />
+
       {detailTicket && (
         <TicketDetailView
           boardName={workspace.name}
@@ -1260,6 +1373,7 @@ export function KanbanBoardView({
             item: detailTicket,
             columns: sortedColumns,
             ticketTypes: data.ticketTypes,
+            customFields,
             onUpdate: (nextTicket) => {
               onUpdateData((prev) => ({
                 ...prev,

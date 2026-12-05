@@ -39,6 +39,7 @@ function toCsvRow(cells: Array<string | number | null | undefined>): string {
  * Column Order, Column Name, Ticket ID, Title, Type, Priority, Due Date, Description, Attachments
  */
 export function generateKanbanCsv(board: KanbanBoardData): string {
+  const customFields = board.customFields ?? [];
   const headers = [
     'Column Order',
     'Column Name',
@@ -49,6 +50,7 @@ export function generateKanbanCsv(board: KanbanBoardData): string {
     'Due Date',
     'Description',
     'Attachments',
+    ...customFields.map((f) => f.name),
   ];
 
   const sortedColumns = [...board.columns].sort((a, b) => a.order - b.order);
@@ -72,6 +74,7 @@ export function generateKanbanCsv(board: KanbanBoardData): string {
           ticket.dueDate ?? '',
           ticket.description,
           formatAttachmentsSummary(ticket.attachments),
+          ...customFields.map((f) => ticket.customValues?.[f.id] ?? ''),
         ])
       );
     });
@@ -81,11 +84,13 @@ export function generateKanbanCsv(board: KanbanBoardData): string {
 }
 
 export function generateDiscoveryCsv(board: DiscoveryBoardData): string {
+  const customFields = board.customFields ?? [];
   const headers = [
     'Problem / Opportunity',
     'User Insight / Evidence',
     'Status',
     'Next Step',
+    ...customFields.map((f) => f.name),
   ];
   const rows: string[] = [toCsvRow(headers)];
   board.items.forEach((item) => {
@@ -95,6 +100,7 @@ export function generateDiscoveryCsv(board: DiscoveryBoardData): string {
         item.insightOrEvidence,
         item.status,
         item.nextStep,
+        ...customFields.map((f) => item.customValues?.[f.id] ?? ''),
       ])
     );
   });
