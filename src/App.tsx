@@ -551,7 +551,7 @@ export default function App() {
   const handleUpdatePassword = (newPassword: string) =>
     authRepository.updateUserPassword(newPassword);
 
-  if (legalRoute) {
+  if (legalRoute && (session || authLoading || isPasswordRecovery)) {
     return <LegalPageView route={legalRoute} onNavigate={navigateTo} />;
   }
 
@@ -576,40 +576,50 @@ export default function App() {
     );
   }
 
-  // Gate the entire PlanaDeck Studio workspace behind authentication
+  // Gate the entire PlanaDeck Studio workspace behind authentication.
+  // Keep AuthLandingView mounted (hidden) when viewing /terms, /privacy, or /refunds
+  // so any in-progress registration form inputs are preserved upon return.
   if (!session) {
     return (
       <>
-        {dbError && (
-          <div
-            role="alert"
-            className="border-b border-rose-300 bg-rose-50 px-4 py-2.5 text-xs text-rose-900 sm:px-6"
-          >
-            <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
-                <span className="font-medium">{dbError}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setDbError(null)}
-                aria-label="Dismiss error"
-                className="inline-flex shrink-0 items-center justify-center rounded p-1 text-rose-700 hover:bg-rose-100"
-              >
-                <X className="h-4 w-4 shrink-0" />
-              </button>
-            </div>
-          </div>
+        {legalRoute && (
+          <LegalPageView route={legalRoute} onNavigate={navigateTo} />
         )}
-        <AuthLandingView
-          key={preferredAuthTab}
-          defaultTab={preferredAuthTab}
-          onSignUp={handleSignUp}
-          onLogIn={handleLogIn}
-          onRequestPasswordReset={handleRequestPasswordReset}
-          onAuthenticated={handleAuthenticated}
-          onNavigateLegal={navigateTo}
-        />
+        <div
+          className={legalRoute ? 'hidden' : undefined}
+          aria-hidden={Boolean(legalRoute)}
+        >
+          {dbError && (
+            <div
+              role="alert"
+              className="border-b border-rose-300 bg-rose-50 px-4 py-2.5 text-xs text-rose-900 sm:px-6"
+            >
+              <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+                  <span className="font-medium">{dbError}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDbError(null)}
+                  aria-label="Dismiss error"
+                  className="inline-flex shrink-0 items-center justify-center rounded p-1 text-rose-700 hover:bg-rose-100"
+                >
+                  <X className="h-4 w-4 shrink-0" />
+                </button>
+              </div>
+            </div>
+          )}
+          <AuthLandingView
+            key={preferredAuthTab}
+            defaultTab={preferredAuthTab}
+            onSignUp={handleSignUp}
+            onLogIn={handleLogIn}
+            onRequestPasswordReset={handleRequestPasswordReset}
+            onAuthenticated={handleAuthenticated}
+            onNavigateLegal={navigateTo}
+          />
+        </div>
       </>
     );
   }

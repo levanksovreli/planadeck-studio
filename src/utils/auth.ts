@@ -104,6 +104,11 @@ export function validateSignUpInput(input: SignUpInput): AuthValidationResult {
     errors.password = `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
   }
 
+  if (!input.acceptedLegal) {
+    errors.acceptedLegal =
+      'Please agree to the Terms of Service and Privacy Policy to create your account.';
+  }
+
   return {
     valid: Object.keys(errors).length === 0,
     errors,

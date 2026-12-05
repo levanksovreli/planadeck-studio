@@ -35,6 +35,7 @@ interface AuthLandingViewProps {
     role: string;
     email: string;
     password: string;
+    acceptedLegal: boolean;
   }) => Promise<AuthActionResult> | AuthActionResult;
   onLogIn: (input: {
     email: string;
@@ -119,6 +120,7 @@ export function AuthLandingView({
   const [signUpEmail, setSignUpEmail] = useState('');
   const [signUpPassword, setSignUpPassword] = useState('');
   const [showSignUpPassword, setShowSignUpPassword] = useState(false);
+  const [acceptedLegal, setAcceptedLegal] = useState(false);
   const [signUpErrors, setSignUpErrors] = useState<Record<string, string>>({});
   const [signUpFormError, setSignUpFormError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -198,6 +200,7 @@ export function AuthLandingView({
         role: accountType === 'company' ? role : '',
         email: signUpEmail,
         password: signUpPassword,
+        acceptedLegal,
       });
 
       if (!result.ok || !result.session) {
@@ -829,6 +832,93 @@ export function AuthLandingView({
                         role="alert"
                       >
                         {signUpErrors.password}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Mandatory Terms of Service & Privacy Policy Agreement */}
+                  <div>
+                    <div
+                      className={`rounded-lg border px-3 py-2.5 transition-colors ${
+                        signUpErrors.acceptedLegal
+                          ? 'border-rose-400 bg-rose-50/50 dark:border-rose-500/70 dark:bg-rose-950/25'
+                          : 'border-slate-200 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-900/60'
+                      }`}
+                    >
+                      <label
+                        htmlFor="signup-accept-legal"
+                        className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300"
+                      >
+                        <input
+                          id="signup-accept-legal"
+                          type="checkbox"
+                          checked={acceptedLegal}
+                          aria-required="true"
+                          aria-invalid={Boolean(signUpErrors.acceptedLegal)}
+                          onChange={(e) => {
+                            setAcceptedLegal(e.target.checked);
+                            if (signUpErrors.acceptedLegal) {
+                              setSignUpErrors((prev) => ({
+                                ...prev,
+                                acceptedLegal: '',
+                              }));
+                            }
+                          }}
+                          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 text-slate-900 focus:ring-2 focus:ring-slate-900/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:ring-slate-400/30"
+                        />
+                        <span>
+                          I have read and agree to the{' '}
+                          <a
+                            href="/terms"
+                            onClick={(e) => {
+                              if (
+                                e.metaKey ||
+                                e.ctrlKey ||
+                                e.shiftKey ||
+                                e.altKey ||
+                                e.button !== 0 ||
+                                !onNavigateLegal
+                              ) {
+                                return;
+                              }
+                              e.preventDefault();
+                              onNavigateLegal('/terms');
+                            }}
+                            className="font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
+                          >
+                            Terms of Service
+                          </a>{' '}
+                          and{' '}
+                          <a
+                            href="/privacy"
+                            onClick={(e) => {
+                              if (
+                                e.metaKey ||
+                                e.ctrlKey ||
+                                e.shiftKey ||
+                                e.altKey ||
+                                e.button !== 0 ||
+                                !onNavigateLegal
+                              ) {
+                                return;
+                              }
+                              e.preventDefault();
+                              onNavigateLegal('/privacy');
+                            }}
+                            className="font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
+                          >
+                            Privacy Policy
+                          </a>
+                          .
+                        </span>
+                      </label>
+                    </div>
+                    {signUpErrors.acceptedLegal && (
+                      <p
+                        className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400"
+                        role="alert"
+                      >
+                        {signUpErrors.acceptedLegal}
                       </p>
                     )}
                   </div>

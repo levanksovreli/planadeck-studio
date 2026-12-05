@@ -5,7 +5,9 @@ import {
   AuthSession,
   CompanySize,
   LoginInput,
+  PRIVACY_VERSION,
   SignUpInput,
+  TERMS_VERSION,
   UserProfile,
 } from '../types/auth';
 import {
@@ -20,6 +22,8 @@ import {
 const PROFILE_COLUMNS =
   'id, full_name, account_type, workspace_name, company_size, role, trial_started_at, is_paid';
 
+const PROFILE_COLUMNS_WITH_CONSENT = `${PROFILE_COLUMNS}, terms_accepted_at, terms_version, privacy_accepted_at, privacy_version`;
+
 interface ProfileRow {
   id: string;
   full_name: string | null;
@@ -29,6 +33,10 @@ interface ProfileRow {
   role: string | null;
   trial_started_at: string | null;
   is_paid: boolean | null;
+  terms_accepted_at?: string | null;
+  terms_version?: string | null;
+  privacy_accepted_at?: string | null;
+  privacy_version?: string | null;
 }
 
 interface ProfileWriteValues {
@@ -39,6 +47,38 @@ interface ProfileWriteValues {
   role: string | null;
   trial_started_at: string;
   is_paid: boolean;
+  terms_accepted_at?: string | null;
+  terms_version?: string | null;
+  privacy_accepted_at?: string | null;
+  privacy_version?: string | null;
+}
+
+function isMissingConsentColumnError(error: PostgrestError | null): boolean {
+  if (!error) return false;
+  if (error.code === '42703' || error.code === 'PGRST204') return true;
+  const msg = `${error.message} ${error.details ?? ''} ${error.hint ?? ''}`.toLowerCase();
+  return (
+    msg.includes('terms_accepted_at') ||
+    msg.includes('terms_version') ||
+    msg.includes('privacy_accepted_at') ||
+    msg.includes('privacy_version')
+  );
+}
+
+function stripConsentColumns(
+  values: ProfileWriteValues
+): Omit<
+  ProfileWriteValues,
+  'terms_accepted_at' | 'terms_version' | 'privacy_accepted_at' | 'privacy_version'
+> {
+  const {
+    terms_accepted_at: _ta,
+    terms_version: _tv,
+    privacy_accepted_at: _pa,
+    privacy_version: _pv,
+    ...base
+  } = values;
+  return base;
 }
 
 export interface AuthActionResult {
@@ -116,6 +156,23 @@ function deriveFallbackValuesFromAuthUser(authUser: User): ProfileWriteValues {
 
   const isPaid = typeof meta.is_paid === 'boolean' ? meta.is_paid : false;
 
+  const termsAcceptedAt =
+    typeof meta.terms_accepted_at === 'string' && meta.terms_accepted_at
+      ? meta.terms_accepted_at
+      : null;
+  const termsVersion =
+    typeof meta.terms_version === 'string' && meta.terms_version
+      ? meta.terms_version
+      : null;
+  const privacyAcceptedAt =
+    typeof meta.privacy_accepted_at === 'string' && meta.privacy_accepted_at
+      ? meta.privacy_accepted_at
+      : null;
+  const privacyVersion =
+    typeof meta.privacy_version === 'string' && meta.privacy_version
+      ? meta.privacy_version
+      : null;
+
   return {
     full_name: fullName,
     account_type: accountType,
@@ -124,6 +181,10 @@ function deriveFallbackValuesFromAuthUser(authUser: User): ProfileWriteValues {
     role,
     trial_started_at: trialStartedAt,
     is_paid: isPaid,
+    terms_accepted_at: termsAcceptedAt,
+    terms_version: termsVersion,
+    privacy_accepted_at: privacyAcceptedAt,
+    privacy_version: privacyVersion,
   };
 }
 
@@ -150,6 +211,11 @@ function mapRowToUserProfile(
     email: authUser.email ?? '',
     trialStartedAt: row.trial_started_at || fallbacks.trial_started_at,
     isPaid: Boolean(row.is_paid ?? fallbacks.is_paid),
+    termsAcceptedAt: row.terms_accepted_at ?? fallbacks.terms_accepted_at ?? null,
+    termsVersion: row.terms_version ?? fallbacks.terms_version ?? null,
+    privacyAcceptedAt:
+      row.privacy_accepted_at ?? fallbacks.privacy_accepted_at ?? null,
+    privacyVersion: row.privacy_version ?? fallbacks.privacy_version ?? null,
     createdAt: authUser.created_at || fallbacks.trial_started_at,
   };
 }
@@ -159,12 +225,24 @@ async function readOrWriteUserProfile(
   explicitValues?: ProfileWriteValues
 ): Promise<{ profile: UserProfile; dbError: string | null }> {
   const fallbacks = explicitValues ?? deriveFallbackValuesFromAuthUser(authUser);
+  let supportsConsentColumns = true;
 
-  const { data: existing, error: selectError } = await supabase
+  let { data: existing, error: selectError } = await supabase
     .from('profiles')
-    .select(PROFILE_COLUMNS)
+    .select(PROFILE_COLUMNS_WITH_CONSENT)
     .eq('id', authUser.id)
     .maybeSingle<ProfileRow>();
+
+  if (selectError && isMissingConsentColumnError(selectError)) {
+    supportsConsentColumns = false;
+    const retry = await supabase
+      .from('profiles')
+      .select(PROFILE_COLUMNS)
+      .eq('id', authUser.id)
+      .maybeSingle<ProfileRow>();
+    existing = retry.data;
+    selectError = retry.error;
+  }
 
   if (selectError) {
     const msg = formatProfileDbError('SELECT', selectError);
@@ -185,7 +263,10 @@ async function readOrWriteUserProfile(
       !existing.full_name ||
       !existing.workspace_name ||
       !existing.trial_started_at ||
-      existing.is_paid === null;
+      existing.is_paid === null ||
+      (supportsConsentColumns &&
+        Boolean(fallbacks.terms_accepted_at) &&
+        !existing.terms_accepted_at);
 
     if (needsHydration) {
       const mergedUpdate: ProfileWriteValues = {
@@ -211,14 +292,61 @@ async function readOrWriteUserProfile(
           fallbacks.trial_started_at,
         is_paid:
           existing.is_paid ?? explicitValues?.is_paid ?? fallbacks.is_paid,
+        ...(supportsConsentColumns
+          ? {
+              terms_accepted_at:
+                existing.terms_accepted_at ??
+                explicitValues?.terms_accepted_at ??
+                fallbacks.terms_accepted_at ??
+                null,
+              terms_version:
+                existing.terms_version ??
+                explicitValues?.terms_version ??
+                fallbacks.terms_version ??
+                null,
+              privacy_accepted_at:
+                existing.privacy_accepted_at ??
+                explicitValues?.privacy_accepted_at ??
+                fallbacks.privacy_accepted_at ??
+                null,
+              privacy_version:
+                existing.privacy_version ??
+                explicitValues?.privacy_version ??
+                fallbacks.privacy_version ??
+                null,
+            }
+          : {}),
       };
 
-      const { data: updated, error: updateError } = await supabase
+      const activeColumns = supportsConsentColumns
+        ? PROFILE_COLUMNS_WITH_CONSENT
+        : PROFILE_COLUMNS;
+      let { data: updated, error: updateError } = await supabase
         .from('profiles')
-        .update(mergedUpdate)
+        .update(
+          supportsConsentColumns
+            ? mergedUpdate
+            : stripConsentColumns(mergedUpdate)
+        )
         .eq('id', authUser.id)
-        .select(PROFILE_COLUMNS)
+        .select(activeColumns)
         .maybeSingle<ProfileRow>();
+
+      if (
+        updateError &&
+        supportsConsentColumns &&
+        isMissingConsentColumnError(updateError)
+      ) {
+        supportsConsentColumns = false;
+        const retry = await supabase
+          .from('profiles')
+          .update(stripConsentColumns(mergedUpdate))
+          .eq('id', authUser.id)
+          .select(PROFILE_COLUMNS)
+          .maybeSingle<ProfileRow>();
+        updated = retry.data;
+        updateError = retry.error;
+      }
 
       if (updateError) {
         const msg = formatProfileDbError('UPDATE', updateError);
@@ -247,14 +375,35 @@ async function readOrWriteUserProfile(
 
   const insertPayload = {
     id: authUser.id,
-    ...fallbacks,
+    ...(supportsConsentColumns ? fallbacks : stripConsentColumns(fallbacks)),
   };
+  const selectCols = supportsConsentColumns
+    ? PROFILE_COLUMNS_WITH_CONSENT
+    : PROFILE_COLUMNS;
 
-  const { data: upserted, error: upsertError } = await supabase
+  let { data: upserted, error: upsertError } = await supabase
     .from('profiles')
     .upsert(insertPayload, { onConflict: 'id' })
-    .select(PROFILE_COLUMNS)
+    .select(selectCols)
     .maybeSingle<ProfileRow>();
+
+  if (
+    upsertError &&
+    supportsConsentColumns &&
+    isMissingConsentColumnError(upsertError)
+  ) {
+    supportsConsentColumns = false;
+    const retry = await supabase
+      .from('profiles')
+      .upsert(
+        { id: authUser.id, ...stripConsentColumns(fallbacks) },
+        { onConflict: 'id' }
+      )
+      .select(PROFILE_COLUMNS)
+      .maybeSingle<ProfileRow>();
+    upserted = retry.data;
+    upsertError = retry.error;
+  }
 
   if (!upsertError) {
     return {
@@ -268,10 +417,14 @@ async function readOrWriteUserProfile(
   }
 
   // Fallback to direct INSERT if RLS restricts ON CONFLICT UPDATE
+  const fallbackPayload = {
+    id: authUser.id,
+    ...(supportsConsentColumns ? fallbacks : stripConsentColumns(fallbacks)),
+  };
   const { data: inserted, error: insertError } = await supabase
     .from('profiles')
-    .insert(insertPayload)
-    .select(PROFILE_COLUMNS)
+    .insert(fallbackPayload)
+    .select(supportsConsentColumns ? PROFILE_COLUMNS_WITH_CONSENT : PROFILE_COLUMNS)
     .maybeSingle<ProfileRow>();
 
   if (insertError) {
@@ -342,6 +495,10 @@ export const authRepository: AuthRepository = {
       role: input.accountType === 'company' ? input.role.trim() : null,
       trial_started_at: iso,
       is_paid: false,
+      terms_accepted_at: iso,
+      terms_version: TERMS_VERSION,
+      privacy_accepted_at: iso,
+      privacy_version: PRIVACY_VERSION,
     };
 
     const { data, error } = await supabase.auth.signUp({

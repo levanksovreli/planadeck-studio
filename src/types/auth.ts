@@ -6,6 +6,10 @@
 
 import type { PlanTier } from './models';
 
+export const LEGAL_EFFECTIVE_DATE = 'December 5, 2026';
+export const TERMS_VERSION = '2026-12-05-v1';
+export const PRIVACY_VERSION = '2026-12-05-v1';
+
 export type AccountType = 'individual' | 'company';
 
 export type CompanySize = '1–10' | '11–50' | '51–200' | '200+';
@@ -36,6 +40,14 @@ export interface UserProfile {
   seatLimit?: number;
   /** Optional active seats used; defaults to 1 */
   usedSeats?: number;
+  /** ISO timestamp when user accepted the Terms of Service */
+  termsAcceptedAt?: string | null;
+  /** Version identifier of the accepted Terms of Service */
+  termsVersion?: string | null;
+  /** ISO timestamp when user accepted the Privacy Policy */
+  privacyAcceptedAt?: string | null;
+  /** Version identifier of the accepted Privacy Policy */
+  privacyVersion?: string | null;
   createdAt: string;
 }
 
@@ -53,6 +65,7 @@ export interface SignUpInput {
   role: string;
   email: string;
   password: string;
+  acceptedLegal: boolean;
 }
 
 export interface LoginInput {

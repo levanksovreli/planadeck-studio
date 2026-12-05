@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { PRIVACY_VERSION, TERMS_VERSION } from '../types/auth';
 import {
   deriveLocalPasswordVerifier,
   getUserInitials,
@@ -29,14 +30,29 @@ test('validateSignUpInput validates Individual account fields properly', () => {
     role: '',
     email: 'invalid-email',
     password: '123',
+    acceptedLegal: false,
   });
   assert.equal(emptyResult.valid, false);
   assert.ok(emptyResult.errors.fullName);
   assert.ok(emptyResult.errors.workspaceName);
   assert.ok(emptyResult.errors.email);
   assert.ok(emptyResult.errors.password);
+  assert.ok(emptyResult.errors.acceptedLegal);
   assert.equal(emptyResult.errors.companySize, undefined);
   assert.equal(emptyResult.errors.role, undefined);
+
+  const missingConsent = validateSignUpInput({
+    accountType: 'individual',
+    fullName: 'Alex Rivera',
+    workspaceName: "Alex's Workspace",
+    companySize: '',
+    role: '',
+    email: 'alex@gmail.com',
+    password: 'password123',
+    acceptedLegal: false,
+  });
+  assert.equal(missingConsent.valid, false);
+  assert.ok(missingConsent.errors.acceptedLegal);
 
   const validIndividual = validateSignUpInput({
     accountType: 'individual',
@@ -46,6 +62,7 @@ test('validateSignUpInput validates Individual account fields properly', () => {
     role: '',
     email: 'alex@gmail.com',
     password: 'password123',
+    acceptedLegal: true,
   });
   assert.equal(validIndividual.valid, true);
   assert.deepEqual(validIndividual.errors, {});
@@ -60,6 +77,7 @@ test('validateSignUpInput requires Company Size and Role for Company accounts', 
     role: '',
     email: 'jordan@northstar.io',
     password: 'password123',
+    acceptedLegal: true,
   });
   assert.equal(missingCompanyFields.valid, false);
   assert.ok(missingCompanyFields.errors.companySize);
@@ -73,8 +91,14 @@ test('validateSignUpInput requires Company Size and Role for Company accounts', 
     role: 'Product Manager',
     email: 'jordan@northstar.io',
     password: 'password123',
+    acceptedLegal: true,
   });
   assert.equal(validCompany.valid, true);
+});
+
+test('legal document versions are defined for consent persistence', () => {
+  assert.ok(TERMS_VERSION.length > 0);
+  assert.ok(PRIVACY_VERSION.length > 0);
 });
 
 test('validateLoginInput and password verifier behave deterministically', () => {
