@@ -249,8 +249,6 @@ export function UpgradeModal({
             </button>
 
             <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-              <span>14-day refund</span>
-              <span aria-hidden="true">·</span>
               <a
                 href="/terms"
                 onClick={(e) => handleLegalClick(e, '/terms')}
@@ -265,14 +263,6 @@ export function UpgradeModal({
                 className="hover:text-slate-900 hover:underline dark:hover:text-slate-200"
               >
                 Privacy
-              </a>
-              <span aria-hidden="true">·</span>
-              <a
-                href="/refunds"
-                onClick={(e) => handleLegalClick(e, '/refunds')}
-                className="hover:text-slate-900 hover:underline dark:hover:text-slate-200"
-              >
-                Refund Policy
               </a>
             </div>
           </div>
