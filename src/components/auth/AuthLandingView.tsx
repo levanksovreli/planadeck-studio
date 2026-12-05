@@ -350,13 +350,12 @@ export function AuthLandingView({
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Column: Headline, Summary & Interactive Tabs */}
           <section className="space-y-8 lg:col-span-7">
-            <div className="space-y-3">
-              <h1 className="font-display text-3xl font-bold leading-[1.15] tracking-tight text-slate-900 sm:text-4xl [text-wrap:balance] dark:text-white">
+            <div className="space-y-2.5">
+              <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl dark:text-white">
                 Calm project and product boards
               </h1>
-              <p className="max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
-                A focused workspace built for beginner Project and Product
-                Managers without enterprise clutter.
+              <p className="text-sm text-slate-600 sm:text-base dark:text-slate-300">
+                Minimalist workspace for beginner Project and Product Managers.
               </p>
             </div>
 
@@ -398,49 +397,37 @@ export function AuthLandingView({
                 className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
               >
                 {overviewTab === 'project' && (
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                    <div>
-                      <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-white">
-                        Kanban
-                      </h2>
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                        Customizable columns, list and analytics views, and
-                        column-grouped CSV export.
-                      </p>
-                    </div>
-                    <div>
-                      <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-white">
-                        Scrum
-                      </h2>
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                        Structured backlog management and sprint planning with
-                        clean completion summaries.
-                      </p>
-                    </div>
-                  </div>
+                  <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
+                    <li className="lg:whitespace-nowrap">
+                      <strong className="font-semibold text-slate-900 dark:text-white">
+                        Kanban:
+                      </strong>{' '}
+                      Customizable columns, analytics &amp; CSV export.
+                    </li>
+                    <li className="lg:whitespace-nowrap">
+                      <strong className="font-semibold text-slate-900 dark:text-white">
+                        Scrum:
+                      </strong>{' '}
+                      Structured backlog &amp; sprint planning.
+                    </li>
+                  </ul>
                 )}
 
                 {overviewTab === 'product' && (
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                    <div>
-                      <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-white">
-                        Discovery
-                      </h2>
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                        Capture user insights and organize product opportunities
-                        before committing to delivery.
-                      </p>
-                    </div>
-                    <div>
-                      <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-white">
-                        Custom Boards
-                      </h2>
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                        User-created custom boards tailored to your team&apos;s
-                        product workflow.
-                      </p>
-                    </div>
-                  </div>
+                  <ul className="space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
+                    <li className="lg:whitespace-nowrap">
+                      <strong className="font-semibold text-slate-900 dark:text-white">
+                        Discovery:
+                      </strong>{' '}
+                      Prioritization &amp; product roadmap boards.
+                    </li>
+                    <li className="lg:whitespace-nowrap">
+                      <strong className="font-semibold text-slate-900 dark:text-white">
+                        Custom Boards:
+                      </strong>{' '}
+                      Flexible workflows tailored to your team.
+                    </li>
+                  </ul>
                 )}
 
                 {overviewTab === 'pricing' && (
@@ -552,13 +539,13 @@ export function AuthLandingView({
                     </div>
 
                     {/* Operator & Legal Links */}
-                    <div className="flex flex-col justify-between gap-2 border-t border-slate-200 pt-4 text-xs text-slate-600 sm:flex-row sm:items-center dark:border-slate-800 dark:text-slate-300">
-                      <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-300">
+                      <div className="lg:whitespace-nowrap">
                         Operated by{' '}
                         <strong className="font-semibold text-slate-900 dark:text-white">
                           Levan Ksovreli
                         </strong>{' '}
-                        ·{' '}
+                        · Support:{' '}
                         <a
                           href="mailto:support@planadeck.studio"
                           className="font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
@@ -566,8 +553,14 @@ export function AuthLandingView({
                           support@planadeck.studio
                         </a>
                       </div>
-                      <div className="flex flex-wrap items-center gap-3">
-                        {LEGAL_LINKS.map((link) => (
+                      <div className="flex items-center gap-3 whitespace-nowrap">
+                        {(
+                          [
+                            { path: '/terms', label: 'Terms' },
+                            { path: '/privacy', label: 'Privacy' },
+                            { path: '/refund-policy', label: 'Refund Policy' },
+                          ] as const
+                        ).map((link) => (
                           <a
                             key={link.path}
                             href={link.path}
