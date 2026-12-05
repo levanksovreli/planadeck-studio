@@ -335,18 +335,19 @@ export function AuthLandingView({
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#FAFAFA] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10 sm:py-12">
-        {/* Top Bar */}
-        <header className="flex items-center justify-between gap-4">
-          <div className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-            <BrandMark size={26} />
-            <span>PlanaDeck Studio</span>
-          </div>
-          <ThemeToggle className="shrink-0 justify-center" />
-        </header>
+      {/* Top Bar */}
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 pt-6 sm:px-8">
+        <div className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+          <BrandMark size={26} />
+          <span>PlanaDeck Studio</span>
+        </div>
+        <ThemeToggle className="shrink-0 justify-center" />
+      </header>
 
-        {/* Two-Column Split Layout */}
-        <div className="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+      <main className="flex min-h-[calc(100vh-5rem)] flex-1 items-center py-10">
+        <div className="mx-auto w-full max-w-6xl px-6 sm:px-8">
+          {/* Two-Column Split Layout */}
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Column: Headline, Summary & Interactive Tabs */}
           <section className="space-y-8 lg:col-span-7">
             <div className="space-y-3">
@@ -584,11 +585,8 @@ export function AuthLandingView({
             </div>
           </section>
 
-          {/* Right Column: Sticky Auth Card */}
-          <section
-            aria-label="Account access"
-            className="lg:col-span-5 lg:sticky lg:top-8"
-          >
+          {/* Right Column: Auth Card */}
+          <section aria-label="Account access" className="lg:col-span-5">
             <div className="w-full rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 dark:border-slate-800 dark:bg-slate-900">
               {isResetMode ? (
                 <div>
@@ -1360,12 +1358,13 @@ export function AuthLandingView({
               )}
             </div>
           </section>
+          </div>
         </div>
       </main>
 
       {/* Minimal Footer */}
       <footer className="border-t border-slate-200 dark:border-slate-800">
-        <div className="mx-auto flex w-full max-w-5xl flex-col items-start justify-between gap-3 px-6 py-6 text-xs text-slate-500 sm:flex-row sm:items-center dark:text-slate-400">
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-3 px-6 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-8 dark:text-slate-400">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="font-medium text-slate-700 dark:text-slate-200">
               © 2026 PlanaDeck Studio
