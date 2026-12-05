@@ -538,10 +538,9 @@ export function AuthLandingView({
                       </div>
                     </div>
 
-                    {/* Support & Legal Links */}
+                    {/* Contact & Legal Links */}
                     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-300">
                       <div className="lg:whitespace-nowrap">
-                        Support:{' '}
                         <a
                           href="mailto:support@planadeck.studio"
                           className="font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
