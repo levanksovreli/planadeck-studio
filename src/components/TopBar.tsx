@@ -11,6 +11,7 @@ import {
 import { UserProfile } from '../types/auth';
 import { BOARD_LABELS, TRACK_LABELS, Workspace } from '../types/models';
 import { getUserInitials } from '../utils/auth';
+import { BrandMark } from './BrandMark';
 import { ThemeToggle } from './ThemeToggle';
 
 interface TopBarProps {
@@ -80,8 +81,9 @@ export function TopBar({
           <button
             type="button"
             onClick={onGoHome}
-            className="flex min-w-0 max-w-[130px] sm:max-w-[260px] md:max-w-none items-baseline gap-2 rounded-lg px-1.5 py-1 text-left transition-colors duration-150 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20 dark:hover:text-slate-300 dark:focus-visible:ring-white/25"
+            className="flex min-w-0 max-w-[155px] sm:max-w-[280px] md:max-w-none items-center gap-2 rounded-lg px-1.5 py-1 text-left transition-colors duration-150 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20 dark:hover:text-slate-300 dark:focus-visible:ring-white/25"
           >
+            <BrandMark size={24} />
             <span className="truncate font-display text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
               {user.workspaceName}
             </span>

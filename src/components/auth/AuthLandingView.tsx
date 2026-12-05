@@ -20,6 +20,7 @@ import {
   suggestWorkspaceName,
   validateNewPassword,
 } from '../../utils/auth';
+import { BrandMark } from '../BrandMark';
 import { ThemeToggle } from '../ThemeToggle';
 
 type AuthTab = 'login' | 'signup';
@@ -288,16 +289,18 @@ export function AuthLandingView({
 
       <div className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-4 pt-16 pb-28 sm:px-6 sm:pt-12 sm:pb-20 lg:px-8">
         <div className="mb-6 flex items-center justify-between lg:hidden">
-          <div className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-            PlanaDeck Studio
+          <div className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+            <BrandMark size={26} />
+            <span>PlanaDeck Studio</span>
           </div>
         </div>
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left / Top Section: Product Hook */}
           <section className="lg:col-span-6">
             <div className="hidden items-center justify-between lg:flex">
-              <div className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-                PlanaDeck Studio
+              <div className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                <BrandMark size={28} />
+                <span>PlanaDeck Studio</span>
               </div>
             </div>
 
@@ -1237,8 +1240,9 @@ export function PasswordRecoveryView({
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#FAFAFA] dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-8 sm:px-6">
-        <div className="mb-6 text-center font-display text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
-          PlanaDeck Studio
+        <div className="mb-6 flex items-center justify-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <BrandMark size={28} />
+          <span>PlanaDeck Studio</span>
         </div>
 
         <div className="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-8">

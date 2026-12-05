@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { ArrowLeft, Mail, ShieldCheck } from 'lucide-react';
+import { BrandMark } from '../BrandMark';
 import { ThemeToggle } from '../ThemeToggle';
 
 export type LegalRoute = 'terms' | 'privacy' | 'refunds';
@@ -54,6 +55,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
             className="inline-flex items-center gap-2 rounded-lg border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap dark:border-white/[0.08] dark:bg-slate-900 dark:text-slate-200 dark:hover:border-white/[0.16] dark:hover:bg-slate-800 dark:hover:text-white"
           >
             <ArrowLeft className="h-4 w-4 shrink-0" />
+            <BrandMark size={18} />
             <span>Back to PlanaDeck Studio</span>
           </a>
 
