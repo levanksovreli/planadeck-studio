@@ -1178,14 +1178,14 @@ export function TicketDetailView({
                 </select>
               </div>
 
-              {/* Collaborator / Assignee */}
+              {/* Assignee */}
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <label
                     htmlFor="detail-assignee-input"
                     className="block text-xs font-medium text-slate-700 dark:text-slate-300"
                   >
-                    Collaborator / Assignee
+                    Assignee
                   </label>
                   {canEdit && assigneeValue !== currentUser.name && (
                     <button

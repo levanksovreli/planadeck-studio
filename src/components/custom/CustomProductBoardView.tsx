@@ -8,6 +8,7 @@ import {
   Plus,
   Search,
   SlidersHorizontal,
+  Trash2,
 } from 'lucide-react';
 import {
   ChecklistItem,
@@ -916,15 +917,31 @@ export function CustomProductBoardView({
                               setDraggedItemId(null);
                               setDragOverStageId(null);
                             }}
-                            className={`cursor-pointer rounded-lg border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-slate-900 p-3.5 transition-colors duration-150 hover:border-slate-300 dark:hover:border-white/[0.16] ${
+                            className={`group cursor-pointer rounded-lg border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-slate-900 p-3.5 transition-colors duration-150 hover:border-slate-300 dark:hover:border-white/[0.16] ${
                               draggedItemId === item.id
                                 ? 'opacity-60 shadow-sm'
                                 : ''
                             }`}
                           >
-                            <h3 className="text-sm font-medium leading-snug text-slate-900 dark:text-slate-100">
-                              {item.title}
-                            </h3>
+                            <div className="flex items-start justify-between gap-2">
+                              <h3 className="min-w-0 flex-1 text-sm font-medium leading-snug text-slate-900 dark:text-slate-100">
+                                {item.title}
+                              </h3>
+                              {canEdit && (
+                                <button
+                                  type="button"
+                                  aria-label="Delete ticket"
+                                  title="Delete ticket"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDeleteItem(item.id);
+                                  }}
+                                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-slate-400 opacity-100 transition-colors hover:bg-rose-50 hover:text-rose-600 focus:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/30 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 dark:text-slate-500 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                                </button>
+                              )}
+                            </div>
 
                             <div className="mt-2.5 flex items-center justify-between gap-2">
                               <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">

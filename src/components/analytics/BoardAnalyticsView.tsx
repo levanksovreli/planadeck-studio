@@ -164,8 +164,8 @@ const CHART_CATALOG: ChartCatalogEntry[] = [
   },
   {
     id: 'collaborator_workload',
-    title: 'Collaborator Workload',
-    subtitle: 'Open vs. completed tickets per collaborator',
+    title: 'Assignee Workload',
+    subtitle: 'Open vs. completed tickets per assignee',
     category: 'Team & Scope',
     defaultSpan: 1,
     kinds: ['kanban', 'scrum', 'discovery', 'custom_product'],
@@ -1584,7 +1584,7 @@ export function BoardAnalyticsView({
             viewBox="0 0 540 220"
             className="h-full w-full"
             role="img"
-            aria-label="Collaborator Workload Chart"
+            aria-label="Assignee Workload Chart"
           >
             <circle cx={380} cy={12} r={4} fill={openCol} />
             <text x={390} y={16} fontSize="10" fill={textMuted}>
