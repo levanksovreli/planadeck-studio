@@ -16,7 +16,7 @@ import {
   generateAllWorkspacesCsv,
   generateKanbanCsv,
 } from './csv';
-import { computeKanbanAnalytics } from './analytics';
+import { computeKanbanAnalytics, computePercentage } from './analytics';
 import {
   DEFAULT_PRIORITY,
   PRIORITIES,
@@ -527,4 +527,42 @@ test('priority defaults to Low and normalizes Low, Medium, High, and Critical', 
   assert.equal(normalizePriority(undefined), 'Low');
   assert.equal(normalizePriority(''), 'Low');
   assert.equal(normalizePriority('urgent-legacy'), 'Low');
+});
+
+test('analytics math handles zero-ticket boards and ticket deletion cleanup without NaN', () => {
+  assert.equal(computePercentage(0, 0), 0);
+  assert.equal(computePercentage(2, 0), 0);
+
+  const ws = createEmptyWorkspace('QA Board', 'kanban');
+  assert.equal(ws.kind, 'kanban');
+
+  const emptyAnalytics = computeKanbanAnalytics(ws.data);
+  assert.equal(emptyAnalytics.totalTickets, 0);
+  emptyAnalytics.byColumn.forEach((b) => {
+    assert.equal(b.count, 0);
+    assert.equal(b.percentage, 0);
+    assert.ok(Number.isFinite(b.percentage));
+  });
+
+  const colId = ws.data.columns[0].id;
+  ws.data.tickets.push({
+    id: 't-del-1',
+    ticketKey: 'KAN-1',
+    columnId: colId,
+    title: 'Delete me',
+    description: '',
+    ticketType: 'Task',
+    priority: DEFAULT_PRIORITY,
+    notes: '',
+    order: 0,
+    createdAt: '2026-12-05T10:00:00.000Z',
+    updatedAt: '2026-12-05T10:00:00.000Z',
+  });
+  assert.equal(computeKanbanAnalytics(ws.data).totalTickets, 1);
+
+  ws.data.tickets = ws.data.tickets.filter((t) => t.id !== 't-del-1');
+  const afterDelete = computeKanbanAnalytics(ws.data);
+  assert.equal(afterDelete.totalTickets, 0);
+  assert.equal(afterDelete.byColumn[0].count, 0);
+  assert.equal(afterDelete.byColumn[0].percentage, 0);
 });

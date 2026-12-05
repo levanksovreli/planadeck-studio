@@ -42,7 +42,7 @@ export function Modal({
       }}
     >
       <div
-        className={`w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200/80 bg-white shadow-lg dark:border-white/[0.08] dark:bg-slate-900`}
+        className={`w-full ${maxWidthClass} max-h-[90dvh] overflow-y-auto overscroll-contain rounded-xl border border-slate-200/80 bg-white shadow-lg dark:border-white/[0.08] dark:bg-slate-900`}
       >
         <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-slate-200/80 bg-white px-4 py-3.5 sm:px-6 sm:py-4 dark:border-white/[0.08] dark:bg-slate-900">
           <div className="min-w-0">

@@ -33,7 +33,7 @@ export function Drawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-slate-900/35 backdrop-blur-[1px] dark:bg-slate-950/65"
+      className="fixed inset-0 z-50 flex h-[100dvh] justify-end bg-slate-900/35 backdrop-blur-[1px] dark:bg-slate-950/65"
       role="dialog"
       aria-modal="true"
       aria-labelledby="drawer-title"
@@ -68,7 +68,7 @@ export function Drawer({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6">
           {children}
         </div>
       </div>
