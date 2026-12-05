@@ -729,7 +729,7 @@ export function DiscoveryBoardView({
             />
           </div>
         ) : (
-        <div className="-mx-4 mt-5 flex items-start gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 [-webkit-overflow-scrolling:touch]">
+        <div className="-mx-4 mt-5 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 md:snap-none [-webkit-overflow-scrolling:touch]">
           {statuses.map((stageName, stageIdx) => {
             const stageItems = filteredItems.filter(
               (item) => item.status === stageName
@@ -756,7 +756,7 @@ export function DiscoveryBoardView({
                     setDraggedItemId(null);
                   }
                 }}
-                className={`flex w-72 shrink-0 flex-col rounded-xl border bg-slate-50/70 dark:bg-slate-900/60 transition-colors duration-150 sm:w-80 ${
+                className={`flex w-[85vw] max-w-[330px] shrink-0 snap-start flex-col rounded-xl border bg-slate-50/70 dark:bg-slate-900/60 transition-colors duration-150 md:w-[300px] md:max-w-none lg:w-80 ${
                   isDropTarget
                     ? 'border-slate-400 bg-slate-100/80 dark:border-white/25 dark:bg-slate-800/80'
                     : 'border-slate-200/80 dark:border-white/[0.08]'

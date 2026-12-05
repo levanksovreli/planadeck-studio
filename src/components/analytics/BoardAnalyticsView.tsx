@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Download,
   GripVertical,
   Image as ImageIcon,
@@ -222,6 +224,8 @@ interface ChartCardProps {
   title: string;
   subtitle: string;
   canRemove: boolean;
+  canMoveEarlier: boolean;
+  canMoveLater: boolean;
   isDragging: boolean;
   isDropTarget: boolean;
   headerExtra?: React.ReactNode;
@@ -229,6 +233,8 @@ interface ChartCardProps {
   onDragOver: (e: React.DragEvent) => void;
   onDrop: (e: React.DragEvent) => void;
   onDragEnd: () => void;
+  onMoveEarlier: () => void;
+  onMoveLater: () => void;
   onRemove: () => void;
   onExportPng: () => void;
   onExportSvg: () => void;
@@ -239,6 +245,8 @@ function ChartCard({
   title,
   subtitle,
   canRemove,
+  canMoveEarlier,
+  canMoveLater,
   isDragging,
   isDropTarget,
   headerExtra,
@@ -246,6 +254,8 @@ function ChartCard({
   onDragOver,
   onDrop,
   onDragEnd,
+  onMoveEarlier,
+  onMoveLater,
   onRemove,
   onExportPng,
   onExportSvg,
@@ -284,6 +294,30 @@ function ChartCard({
 
         <div className="flex shrink-0 items-center gap-1">
           {headerExtra}
+          {(canMoveEarlier || canMoveLater) && (
+            <div className="flex items-center gap-0.5 xl:hidden">
+              <button
+                type="button"
+                disabled={!canMoveEarlier}
+                onClick={onMoveEarlier}
+                aria-label={`Move ${title} earlier`}
+                title="Move earlier"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 disabled:opacity-35 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              >
+                <ChevronLeft className="h-3.5 w-3.5 shrink-0" />
+              </button>
+              <button
+                type="button"
+                disabled={!canMoveLater}
+                onClick={onMoveLater}
+                aria-label={`Move ${title} later`}
+                title="Move later"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 disabled:opacity-35 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              >
+                <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+              </button>
+            </div>
+          )}
           <button
             type="button"
             onClick={onExportPng}
@@ -2517,7 +2551,7 @@ export function BoardAnalyticsView({
               </button>
 
               {addMenuOpen && (
-                <div className="absolute right-0 z-30 mt-2 max-h-[420px] w-80 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                <div className="fixed left-4 right-4 top-auto z-30 mt-2 max-h-[420px] overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-xl sm:absolute sm:left-auto sm:right-0 sm:w-80 dark:border-slate-700 dark:bg-slate-900">
                   {VISUAL_CATEGORIES.map((category) => {
                     const categoryItems = availableVisuals.filter(
                       (v) => v.category === category
@@ -2627,8 +2661,8 @@ export function BoardAnalyticsView({
       </div>
 
       {/* Reorderable Compact Charts Grid */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {activeLayout.map((card) => {
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {activeLayout.map((card, cardIdx) => {
           const meta = CHART_CATALOG.find((c) => c.id === card.id);
           if (!meta) return null;
           const dynamicSubtitle =
@@ -2661,6 +2695,10 @@ export function BoardAnalyticsView({
               title={meta.title}
               subtitle={dynamicSubtitle}
               canRemove={Boolean(onUpdateLayout) && activeLayout.length > 1}
+              canMoveEarlier={Boolean(onUpdateLayout) && cardIdx > 0}
+              canMoveLater={
+                Boolean(onUpdateLayout) && cardIdx < activeLayout.length - 1
+              }
               isDragging={draggedCardId === card.id}
               isDropTarget={
                 dragOverCardId === card.id && draggedCardId !== card.id
@@ -2684,6 +2722,14 @@ export function BoardAnalyticsView({
               onDragEnd={() => {
                 setDraggedCardId(null);
                 setDragOverCardId(null);
+              }}
+              onMoveEarlier={() => {
+                const prevCard = activeLayout[cardIdx - 1];
+                if (prevCard) handleReorderCards(card.id, prevCard.id);
+              }}
+              onMoveLater={() => {
+                const nextCard = activeLayout[cardIdx + 1];
+                if (nextCard) handleReorderCards(card.id, nextCard.id);
               }}
               onRemove={() => handleRemoveVisual(card.id)}
               onExportPng={() =>

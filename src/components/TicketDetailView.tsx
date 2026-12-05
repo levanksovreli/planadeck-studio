@@ -452,7 +452,7 @@ export function TicketDetailView({
   const topLevelComments = commentsValue.filter((c) => !c.parentId);
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col overflow-hidden bg-[#FAFAFA] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="fixed inset-0 z-40 flex h-[100dvh] flex-col overflow-hidden bg-[#FAFAFA] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {/* Top Workspace Header */}
       <header className="shrink-0 border-b border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-white/[0.08] dark:bg-slate-950/95">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -517,10 +517,10 @@ export function TicketDetailView({
       </header>
 
       {/* Scrollable Two-Column Workspace */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-12">
+      <div className="flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-5 sm:gap-8 sm:px-6 sm:py-8 md:grid-cols-12">
           {/* Left / Center: Main Content & Discussion */}
-          <div className="space-y-7 lg:col-span-8">
+          <div className="space-y-6 sm:space-y-7 md:col-span-7 lg:col-span-8">
             {/* Inline Editable Title */}
             <div>
               <label htmlFor="detail-title-input" className="sr-only">
@@ -1042,8 +1042,8 @@ export function TicketDetailView({
           </div>
 
           {/* Right: Structured Metadata Sidebar */}
-          <aside className="lg:col-span-4">
-            <div className="sticky top-6 space-y-4 rounded-xl border border-slate-200/80 bg-white p-5 dark:border-white/[0.08] dark:bg-slate-900">
+          <aside className="md:col-span-5 lg:col-span-4">
+            <div className="space-y-4 rounded-xl border border-slate-200/80 bg-white p-4 sm:p-5 md:sticky md:top-6 dark:border-white/[0.08] dark:bg-slate-900">
               <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Properties
               </div>
