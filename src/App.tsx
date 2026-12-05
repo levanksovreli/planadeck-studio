@@ -1018,6 +1018,14 @@ export default function App() {
 
       {/* Main Content */}
       <div className="flex-1">
+        <ErrorBoundary
+          variant="workspace"
+          resetKey={activeWorkspace?.id ?? 'home'}
+          onReset={() => {
+            writeRememberedBoardId(session.user.id, null);
+            setState((prev) => ({ ...prev, activeWorkspaceId: null }));
+          }}
+        >
         {boardsLoading ? (
           <div className="mx-auto max-w-4xl px-4 py-16 text-center text-sm text-slate-500 dark:text-slate-400">
             Syncing boards...
@@ -1094,6 +1102,7 @@ export default function App() {
             onNotify={showToast}
           />
         )}
+        </ErrorBoundary>
       </div>
 
       {/* Subtle Authenticated Workspace Footer */}

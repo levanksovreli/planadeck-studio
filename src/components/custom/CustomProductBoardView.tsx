@@ -140,6 +140,25 @@ export function CustomProductBoardView({
     });
   }, [data.items, filterTag, searchQuery]);
 
+  const { filteredItemsByStage, totalCountByStage } = useMemo(() => {
+    const byStage = new Map<string, CustomProductItem[]>();
+    for (const item of filteredItems) {
+      const list = byStage.get(item.stageId);
+      if (list) list.push(item);
+      else byStage.set(item.stageId, [item]);
+    }
+    for (const list of byStage.values()) {
+      list.sort((a, b) => a.order - b.order);
+    }
+
+    const totals = new Map<string, number>();
+    for (const item of data.items) {
+      totals.set(item.stageId, (totals.get(item.stageId) ?? 0) + 1);
+    }
+
+    return { filteredItemsByStage: byStage, totalCountByStage: totals };
+  }, [filteredItems, data.items]);
+
   const handleOpenAddStage = () => {
     if (!onRequireEdit()) return;
     setAddingStage(true);
@@ -716,12 +735,8 @@ export function CustomProductBoardView({
         ) : (
           <div className="-mx-4 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 md:snap-none [-webkit-overflow-scrolling:touch]">
             {sortedStages.map((stage, stageIdx) => {
-              const stageItems = filteredItems
-                .filter((i) => i.stageId === stage.id)
-                .sort((a, b) => a.order - b.order);
-              const totalStageItems = data.items.filter(
-                (i) => i.stageId === stage.id
-              ).length;
+              const stageItems = filteredItemsByStage.get(stage.id) ?? [];
+              const totalStageItems = totalCountByStage.get(stage.id) ?? 0;
               const isDropTarget = dragOverStageId === stage.id;
 
               return (

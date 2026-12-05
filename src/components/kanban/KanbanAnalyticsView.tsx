@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { BarChart3 } from 'lucide-react';
 import { KanbanBoardData } from '../../types/models';
 import { computeKanbanAnalytics } from '../../utils/analytics';
@@ -8,7 +8,11 @@ interface KanbanAnalyticsViewProps {
 }
 
 export function KanbanAnalyticsView({ board }: KanbanAnalyticsViewProps) {
-  const analytics = computeKanbanAnalytics(board);
+  const analytics = useMemo(() => computeKanbanAnalytics(board), [board]);
+  const usedTypeCount = useMemo(
+    () => analytics.byType.filter((t) => t.count > 0).length,
+    [analytics.byType]
+  );
 
   if (analytics.totalTickets === 0) {
     return (
@@ -50,7 +54,7 @@ export function KanbanAnalyticsView({ board }: KanbanAnalyticsViewProps) {
             Ticket Types Used
           </div>
           <div className="mt-1 font-display text-2xl font-bold text-slate-900 tabular-nums dark:text-white">
-            {analytics.byType.filter((t) => t.count > 0).length}
+            {usedTypeCount}
           </div>
         </div>
       </div>

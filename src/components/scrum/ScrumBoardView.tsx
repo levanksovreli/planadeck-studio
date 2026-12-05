@@ -152,24 +152,93 @@ export function ScrumBoardView({
     setOverdueOnly(false);
   };
 
-  const matchesScrumFilters = (item: ScrumItem): boolean => {
-    if (filterPriority !== 'all' && item.priority !== filterPriority) {
-      return false;
-    }
-    if (filterType !== 'all' && item.itemType !== filterType) {
-      return false;
-    }
-    if (overdueOnly && !isTicketOverdue(item.dueDate)) {
-      return false;
-    }
+  const {
+    filteredScrumItems,
+    itemsBySprintId,
+    filteredItemsBySprintId,
+    filteredBacklogItems,
+  } = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      item.title.toLowerCase().includes(q) ||
-      item.itemKey.toLowerCase().includes(q) ||
-      item.notes.toLowerCase().includes(q)
-    );
-  };
+    const filtered: ScrumItem[] = [];
+    const bySprint = new Map<string, ScrumItem[]>();
+    const filteredBySprint = new Map<string, ScrumItem[]>();
+    const filteredBacklog: ScrumItem[] = [];
+
+    for (const item of data.items) {
+      if (item.sprintId !== null) {
+        const list = bySprint.get(item.sprintId);
+        if (list) list.push(item);
+        else bySprint.set(item.sprintId, [item]);
+      }
+
+      if (filterPriority !== 'all' && item.priority !== filterPriority) {
+        continue;
+      }
+      if (filterType !== 'all' && item.itemType !== filterType) {
+        continue;
+      }
+      if (overdueOnly && !isTicketOverdue(item.dueDate)) {
+        continue;
+      }
+      if (
+        q &&
+        !item.title.toLowerCase().includes(q) &&
+        !item.itemKey.toLowerCase().includes(q) &&
+        !item.notes.toLowerCase().includes(q)
+      ) {
+        continue;
+      }
+
+      filtered.push(item);
+      if (item.sprintId === null) {
+        filteredBacklog.push(item);
+      } else {
+        const fList = filteredBySprint.get(item.sprintId);
+        if (fList) fList.push(item);
+        else filteredBySprint.set(item.sprintId, [item]);
+      }
+    }
+
+    return {
+      filteredScrumItems: filtered,
+      itemsBySprintId: bySprint,
+      filteredItemsBySprintId: filteredBySprint,
+      filteredBacklogItems: filteredBacklog,
+    };
+  }, [data.items, filterPriority, filterType, overdueOnly, searchQuery]);
+
+  const activeSprintBoard = useMemo(() => {
+    if (!activeSprint) {
+      return {
+        hasAnyItems: false,
+        totalFiltered: 0,
+        byStatus: new Map<string, { items: ScrumItem[]; points: number }>(),
+      };
+    }
+    const allSprintItems = itemsBySprintId.get(activeSprint.id) ?? [];
+    const filteredSprintItems =
+      filteredItemsBySprintId.get(activeSprint.id) ?? [];
+    const byStatus = new Map<string, { items: ScrumItem[]; points: number }>();
+
+    for (const item of filteredSprintItems) {
+      const entry = byStatus.get(item.status);
+      if (entry) {
+        entry.items.push(item);
+        entry.points += item.storyPoints;
+      } else {
+        byStatus.set(item.status, {
+          items: [item],
+          points: item.storyPoints,
+        });
+      }
+    }
+
+    return {
+      hasAnyItems: allSprintItems.length > 0,
+      totalFiltered: filteredSprintItems.length,
+      byStatus,
+    };
+  }, [activeSprint, itemsBySprintId, filteredItemsBySprintId]);
 
   const plannedSprints = useMemo(
     () => data.sprints.filter((s) => s.status === 'planned'),
@@ -620,7 +689,8 @@ export function ScrumBoardView({
   };
 
   const renderSprintSection = (sprint: ScrumSprint) => {
-    const sprintItems = data.items.filter((i) => i.sprintId === sprint.id);
+    const sprintItems = itemsBySprintId.get(sprint.id) ?? [];
+    const filteredSprintItems = filteredItemsBySprintId.get(sprint.id) ?? [];
     const totalPoints = sprintItems.reduce((sum, i) => sum + i.storyPoints, 0);
     const isActive = sprint.status === 'active';
 
@@ -733,7 +803,7 @@ export function ScrumBoardView({
           </div>
         ) : (
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
-            {sprintItems.filter(matchesScrumFilters).map((item) => (
+            {filteredSprintItems.map((item) => (
               <div
                 key={item.id}
                 className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50/70 sm:px-5 dark:hover:bg-slate-800/50"
@@ -1050,7 +1120,7 @@ export function ScrumBoardView({
           {/* Active & Planned Sprints */}
           {hasActiveFilters &&
           data.items.length > 0 &&
-          data.items.filter(matchesScrumFilters).length === 0 ? (
+          filteredScrumItems.length === 0 ? (
             <FilteredEmptyState
               message="No Scrum items match your current filters."
               onClearFilters={clearAllFilters}
@@ -1121,7 +1191,7 @@ export function ScrumBoardView({
               </div>
             ) : (
               <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                {backlogItems.filter(matchesScrumFilters).map((item) => (
+                {filteredBacklogItems.map((item) => (
                   <div
                     key={item.id}
                     className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 hover:bg-slate-50/70 sm:px-5 dark:hover:bg-slate-800/50"
@@ -1412,10 +1482,8 @@ export function ScrumBoardView({
                 hasActiveFilters={hasActiveFilters}
               />
               {hasActiveFilters &&
-              data.items.some((i) => i.sprintId === activeSprint.id) &&
-              data.items.filter(
-                (i) => i.sprintId === activeSprint.id && matchesScrumFilters(i)
-              ).length === 0 ? (
+              activeSprintBoard.hasAnyItems &&
+              activeSprintBoard.totalFiltered === 0 ? (
                 <FilteredEmptyState
                   message="No sprint items match your current filters."
                   onClearFilters={clearAllFilters}
@@ -1423,16 +1491,9 @@ export function ScrumBoardView({
               ) : (
               <div className="-mx-4 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 md:snap-none [-webkit-overflow-scrolling:touch]">
                 {statuses.map((statusCol, colIndex) => {
-                  const colItems = data.items.filter(
-                    (i) =>
-                      i.sprintId === activeSprint.id &&
-                      i.status === statusCol &&
-                      matchesScrumFilters(i)
-                  );
-                  const colPoints = colItems.reduce(
-                    (sum, i) => sum + i.storyPoints,
-                    0
-                  );
+                  const statusBucket = activeSprintBoard.byStatus.get(statusCol);
+                  const colItems = statusBucket?.items ?? [];
+                  const colPoints = statusBucket?.points ?? 0;
                   const isDropTarget = dragOverStatus === statusCol;
 
                   return (

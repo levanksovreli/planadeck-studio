@@ -521,6 +521,67 @@ function hydrateWorkspace(
   }
 }
 
+const SUPABASE_PAGE_SIZE = 1000;
+const UPSERT_CHUNK_SIZE = 250;
+const DELETE_CHUNK_SIZE = 200;
+
+function chunkArray<T>(items: T[], size: number): T[][] {
+  if (items.length <= size) return items.length === 0 ? [] : [items];
+  const chunks: T[][] = [];
+  for (let i = 0; i < items.length; i += size) {
+    chunks.push(items.slice(i, i + size));
+  }
+  return chunks;
+}
+
+async function fetchPaginatedBoards(userId: string): Promise<BoardRow[]> {
+  const rows: BoardRow[] = [];
+  for (let from = 0; ; from += SUPABASE_PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from('boards')
+      .select('id, user_id, data')
+      .eq('user_id', userId)
+      .order('id', { ascending: true })
+      .range(from, from + SUPABASE_PAGE_SIZE - 1)
+      .returns<BoardRow[]>();
+
+    if (error) {
+      const msg = formatDbError('boards', 'SELECT', error);
+      console.error('[PlanaDeck Storage]', msg, error);
+      throw new Error(msg);
+    }
+
+    const batch = data ?? [];
+    rows.push(...batch);
+    if (batch.length < SUPABASE_PAGE_SIZE) break;
+  }
+  return rows;
+}
+
+async function fetchPaginatedTickets(userId: string): Promise<TicketRow[]> {
+  const rows: TicketRow[] = [];
+  for (let from = 0; ; from += SUPABASE_PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from('tickets')
+      .select('id, board_id, user_id, data')
+      .eq('user_id', userId)
+      .order('id', { ascending: true })
+      .range(from, from + SUPABASE_PAGE_SIZE - 1)
+      .returns<TicketRow[]>();
+
+    if (error) {
+      const msg = formatDbError('tickets', 'SELECT', error);
+      console.error('[PlanaDeck Storage]', msg, error);
+      throw new Error(msg);
+    }
+
+    const batch = data ?? [];
+    rows.push(...batch);
+    if (batch.length < SUPABASE_PAGE_SIZE) break;
+  }
+  return rows;
+}
+
 async function performDiffSave(
   userId: string,
   workspaces: Workspace[]
@@ -577,10 +638,10 @@ async function performDiffSave(
 
   // 1. ALWAYS upsert `boards` FIRST and await completion before touching `tickets`
   //    so `tickets.board_id -> boards.id` foreign key constraints are satisfied.
-  if (boardsToUpsert.length > 0) {
+  for (const chunk of chunkArray(boardsToUpsert, UPSERT_CHUNK_SIZE)) {
     const { error } = await supabase
       .from('boards')
-      .upsert(boardsToUpsert, { onConflict: 'id' });
+      .upsert(chunk, { onConflict: 'id' });
 
     if (error) {
       const msg = formatDbError('boards', 'UPSERT', error);
@@ -588,16 +649,16 @@ async function performDiffSave(
       throw new Error(msg);
     }
 
-    for (const b of boardsToUpsert) {
+    for (const b of chunk) {
       snapshot.boards.set(b.id, JSON.stringify(b.data));
     }
   }
 
   // 2. Upsert `tickets` SECOND (after parent `boards` rows exist in Postgres)
-  if (ticketsToUpsert.length > 0) {
+  for (const chunk of chunkArray(ticketsToUpsert, UPSERT_CHUNK_SIZE)) {
     const { error } = await supabase
       .from('tickets')
-      .upsert(ticketsToUpsert, { onConflict: 'id' });
+      .upsert(chunk, { onConflict: 'id' });
 
     if (error) {
       const msg = formatDbError('tickets', 'UPSERT', error);
@@ -605,18 +666,18 @@ async function performDiffSave(
       throw new Error(msg);
     }
 
-    for (const t of ticketsToUpsert) {
+    for (const t of chunk) {
       snapshot.tickets.set(t.id, serializeTicketSignature(t));
     }
   }
 
   // 3. Delete removed tickets BEFORE deleting removed boards
-  if (deletedTicketIds.length > 0) {
+  for (const chunk of chunkArray(deletedTicketIds, DELETE_CHUNK_SIZE)) {
     const { error } = await supabase
       .from('tickets')
       .delete()
       .eq('user_id', userId)
-      .in('id', deletedTicketIds);
+      .in('id', chunk);
 
     if (error) {
       const msg = formatDbError('tickets', 'DELETE', error);
@@ -624,18 +685,18 @@ async function performDiffSave(
       throw new Error(msg);
     }
 
-    for (const id of deletedTicketIds) {
+    for (const id of chunk) {
       snapshot.tickets.delete(id);
     }
   }
 
   // 4. Delete removed boards (clearing any remaining child tickets first for FK safety)
-  if (deletedBoardIds.length > 0) {
+  for (const chunk of chunkArray(deletedBoardIds, DELETE_CHUNK_SIZE)) {
     const { error: childTicketsDeleteError } = await supabase
       .from('tickets')
       .delete()
       .eq('user_id', userId)
-      .in('board_id', deletedBoardIds);
+      .in('board_id', chunk);
 
     if (childTicketsDeleteError) {
       const msg = formatDbError('tickets', 'DELETE BY BOARD', childTicketsDeleteError);
@@ -647,7 +708,7 @@ async function performDiffSave(
       .from('boards')
       .delete()
       .eq('user_id', userId)
-      .in('id', deletedBoardIds);
+      .in('id', chunk);
 
     if (error) {
       const msg = formatDbError('boards', 'DELETE', error);
@@ -655,7 +716,7 @@ async function performDiffSave(
       throw new Error(msg);
     }
 
-    for (const id of deletedBoardIds) {
+    for (const id of chunk) {
       snapshot.boards.delete(id);
     }
   }
@@ -663,33 +724,10 @@ async function performDiffSave(
 
 export const cloudStorageRepository: StorageRepository = {
   async load(userId: string): Promise<Workspace[]> {
-    const [boardsResult, ticketsResult] = await Promise.all([
-      supabase
-        .from('boards')
-        .select('id, user_id, data')
-        .eq('user_id', userId)
-        .returns<BoardRow[]>(),
-      supabase
-        .from('tickets')
-        .select('id, board_id, user_id, data')
-        .eq('user_id', userId)
-        .returns<TicketRow[]>(),
+    const [boardRows, ticketRows] = await Promise.all([
+      fetchPaginatedBoards(userId),
+      fetchPaginatedTickets(userId),
     ]);
-
-    if (boardsResult.error) {
-      const msg = formatDbError('boards', 'SELECT', boardsResult.error);
-      console.error('[PlanaDeck Storage]', msg, boardsResult.error);
-      throw new Error(msg);
-    }
-
-    if (ticketsResult.error) {
-      const msg = formatDbError('tickets', 'SELECT', ticketsResult.error);
-      console.error('[PlanaDeck Storage]', msg, ticketsResult.error);
-      throw new Error(msg);
-    }
-
-    const boardRows = boardsResult.data ?? [];
-    const ticketRows = ticketsResult.data ?? [];
 
     const snapshot: SyncSnapshot = {
       boards: new Map<string, string>(),

@@ -3,6 +3,9 @@ import { AlertCircle, RotateCw } from 'lucide-react';
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
+  variant?: 'full' | 'workspace';
+  resetKey?: string | null;
+  onReset?: () => void;
 }
 
 interface ErrorBoundaryState {
@@ -26,9 +29,24 @@ export class ErrorBoundary extends React.Component<
     };
   }
 
+  componentDidUpdate(prevProps: ErrorBoundaryProps): void {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false, errorMessage: '' });
+    }
+  }
+
   componentDidCatch(error: Error, info: React.ErrorInfo): void {
     console.error('[PlanaDeck ErrorBoundary]', error, info);
   }
+
+  handleReset = (): void => {
+    if (this.props.onReset) {
+      this.setState({ hasError: false, errorMessage: '' });
+      this.props.onReset();
+      return;
+    }
+    this.handleReload();
+  };
 
   handleReload = (): void => {
     if (typeof window !== 'undefined') {
@@ -38,8 +56,15 @@ export class ErrorBoundary extends React.Component<
 
   render(): React.ReactNode {
     if (this.state.hasError) {
+      const isWorkspace = this.props.variant === 'workspace';
       return (
-        <div className="flex min-h-screen items-center justify-center bg-[#FAFAFA] px-4 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+        <div
+          className={`flex items-center justify-center px-4 text-slate-900 dark:text-slate-100 ${
+            isWorkspace
+              ? 'py-16'
+              : 'min-h-screen bg-[#FAFAFA] dark:bg-slate-950'
+          }`}
+        >
           <div className="w-full max-w-md rounded-2xl border border-rose-200 bg-white p-6 shadow-sm dark:border-rose-900/60 dark:bg-slate-900">
             <div className="flex items-start gap-3">
               <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
@@ -58,7 +83,16 @@ export class ErrorBoundary extends React.Component<
                 )}
               </div>
             </div>
-            <div className="mt-5 flex justify-end">
+            <div className="mt-5 flex justify-end gap-2">
+              {this.props.onReset && (
+                <button
+                  type="button"
+                  onClick={this.handleReset}
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                >
+                  <span>Return to Workspaces</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={this.handleReload}

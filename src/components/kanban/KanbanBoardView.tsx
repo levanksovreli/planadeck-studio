@@ -151,49 +151,57 @@ export function KanbanBoardView({
     setOverdueOnly(false);
   };
 
-  const matchesBoardFilters = (ticket: KanbanTicket): boolean => {
-    if (filterPriority !== 'all' && ticket.priority !== filterPriority) {
-      return false;
-    }
-    if (filterType !== 'all' && ticket.ticketType !== filterType) {
-      return false;
-    }
-    if (overdueOnly && !isTicketOverdue(ticket.dueDate)) {
-      return false;
-    }
+  const { filteredTicketsByColumn, totalFilteredBoardTickets } = useMemo(() => {
     const query = listSearch.trim().toLowerCase();
-    if (!query) return true;
-    return (
-      ticket.title.toLowerCase().includes(query) ||
-      ticket.ticketKey.toLowerCase().includes(query) ||
-      ticket.description.toLowerCase().includes(query)
-    );
-  };
+    const byCol = new Map<string, KanbanTicket[]>();
+    let total = 0;
+
+    for (const ticket of data.tickets) {
+      if (filterPriority !== 'all' && ticket.priority !== filterPriority) {
+        continue;
+      }
+      if (filterType !== 'all' && ticket.ticketType !== filterType) {
+        continue;
+      }
+      if (overdueOnly && !isTicketOverdue(ticket.dueDate)) {
+        continue;
+      }
+      if (
+        query &&
+        !ticket.title.toLowerCase().includes(query) &&
+        !ticket.ticketKey.toLowerCase().includes(query) &&
+        !ticket.description.toLowerCase().includes(query)
+      ) {
+        continue;
+      }
+      total += 1;
+      const list = byCol.get(ticket.columnId);
+      if (list) {
+        list.push(ticket);
+      } else {
+        byCol.set(ticket.columnId, [ticket]);
+      }
+    }
+
+    for (const list of byCol.values()) {
+      list.sort((a, b) => a.order - b.order);
+    }
+
+    return { filteredTicketsByColumn: byCol, totalFilteredBoardTickets: total };
+  }, [data.tickets, filterPriority, filterType, overdueOnly, listSearch]);
 
   const filteredListTickets = useMemo(() => {
-    return data.tickets
-      .filter((ticket) => {
-        if (filterColumnId !== 'all' && ticket.columnId !== filterColumnId) {
-          return false;
-        }
-        return matchesBoardFilters(ticket);
-      })
-      .sort((a, b) => {
-        const colA = columnMap.get(a.columnId)?.order ?? 999;
-        const colB = columnMap.get(b.columnId)?.order ?? 999;
-        if (colA !== colB) return colA - colB;
-        return a.order - b.order;
-      });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    data.tickets,
-    filterColumnId,
-    filterPriority,
-    filterType,
-    overdueOnly,
-    listSearch,
-    columnMap,
-  ]);
+    const tickets =
+      filterColumnId === 'all'
+        ? Array.from(filteredTicketsByColumn.values()).flat()
+        : (filteredTicketsByColumn.get(filterColumnId) ?? []);
+    return [...tickets].sort((a, b) => {
+      const colA = columnMap.get(a.columnId)?.order ?? 999;
+      const colB = columnMap.get(b.columnId)?.order ?? 999;
+      if (colA !== colB) return colA - colB;
+      return a.order - b.order;
+    });
+  }, [filteredTicketsByColumn, filterColumnId, columnMap]);
 
   const handleOpenAddColumn = () => {
     if (!onRequireEdit()) return;
@@ -751,7 +759,7 @@ export function KanbanBoardView({
             </div>
           ) : hasActiveFilters &&
             data.tickets.length > 0 &&
-            data.tickets.filter(matchesBoardFilters).length === 0 ? (
+            totalFilteredBoardTickets === 0 ? (
             <FilteredEmptyState
               message="No tickets match your current filters."
               onClearFilters={clearAllFilters}
@@ -759,11 +767,7 @@ export function KanbanBoardView({
           ) : (
             <div className="-mx-4 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 md:snap-none [-webkit-overflow-scrolling:touch]">
               {sortedColumns.map((column, colIndex) => {
-                const colTickets = data.tickets
-                  .filter(
-                    (t) => t.columnId === column.id && matchesBoardFilters(t)
-                  )
-                  .sort((a, b) => a.order - b.order);
+                const colTickets = filteredTicketsByColumn.get(column.id) ?? [];
 
                 const isDropTarget = dragOverColumnId === column.id;
 

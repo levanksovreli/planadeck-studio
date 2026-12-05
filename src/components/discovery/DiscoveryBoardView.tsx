@@ -152,6 +152,16 @@ export function DiscoveryBoardView({
     });
   }, [data.items, statusFilter, searchQuery, viewMode]);
 
+  const filteredItemsByStatus = useMemo(() => {
+    const map = new Map<string, DiscoveryItem[]>();
+    for (const item of filteredItems) {
+      const list = map.get(item.status);
+      if (list) list.push(item);
+      else map.set(item.status, [item]);
+    }
+    return map;
+  }, [filteredItems]);
+
   const handleOpenNew = (presetStatus?: string) => {
     if (!onRequireEdit()) return;
     setEditingItem(null);
@@ -738,9 +748,7 @@ export function DiscoveryBoardView({
         ) : (
         <div className="-mx-4 mt-5 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 md:snap-none [-webkit-overflow-scrolling:touch]">
           {statuses.map((stageName, stageIdx) => {
-            const stageItems = filteredItems.filter(
-              (item) => item.status === stageName
-            );
+            const stageItems = filteredItemsByStatus.get(stageName) ?? [];
             const isDropTarget = dragOverStatus === stageName;
 
             return (
