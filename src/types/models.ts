@@ -93,6 +93,15 @@ export interface ChecklistItem {
   done: boolean;
 }
 
+export interface TicketComment {
+  id: string;
+  authorId: string;
+  authorName: string;
+  body: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
 export interface KanbanColumn {
   id: string;
   name: string;
@@ -109,10 +118,12 @@ export interface KanbanTicket {
   description: string;
   ticketType: string;
   priority: Priority;
+  assignee?: string;
   dueDate?: string | null;
   notes: string;
   tags?: string[];
   checklist?: ChecklistItem[];
+  comments?: TicketComment[];
   attachments?: TicketAttachment[];
   order: number;
   createdAt: string;
@@ -149,10 +160,12 @@ export interface ScrumItem {
   itemType: string;
   storyPoints: number;
   priority: Priority;
+  assignee?: string;
   dueDate?: string | null;
   notes: string;
   tags?: string[];
   checklist?: ChecklistItem[];
+  comments?: TicketComment[];
   attachments?: TicketAttachment[];
   /** null means the item sits in the Backlog; otherwise assigned to a sprint */
   sprintId: string | null;
@@ -215,8 +228,11 @@ export interface DiscoveryItem {
   status: DiscoveryStatus;
   nextStep: string;
   priority?: Priority;
+  assignee?: string;
+  dueDate?: string | null;
   tags?: string[];
   checklist?: ChecklistItem[];
+  comments?: TicketComment[];
   /** 1-5 scale for Impact vs Effort matrix */
   impact?: number;
   /** 1-5 scale for Impact vs Effort matrix */
@@ -260,9 +276,11 @@ export interface CustomProductItem {
   title: string;
   description: string;
   priority?: Priority;
+  assignee?: string;
   dueDate?: string | null;
   tags: string[];
   checklist?: ChecklistItem[];
+  comments?: TicketComment[];
   /** 1-5 scale for Impact vs Effort matrix */
   impact?: number;
   /** 1-5 scale for Impact vs Effort matrix */

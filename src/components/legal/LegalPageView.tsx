@@ -113,7 +113,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   PlanaDeck Studio · Legal
                 </div>
-                <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+                <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
                   Terms of Service
                 </h1>
                 <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
@@ -122,7 +122,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
               </div>
 
               <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                   1. Operator Identity &amp; Agreement
                 </h2>
                 <p>
@@ -132,7 +132,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   You can reach us at{' '}
                   <a
                     href="mailto:support@planadeck.studio"
-                    className="font-medium text-slate-900 underline hover:text-slate-700"
+                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     support@planadeck.studio
                   </a>
@@ -144,7 +144,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   <a
                     href="/privacy"
                     onClick={(e) => handleLinkClick(e, '/privacy')}
-                    className="font-medium text-slate-900 underline hover:text-slate-700"
+                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     Privacy Policy
                   </a>
@@ -152,7 +152,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   <a
                     href="/refunds"
                     onClick={(e) => handleLinkClick(e, '/refunds')}
-                    className="font-medium text-slate-900 underline hover:text-slate-700"
+                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     Refund Policy
                   </a>
@@ -161,7 +161,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
               </section>
 
               <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                   2. 7-Day Free Trial
                 </h2>
                 <p>
@@ -180,7 +180,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
               </section>
 
               <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                   3. Founding Lifetime License ($49 / $149) &amp; Scope
                 </h2>
                 <p>
@@ -216,7 +216,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
               </section>
 
               <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                   4. Definition of &ldquo;Lifetime&rdquo;
                 </h2>
                 <p>
@@ -240,7 +240,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
               </section>
 
               <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                   5. Acceptable Use, User Content &amp; Prohibited Sensitive Data
                 </h2>
                 <p>
@@ -286,7 +286,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
               </section>
 
               <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                   6. Intellectual Property
                 </h2>
                 <p>
@@ -306,7 +306,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
               </section>
 
               <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                   7. Disclaimer &amp; Limitation of Liability
                 </h2>
                 <p>
@@ -332,7 +332,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
               </section>
 
               <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                   8. Governing Law &amp; Contact
                 </h2>
                 <p>
@@ -342,7 +342,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   Record. For questions regarding these Terms, contact{' '}
                   <a
                     href="mailto:support@planadeck.studio"
-                    className="font-medium text-slate-900 underline hover:text-slate-700"
+                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     support@planadeck.studio
                   </a>
@@ -358,7 +358,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   PlanaDeck Studio · Legal
                 </div>
-                <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+                <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
                   Privacy Policy
                 </h1>
                 <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
@@ -367,7 +367,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
               </div>
 
               <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                   1. Who We Are
                 </h2>
                 <p>
@@ -377,7 +377,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   privacy questions or data requests, email{' '}
                   <a
                     href="mailto:support@planadeck.studio"
-                    className="font-medium text-slate-900 underline hover:text-slate-700"
+                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     support@planadeck.studio
                   </a>
@@ -386,7 +386,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
               </section>
 
               <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                   2. Data We Collect
                 </h2>
                 <ul className="list-disc space-y-1.5 pl-5">
@@ -422,7 +422,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
               </section>
 
               <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                   3. How We Use Your Data
                 </h2>
                 <p>We process your data strictly to:</p>
@@ -452,7 +452,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
               </section>
 
               <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                   4. Subprocessors &amp; Data Hosting Locations
                 </h2>
                 <p>
@@ -481,7 +481,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
               </section>
 
               <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                   5. CSV Data Export &amp; Portability
                 </h2>
                 <p>
@@ -495,7 +495,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
               </section>
 
               <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                   6. Your Rights (Access, Export &amp; Permanent Deletion)
                 </h2>
                 <p>
@@ -508,7 +508,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   email from your registered account address to{' '}
                   <a
                     href="mailto:support@planadeck.studio"
-                    className="font-medium text-slate-900 underline hover:text-slate-700"
+                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     support@planadeck.studio
                   </a>
@@ -527,7 +527,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   PlanaDeck Studio · Legal
                 </div>
-                <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+                <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
                   Refund Policy
                 </h1>
                 <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
@@ -550,7 +550,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
               </div>
 
               <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                   1. Full 7-Day Free Trial Before Any Charge
                 </h2>
                 <p>
@@ -574,7 +574,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
               </section>
 
               <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                   2. 14-Day Refund Window on Founding Lifetime Purchases
                 </h2>
                 <p>
@@ -588,7 +588,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
               </section>
 
               <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                   3. How to Request a Refund
                 </h2>
                 <ol className="list-decimal space-y-1.5 pl-5">
@@ -596,7 +596,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                     Send an email to{' '}
                     <a
                       href="mailto:support@planadeck.studio"
-                      className="font-medium text-slate-900 underline hover:text-slate-700"
+                      className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                     >
                       support@planadeck.studio
                     </a>{' '}
@@ -616,7 +616,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
               </section>
 
               <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
                   4. Refund Processing Timeframes
                 </h2>
                 <p>

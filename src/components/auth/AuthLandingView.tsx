@@ -470,8 +470,8 @@ export function AuthLandingView({
                   }}
                   className={`rounded-md px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
                     activeTab === 'login'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
                   Log In
@@ -486,8 +486,8 @@ export function AuthLandingView({
                   }}
                   className={`rounded-md px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
                     activeTab === 'signup'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
                   Sign Up
@@ -526,8 +526,8 @@ export function AuthLandingView({
                         onClick={() => handleSwitchAccountType('individual')}
                         className={`inline-flex items-center justify-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                           accountType === 'individual'
-                            ? 'bg-white text-slate-900 shadow-xs'
-                            : 'text-slate-600 hover:text-slate-900'
+                            ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                         }`}
                       >
                         <User className="h-4 w-4 shrink-0" />
@@ -540,8 +540,8 @@ export function AuthLandingView({
                         onClick={() => handleSwitchAccountType('company')}
                         className={`inline-flex items-center justify-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                           accountType === 'company'
-                            ? 'bg-white text-slate-900 shadow-xs'
-                            : 'text-slate-600 hover:text-slate-900'
+                            ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                         }`}
                       >
                         <Building2 className="h-4 w-4 shrink-0" />

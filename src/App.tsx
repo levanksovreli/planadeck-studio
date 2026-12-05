@@ -1029,6 +1029,7 @@ export default function App() {
         ) : activeWorkspace.kind === 'kanban' ? (
           <KanbanBoardView
             workspace={activeWorkspace}
+            currentUser={{ id: session.user.id, name: session.user.fullName }}
             canEdit={trialStatus.canEdit}
             quickCreateSignal={quickCreateSignal}
             onRequireEdit={requireActivePlan}
@@ -1043,6 +1044,7 @@ export default function App() {
         ) : activeWorkspace.kind === 'scrum' ? (
           <ScrumBoardView
             workspace={activeWorkspace}
+            currentUser={{ id: session.user.id, name: session.user.fullName }}
             canEdit={trialStatus.canEdit}
             quickCreateSignal={quickCreateSignal}
             onRequireEdit={requireActivePlan}
@@ -1056,6 +1058,7 @@ export default function App() {
         ) : activeWorkspace.kind === 'discovery' ? (
           <DiscoveryBoardView
             workspace={activeWorkspace}
+            currentUser={{ id: session.user.id, name: session.user.fullName }}
             canEdit={trialStatus.canEdit}
             quickCreateSignal={quickCreateSignal}
             onRequireEdit={requireActivePlan}
@@ -1070,6 +1073,7 @@ export default function App() {
         ) : (
           <CustomProductBoardView
             workspace={activeWorkspace}
+            currentUser={{ id: session.user.id, name: session.user.fullName }}
             canEdit={trialStatus.canEdit}
             quickCreateSignal={quickCreateSignal}
             onRequireEdit={requireActivePlan}

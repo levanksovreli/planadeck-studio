@@ -29,12 +29,14 @@ import {
 } from '../../utils/csv';
 import { FilteredEmptyState } from '../BoardFilterBar';
 import { DueDateBadge } from '../DueDateBadge';
+import { CurrentUserInfo, TicketDetailView } from '../TicketDetailView';
 import { BoardAnalyticsView } from '../analytics/BoardAnalyticsView';
 import { CustomProductConfigModal } from './CustomProductConfigModal';
 import { CustomProductItemModal } from './CustomProductItemModal';
 
 interface CustomProductBoardViewProps {
   workspace: CustomProductWorkspace;
+  currentUser?: CurrentUserInfo;
   canEdit: boolean;
   quickCreateSignal?: number;
   onRequireEdit: () => boolean;
@@ -47,6 +49,7 @@ interface CustomProductBoardViewProps {
 
 export function CustomProductBoardView({
   workspace,
+  currentUser = { id: 'local', name: 'Workspace Owner' },
   canEdit,
   quickCreateSignal = 0,
   onRequireEdit,
@@ -56,6 +59,7 @@ export function CustomProductBoardView({
 }: CustomProductBoardViewProps) {
   const { data } = workspace;
   const [viewMode, setViewMode] = useState<'board' | 'analytics'>('board');
+  const [detailItemId, setDetailItemId] = useState<string | null>(null);
 
   // Workspace rename
   const [renamingWs, setRenamingWs] = useState(false);
@@ -257,11 +261,13 @@ export function CustomProductBoardView({
   };
 
   const handleOpenEditItem = (item: CustomProductItem) => {
-    if (!onRequireEdit()) return;
-    setEditingItem(item);
-    setDefaultStageId(item.stageId);
-    setItemModalOpen(true);
+    setDetailItemId(item.id);
   };
+
+  const detailItem = useMemo(
+    () => data.items.find((i) => i.id === detailItemId) ?? null,
+    [data.items, detailItemId]
+  );
 
   const handleSaveItem = (values: {
     id?: string;
@@ -986,7 +992,7 @@ export function CustomProductBoardView({
                           }}
                           placeholder="Card title..."
                           autoFocus
-                          className="w-full rounded-md border border-slate-200 bg-slate-50/50 px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400"
+                          className="w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 caret-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:caret-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400"
                         />
                         <div className="flex items-center justify-end gap-1.5">
                           <button
@@ -1061,6 +1067,35 @@ export function CustomProductBoardView({
         onSave={handleSaveItem}
         onDelete={handleDeleteItem}
       />
+
+      {detailItem && (
+        <TicketDetailView
+          boardName={workspace.name}
+          currentUser={currentUser}
+          canEdit={canEdit}
+          onRequireEdit={onRequireEdit}
+          payload={{
+            kind: 'custom_product',
+            item: detailItem,
+            stages: sortedStages,
+            availableTags: data.tags,
+            customFields: data.customFields,
+            onUpdate: (nextItem) => {
+              onUpdateData((prev) => ({
+                ...prev,
+                items: prev.items.map((i) =>
+                  i.id === nextItem.id ? nextItem : i
+                ),
+              }));
+            },
+          }}
+          onDelete={(id) => {
+            handleDeleteItem(id);
+            setDetailItemId(null);
+          }}
+          onClose={() => setDetailItemId(null)}
+        />
+      )}
     </main>
   );
 }

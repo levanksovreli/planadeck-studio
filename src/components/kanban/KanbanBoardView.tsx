@@ -30,6 +30,7 @@ import { generateKanbanCsv, triggerCsvDownload } from '../../utils/csv';
 import { isTicketOverdue } from '../../utils/dueDate';
 import { BoardFilterBar, FilteredEmptyState } from '../BoardFilterBar';
 import { DueDateBadge } from '../DueDateBadge';
+import { CurrentUserInfo, TicketDetailView } from '../TicketDetailView';
 import { BoardAnalyticsView } from '../analytics/BoardAnalyticsView';
 import { KanbanTicketModal } from './KanbanTicketModal';
 
@@ -37,6 +38,7 @@ type KanbanTab = 'board' | 'list' | 'analytics';
 
 interface KanbanBoardViewProps {
   workspace: KanbanWorkspace;
+  currentUser?: CurrentUserInfo;
   canEdit: boolean;
   quickCreateSignal?: number;
   onRequireEdit: () => boolean;
@@ -58,6 +60,7 @@ function priorityColorClass(priority: Priority): string {
 
 export function KanbanBoardView({
   workspace,
+  currentUser = { id: 'local', name: 'Workspace Owner' },
   canEdit,
   quickCreateSignal = 0,
   onRequireEdit,
@@ -67,6 +70,7 @@ export function KanbanBoardView({
 }: KanbanBoardViewProps) {
   const { data } = workspace;
   const [activeTab, setActiveTab] = useState<KanbanTab>('board');
+  const [detailTicketId, setDetailTicketId] = useState<string | null>(null);
 
   // Column create/edit state
   const [addingColumn, setAddingColumn] = useState(false);
@@ -278,10 +282,13 @@ export function KanbanBoardView({
   };
 
   const handleOpenEditTicket = (ticket: KanbanTicket) => {
-    setEditingTicket(ticket);
-    setDefaultColumnId(ticket.columnId);
-    setTicketModalOpen(true);
+    setDetailTicketId(ticket.id);
   };
+
+  const detailTicket = useMemo(
+    () => data.tickets.find((t) => t.id === detailTicketId) ?? null,
+    [data.tickets, detailTicketId]
+  );
 
   const handleSaveTicket = (values: {
     id?: string;
@@ -1017,7 +1024,7 @@ export function KanbanBoardView({
                             }}
                             placeholder="Card title..."
                             autoFocus
-                            className="w-full rounded-md border border-slate-200 bg-slate-50/50 px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400"
+                            className="w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 caret-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:caret-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400"
                           />
                           <div className="flex items-center justify-end gap-1.5">
                             <button
@@ -1238,6 +1245,34 @@ export function KanbanBoardView({
         onSave={handleSaveTicket}
         onDelete={handleDeleteTicket}
       />
+
+      {detailTicket && (
+        <TicketDetailView
+          boardName={workspace.name}
+          currentUser={currentUser}
+          canEdit={canEdit}
+          onRequireEdit={onRequireEdit}
+          payload={{
+            kind: 'kanban',
+            item: detailTicket,
+            columns: sortedColumns,
+            ticketTypes: data.ticketTypes,
+            onUpdate: (nextTicket) => {
+              onUpdateData((prev) => ({
+                ...prev,
+                tickets: prev.tickets.map((t) =>
+                  t.id === nextTicket.id ? nextTicket : t
+                ),
+              }));
+            },
+          }}
+          onDelete={(id) => {
+            handleDeleteTicket(id);
+            setDetailTicketId(null);
+          }}
+          onClose={() => setDetailTicketId(null)}
+        />
+      )}
     </main>
   );
 }

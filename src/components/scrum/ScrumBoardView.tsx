@@ -33,6 +33,7 @@ import {
 import { isTicketOverdue } from '../../utils/dueDate';
 import { BoardFilterBar, FilteredEmptyState } from '../BoardFilterBar';
 import { DueDateBadge } from '../DueDateBadge';
+import { CurrentUserInfo, TicketDetailView } from '../TicketDetailView';
 import { BoardAnalyticsView } from '../analytics/BoardAnalyticsView';
 import { ScrumItemModal } from './ScrumItemModal';
 import { CreateSprintModal } from './CreateSprintModal';
@@ -42,6 +43,7 @@ type ScrumTab = 'planning' | 'active_sprint' | 'history' | 'analytics';
 
 interface ScrumBoardViewProps {
   workspace: ScrumWorkspace;
+  currentUser?: CurrentUserInfo;
   canEdit: boolean;
   quickCreateSignal?: number;
   onRequireEdit: () => boolean;
@@ -62,6 +64,7 @@ function priorityColorClass(priority: Priority): string {
 
 export function ScrumBoardView({
   workspace,
+  currentUser = { id: 'local', name: 'Workspace Owner' },
   canEdit,
   quickCreateSignal = 0,
   onRequireEdit,
@@ -70,6 +73,7 @@ export function ScrumBoardView({
 }: ScrumBoardViewProps) {
   const { data } = workspace;
   const [activeTab, setActiveTab] = useState<ScrumTab>('planning');
+  const [detailItemId, setDetailItemId] = useState<string | null>(null);
 
   // Workspace rename
   const [renamingWs, setRenamingWs] = useState(false);
@@ -291,10 +295,13 @@ export function ScrumBoardView({
   };
 
   const handleOpenEditItem = (item: ScrumItem) => {
-    setEditingItem(item);
-    setDefaultSprintId(item.sprintId);
-    setItemModalOpen(true);
+    setDetailItemId(item.id);
   };
+
+  const detailItem = useMemo(
+    () => data.items.find((i) => i.id === detailItemId) ?? null,
+    [data.items, detailItemId]
+  );
 
   const handleSaveItem = (values: {
     id?: string;
@@ -1542,7 +1549,7 @@ export function ScrumBoardView({
                                 }}
                                 placeholder="Card title..."
                                 autoFocus
-                                className="w-full rounded-md border border-slate-200 bg-slate-50/50 px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400"
+                                className="w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 caret-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:caret-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400"
                               />
                               <div className="flex items-center justify-end gap-1.5">
                                 <button
@@ -1716,6 +1723,35 @@ export function ScrumBoardView({
         onClose={() => setCompletingSprintId(null)}
         onConfirmComplete={handleConfirmCompleteSprint}
       />
+
+      {detailItem && (
+        <TicketDetailView
+          boardName={workspace.name}
+          currentUser={currentUser}
+          canEdit={canEdit}
+          onRequireEdit={onRequireEdit}
+          payload={{
+            kind: 'scrum',
+            item: detailItem,
+            statuses,
+            itemTypes: data.itemTypes,
+            sprints: data.sprints,
+            onUpdate: (nextItem) => {
+              onUpdateData((prev) => ({
+                ...prev,
+                items: prev.items.map((i) =>
+                  i.id === nextItem.id ? nextItem : i
+                ),
+              }));
+            },
+          }}
+          onDelete={(id) => {
+            handleDeleteItem(id);
+            setDetailItemId(null);
+          }}
+          onClose={() => setDetailItemId(null)}
+        />
+      )}
     </main>
   );
 }
