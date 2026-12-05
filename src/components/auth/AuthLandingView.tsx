@@ -325,9 +325,9 @@ export function AuthLandingView({
       key: 'advance',
       group: 'Company',
       title: 'Advance',
-      price: `$${advanceCalc.priceUsd}`,
-      subtitle: `Up to ${advanceCalc.includedUsers} users`,
-      caption: '$149 + $49 / 50 users',
+      price: 'Coming Soon',
+      subtitle: '+50 users',
+      caption: 'Seat expansion',
       icon: Building2,
     },
   ];
@@ -490,14 +490,20 @@ export function AuthLandingView({
                             </div>
 
                             <div className="mt-3">
-                              <div className="flex items-baseline gap-1">
-                                <span className="font-display text-2xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
-                                  {plan.price}
-                                </span>
-                                <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                                  one-time
-                                </span>
-                              </div>
+                              {isComingSoon ? (
+                                <div className="font-display text-base font-semibold tracking-tight text-slate-500 dark:text-slate-400">
+                                  Coming Soon
+                                </div>
+                              ) : (
+                                <div className="flex items-baseline gap-1">
+                                  <span className="font-display text-2xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
+                                    {plan.price}
+                                  </span>
+                                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                                    one-time
+                                  </span>
+                                </div>
+                              )}
                               <div className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">
                                 {plan.caption}
                               </div>
@@ -517,8 +523,8 @@ export function AuthLandingView({
                           </span>
                         </div>
                         <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                          Upcoming feature — +50 user expansion ($49 / 50 users)
-                          is not yet active.
+                          Upcoming feature — +50 user seat expansion is coming
+                          soon.
                         </div>
                       </div>
                       <div className="inline-flex items-center gap-1.5">
