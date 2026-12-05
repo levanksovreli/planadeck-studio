@@ -12,7 +12,16 @@ export type BoardKind =
   | 'discovery'
   | 'custom_product';
 
-export type Priority = 'Low' | 'Medium' | 'High';
+export type Priority = 'Low' | 'Medium' | 'High' | 'Critical';
+
+export const PRIORITIES: readonly Priority[] = [
+  'Low',
+  'Medium',
+  'High',
+  'Critical',
+] as const;
+
+export const DEFAULT_PRIORITY: Priority = 'Low';
 
 export type BillingProvider = 'local_mvp' | 'paddle' | 'dodo';
 

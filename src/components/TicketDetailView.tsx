@@ -36,6 +36,7 @@ import {
   readFileAsDataUrl,
 } from './AttachmentsSection';
 import { ChecklistEditor } from './ChecklistEditor';
+import { PRIORITIES, normalizePriority } from '../utils/priority';
 
 export interface CurrentUserInfo {
   id: string;
@@ -85,8 +86,6 @@ interface TicketDetailViewProps {
   onDelete: (id: string) => void;
   onClose: () => void;
 }
-
-const PRIORITIES: Priority[] = ['Low', 'Medium', 'High'];
 
 const INPUT_CLASS =
   'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 caret-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:caret-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400 dark:focus:ring-slate-400/20';
@@ -187,7 +186,7 @@ export function TicketDetailView({
       ? 'Discovery'
       : 'Custom Board';
 
-  const priorityValue: Priority = item.priority ?? 'Medium';
+  const priorityValue: Priority = normalizePriority(item.priority);
   const assigneeValue = item.assignee ?? '';
   const dueDateValue = item.dueDate ?? '';
   const tagsValue = item.tags ?? [];

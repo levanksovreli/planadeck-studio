@@ -26,6 +26,11 @@ import {
 } from '../../types/models';
 import { createId } from '../../storage/repository';
 import {
+  DEFAULT_PRIORITY,
+  priorityColorClass,
+  priorityDotClass,
+} from '../../utils/priority';
+import {
   completeSprintTransition,
   computeSprintCompletionPreview,
   getScrumDoneStatus,
@@ -54,17 +59,6 @@ interface ScrumBoardViewProps {
   onRequireEdit: () => boolean;
   onUpdateData: (updater: (data: ScrumBoardData) => ScrumBoardData) => void;
   onRenameWorkspace: (name: string) => void;
-}
-
-function priorityColorClass(priority: Priority): string {
-  switch (priority) {
-    case 'High':
-      return 'text-rose-700 font-medium dark:text-rose-400';
-    case 'Medium':
-      return 'text-amber-700 font-medium dark:text-amber-400';
-    case 'Low':
-      return 'text-slate-500 dark:text-slate-400';
-  }
 }
 
 export function ScrumBoardView({
@@ -397,7 +391,7 @@ export function ScrumBoardView({
         description: '',
         itemType: prev.itemTypes[0] ?? 'Story',
         storyPoints: 1,
-        priority: 'Medium',
+        priority: DEFAULT_PRIORITY,
         dueDate: null,
         notes: '',
         tags: [],
@@ -1572,12 +1566,7 @@ export function ScrumBoardView({
                         ) : (
                           colItems.map((item) => {
                             const primaryTag = item.tags?.[0];
-                            const priorityDotClass =
-                              item.priority === 'High'
-                                ? 'bg-rose-500'
-                                : item.priority === 'Medium'
-                                ? 'bg-amber-500'
-                                : 'bg-slate-400';
+                            const dotClass = priorityDotClass(item.priority);
 
                             return (
                               <article
@@ -1605,7 +1594,7 @@ export function ScrumBoardView({
                                 <div className="mt-2.5 flex items-center justify-between gap-2">
                                   <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                                     <span
-                                      className={`h-2 w-2 shrink-0 rounded-full ${priorityDotClass}`}
+                                      className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`}
                                       aria-hidden="true"
                                     />
                                     <span className={priorityColorClass(item.priority)}>

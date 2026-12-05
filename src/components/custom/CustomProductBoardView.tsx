@@ -24,6 +24,11 @@ import {
   generateCustomProductCsv,
   triggerCsvDownload,
 } from '../../utils/csv';
+import {
+  DEFAULT_PRIORITY,
+  normalizePriority,
+  priorityDotClass,
+} from '../../utils/priority';
 import { FilteredEmptyState } from '../BoardFilterBar';
 import { ColumnActionsMenu } from '../ColumnActionsMenu';
 import { DueDateBadge } from '../DueDateBadge';
@@ -346,7 +351,7 @@ export function CustomProductBoardView({
         stageId,
         title: trimmed,
         description: '',
-        priority: 'Medium',
+        priority: DEFAULT_PRIORITY,
         dueDate: null,
         tags: [],
         checklist: [],
@@ -894,14 +899,9 @@ export function CustomProductBoardView({
                       </div>
                     ) : (
                       stageItems.map((item) => {
-                        const priority = item.priority ?? 'Medium';
+                        const priority = normalizePriority(item.priority);
                         const primaryTag = item.tags?.[0];
-                        const priorityDotClass =
-                          priority === 'High'
-                            ? 'bg-rose-500'
-                            : priority === 'Medium'
-                            ? 'bg-amber-500'
-                            : 'bg-slate-400';
+                        const dotClass = priorityDotClass(priority);
 
                         return (
                           <article
@@ -929,7 +929,7 @@ export function CustomProductBoardView({
                             <div className="mt-2.5 flex items-center justify-between gap-2">
                               <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                                 <span
-                                  className={`h-2 w-2 shrink-0 rounded-full ${priorityDotClass}`}
+                                  className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`}
                                   aria-hidden="true"
                                 />
                                 <span>{priority}</span>

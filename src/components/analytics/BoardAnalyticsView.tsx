@@ -24,6 +24,7 @@ import {
   ScrumBoardData,
 } from '../../types/models';
 import { getTodayIsoDate } from '../../utils/dueDate';
+import { PRIORITIES, normalizePriority } from '../../utils/priority';
 import { useTheme } from '../../utils/theme';
 import {
   BatchChartItem,
@@ -124,7 +125,7 @@ const CHART_CATALOG: ChartCatalogEntry[] = [
   {
     id: 'priority_breakdown',
     title: 'Priority Breakdown',
-    subtitle: 'High, Medium, and Low priority mix',
+    subtitle: 'Low, Medium, High, and Critical priority mix',
     category: 'Risk & Health',
     defaultSpan: 1,
     kinds: ['kanban', 'scrum', 'discovery', 'custom_product'],
@@ -140,7 +141,7 @@ const CHART_CATALOG: ChartCatalogEntry[] = [
   {
     id: 'status_by_priority',
     title: 'Priority by Column / Status',
-    subtitle: 'High, Medium, and Low priority per column',
+    subtitle: 'Low, Medium, High, and Critical per column',
     category: 'Risk & Health',
     defaultSpan: 1,
     kinds: ['kanban', 'scrum', 'discovery', 'custom_product'],
@@ -478,7 +479,7 @@ export function BoardAnalyticsView({
         id: t.id,
         label: t.title,
         status: colNameMap.get(t.columnId) ?? 'Unknown',
-        priority: t.priority,
+        priority: normalizePriority(t.priority),
         ticketType: t.ticketType?.trim() || 'Task',
         assignee: t.assignee?.trim() || 'Unassigned',
         dueDate: t.dueDate ?? null,
@@ -518,7 +519,7 @@ export function BoardAnalyticsView({
         id: i.id,
         label: i.title,
         status: i.status,
-        priority: i.priority,
+        priority: normalizePriority(i.priority),
         ticketType: i.itemType?.trim() || 'Story',
         assignee: i.assignee?.trim() || 'Unassigned',
         dueDate: i.dueDate ?? null,
@@ -557,7 +558,7 @@ export function BoardAnalyticsView({
         id: i.id,
         label: i.problemOrOpportunity,
         status: i.status,
-        priority: i.priority ?? 'Medium',
+        priority: normalizePriority(i.priority),
         ticketType: 'Discovery',
         assignee: i.assignee?.trim() || 'Unassigned',
         dueDate: i.dueDate ?? null,
@@ -592,7 +593,7 @@ export function BoardAnalyticsView({
       id: i.id,
       label: i.title,
       status: stageMap.get(i.stageId) ?? 'Unknown',
-      priority: i.priority ?? 'Medium',
+      priority: normalizePriority(i.priority),
       ticketType: 'Product Item',
       assignee: i.assignee?.trim() || 'Unassigned',
       dueDate: i.dueDate ?? null,
@@ -659,11 +660,10 @@ export function BoardAnalyticsView({
       };
     });
 
-    const priorities: Priority[] = ['High', 'Medium', 'Low'];
     const priorityColors = isDark
-      ? ['#FB7185', '#FBBF24', '#94A3B8']
-      : ['#E11D48', '#D97706', '#64748B'];
-    const priorityBuckets = priorities.map((p, idx) => ({
+      ? ['#94A3B8', '#FBBF24', '#FB923C', '#F87171']
+      : ['#64748B', '#D97706', '#EA580C', '#DC2626'];
+    const priorityBuckets = PRIORITIES.map((p, idx) => ({
       label: p,
       count: items.filter((i) => i.priority === p).length,
       color: priorityColors[idx],
@@ -780,6 +780,7 @@ export function BoardAnalyticsView({
       const stageItems = items.filter((i) => i.status === stageName);
       return {
         label: stageName,
+        critical: stageItems.filter((i) => i.priority === 'Critical').length,
         high: stageItems.filter((i) => i.priority === 'High').length,
         medium: stageItems.filter((i) => i.priority === 'Medium').length,
         low: stageItems.filter((i) => i.priority === 'Low').length,
@@ -1161,8 +1162,8 @@ export function BoardAnalyticsView({
               );
             })}
             {metrics.priorityBuckets.map((bucket, idx) => {
-              const barW = 72;
-              const x = 95 + idx * 135;
+              const barW = 64;
+              const x = 68 + idx * 106;
               const barH = Math.round((bucket.count / maxCount) * 145);
               const y = 190 - barH;
               const pct =
@@ -1968,14 +1969,15 @@ export function BoardAnalyticsView({
       }
 
       case 'status_by_priority': {
-        const highCol = isDark ? '#FB7185' : '#E11D48';
+        const critCol = isDark ? '#F87171' : '#DC2626';
+        const highCol = isDark ? '#FB923C' : '#EA580C';
         const medCol = isDark ? '#FBBF24' : '#D97706';
         const lowCol = isDark ? '#94A3B8' : '#64748B';
         const maxTotal = Math.max(
           1,
           ...metrics.statusByPriority.map((s) => s.total)
         );
-        const barMaxW = 240;
+        const barMaxW = 220;
         return (
           <svg
             ref={(el) => setSvgRef(card.id, el)}
@@ -1984,24 +1986,29 @@ export function BoardAnalyticsView({
             role="img"
             aria-label="Priority by Column and Status Chart"
           >
-            <circle cx={330} cy={12} r={4} fill={highCol} />
-            <text x={339} y={16} fontSize="10" fill={textMuted}>
+            <circle cx={246} cy={12} r={4} fill={lowCol} />
+            <text x={254} y={16} fontSize="10" fill={textMuted}>
+              Low
+            </text>
+            <circle cx={292} cy={12} r={4} fill={medCol} />
+            <text x={300} y={16} fontSize="10" fill={textMuted}>
+              Med
+            </text>
+            <circle cx={340} cy={12} r={4} fill={highCol} />
+            <text x={348} y={16} fontSize="10" fill={textMuted}>
               High
             </text>
-            <circle cx={382} cy={12} r={4} fill={medCol} />
-            <text x={391} y={16} fontSize="10" fill={textMuted}>
-              Medium
-            </text>
-            <circle cx={448} cy={12} r={4} fill={lowCol} />
-            <text x={457} y={16} fontSize="10" fill={textMuted}>
-              Low
+            <circle cx={390} cy={12} r={4} fill={critCol} />
+            <text x={398} y={16} fontSize="10" fill={textMuted}>
+              Crit
             </text>
 
             {metrics.statusByPriority.map((row, idx) => {
               const y = 32 + idx * 35;
-              const highW = Math.round((row.high / maxTotal) * barMaxW);
-              const medW = Math.round((row.medium / maxTotal) * barMaxW);
               const lowW = Math.round((row.low / maxTotal) * barMaxW);
+              const medW = Math.round((row.medium / maxTotal) * barMaxW);
+              const highW = Math.round((row.high / maxTotal) * barMaxW);
+              const critW = Math.round((row.critical / maxTotal) * barMaxW);
               return (
                 <g key={row.label}>
                   <text
@@ -2022,29 +2029,9 @@ export function BoardAnalyticsView({
                     rx={4}
                     fill={trackBg}
                   />
-                  {highW > 0 && (
-                    <rect
-                      x={136}
-                      y={y + 4}
-                      width={highW}
-                      height={14}
-                      rx={2}
-                      fill={highCol}
-                    />
-                  )}
-                  {medW > 0 && (
-                    <rect
-                      x={136 + highW}
-                      y={y + 4}
-                      width={medW}
-                      height={14}
-                      rx={2}
-                      fill={medCol}
-                    />
-                  )}
                   {lowW > 0 && (
                     <rect
-                      x={136 + highW + medW}
+                      x={136}
                       y={y + 4}
                       width={lowW}
                       height={14}
@@ -2052,14 +2039,44 @@ export function BoardAnalyticsView({
                       fill={lowCol}
                     />
                   )}
+                  {medW > 0 && (
+                    <rect
+                      x={136 + lowW}
+                      y={y + 4}
+                      width={medW}
+                      height={14}
+                      rx={2}
+                      fill={medCol}
+                    />
+                  )}
+                  {highW > 0 && (
+                    <rect
+                      x={136 + lowW + medW}
+                      y={y + 4}
+                      width={highW}
+                      height={14}
+                      rx={2}
+                      fill={highCol}
+                    />
+                  )}
+                  {critW > 0 && (
+                    <rect
+                      x={136 + lowW + medW + highW}
+                      y={y + 4}
+                      width={critW}
+                      height={14}
+                      rx={2}
+                      fill={critCol}
+                    />
+                  )}
                   <text
-                    x={388}
+                    x={366}
                     y={y + 15}
-                    fontSize="10.5"
+                    fontSize="10"
                     fontWeight="600"
                     fill={textMuted}
                   >
-                    {row.total} ({row.high}H / {row.medium}M / {row.low}L)
+                    {row.total} ({row.low}L/{row.medium}M/{row.high}H/{row.critical}C)
                   </text>
                 </g>
               );

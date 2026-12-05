@@ -27,6 +27,11 @@ import {
 } from '../../utils/kanban';
 import { generateKanbanCsv, triggerCsvDownload } from '../../utils/csv';
 import { isTicketOverdue } from '../../utils/dueDate';
+import {
+  DEFAULT_PRIORITY,
+  priorityColorClass,
+  priorityDotClass,
+} from '../../utils/priority';
 import { BoardFilterBar, FilteredEmptyState } from '../BoardFilterBar';
 import { ColumnActionsMenu } from '../ColumnActionsMenu';
 import { CustomFieldCell } from '../CustomFieldCell';
@@ -48,17 +53,6 @@ interface KanbanBoardViewProps {
   onUpdateData: (updater: (data: KanbanBoardData) => KanbanBoardData) => void;
   onRenameWorkspace: (name: string) => void;
   onNotify?: (message: string) => void;
-}
-
-function priorityColorClass(priority: Priority): string {
-  switch (priority) {
-    case 'High':
-      return 'text-rose-700 font-medium dark:text-rose-400';
-    case 'Medium':
-      return 'text-amber-700 font-medium dark:text-amber-400';
-    case 'Low':
-      return 'text-slate-500 dark:text-slate-400';
-  }
 }
 
 export function KanbanBoardView({
@@ -380,7 +374,7 @@ export function KanbanBoardView({
         title: trimmed,
         description: '',
         ticketType: prev.ticketTypes[0] ?? 'Task',
-        priority: 'Medium',
+        priority: DEFAULT_PRIORITY,
         dueDate: null,
         notes: '',
         tags: [],
@@ -985,12 +979,7 @@ export function KanbanBoardView({
                       ) : (
                         colTickets.map((ticket) => {
                           const primaryTag = ticket.tags?.[0];
-                          const priorityDotClass =
-                            ticket.priority === 'High'
-                              ? 'bg-rose-500'
-                              : ticket.priority === 'Medium'
-                              ? 'bg-amber-500'
-                              : 'bg-slate-400';
+                          const dotClass = priorityDotClass(ticket.priority);
 
                           return (
                             <article
@@ -1019,7 +1008,7 @@ export function KanbanBoardView({
                               <div className="mt-2.5 flex items-center justify-between gap-2">
                                 <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                                   <span
-                                    className={`h-2 w-2 shrink-0 rounded-full ${priorityDotClass}`}
+                                    className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`}
                                     aria-hidden="true"
                                   />
                                   <span className={priorityColorClass(ticket.priority)}>

@@ -9,6 +9,11 @@ import {
 } from '../../types/models';
 import { ChecklistEditor } from '../ChecklistEditor';
 import { Drawer } from '../Drawer';
+import {
+  DEFAULT_PRIORITY,
+  PRIORITIES,
+  normalizePriority,
+} from '../../utils/priority';
 
 interface CustomProductItemModalProps {
   open: boolean;
@@ -34,8 +39,6 @@ interface CustomProductItemModalProps {
   onDelete?: (itemId: string) => void;
 }
 
-const PRIORITIES: Priority[] = ['Low', 'Medium', 'High'];
-
 export function CustomProductItemModal({
   open,
   item,
@@ -50,7 +53,7 @@ export function CustomProductItemModal({
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [stageId, setStageId] = useState(defaultStageId);
-  const [priority, setPriority] = useState<Priority>('Medium');
+  const [priority, setPriority] = useState<Priority>(DEFAULT_PRIORITY);
   const [dueDate, setDueDate] = useState('');
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [checklist, setChecklist] = useState<ChecklistItem[]>([]);
@@ -67,7 +70,7 @@ export function CustomProductItemModal({
       setTitle(item.title);
       setDescription(item.description);
       setStageId(item.stageId);
-      setPriority(item.priority ?? 'Medium');
+      setPriority(normalizePriority(item.priority));
       setDueDate(item.dueDate ?? '');
       setSelectedTags(item.tags);
       setChecklist(item.checklist ?? []);
@@ -78,7 +81,7 @@ export function CustomProductItemModal({
       setTitle('');
       setDescription('');
       setStageId(defaultStageId || sortedStages[0]?.id || '');
-      setPriority('Medium');
+      setPriority(DEFAULT_PRIORITY);
       setDueDate('');
       setSelectedTags([]);
       setChecklist([]);

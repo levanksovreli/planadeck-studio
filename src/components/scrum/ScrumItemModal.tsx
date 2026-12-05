@@ -12,6 +12,11 @@ import {
 import { AttachmentsSection } from '../AttachmentsSection';
 import { ChecklistEditor } from '../ChecklistEditor';
 import { Drawer } from '../Drawer';
+import {
+  DEFAULT_PRIORITY,
+  PRIORITIES,
+  normalizePriority,
+} from '../../utils/priority';
 
 interface ScrumItemModalProps {
   open: boolean;
@@ -42,7 +47,6 @@ interface ScrumItemModalProps {
   onDelete?: (itemId: string) => void;
 }
 
-const PRIORITIES: Priority[] = ['Low', 'Medium', 'High'];
 const POINT_PRESETS = [0, 1, 2, 3, 5, 8, 13, 21];
 
 export function ScrumItemModal({
@@ -63,7 +67,7 @@ export function ScrumItemModal({
   const [description, setDescription] = useState('');
   const [itemType, setItemType] = useState(itemTypes[0] ?? 'Story');
   const [storyPoints, setStoryPoints] = useState<string>('3');
-  const [priority, setPriority] = useState<Priority>('Medium');
+  const [priority, setPriority] = useState<Priority>(DEFAULT_PRIORITY);
   const [dueDate, setDueDate] = useState('');
   const [sprintId, setSprintId] = useState<string>('backlog');
   const [status, setStatus] = useState<ScrumStatus>('To Do');
@@ -84,7 +88,7 @@ export function ScrumItemModal({
       setDescription(item.description ?? '');
       setItemType(item.itemType);
       setStoryPoints(String(item.storyPoints));
-      setPriority(item.priority);
+      setPriority(normalizePriority(item.priority));
       setDueDate(item.dueDate ?? '');
       setSprintId(item.sprintId ?? 'backlog');
       setStatus(item.status);
@@ -97,7 +101,7 @@ export function ScrumItemModal({
       setDescription('');
       setItemType(itemTypes[0] ?? 'Story');
       setStoryPoints('3');
-      setPriority('Medium');
+      setPriority(DEFAULT_PRIORITY);
       setDueDate('');
       setSprintId(defaultSprintId ?? 'backlog');
       setStatus(statuses[0] ?? SCRUM_STATUSES[0]);

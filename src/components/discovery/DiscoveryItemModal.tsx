@@ -9,6 +9,11 @@ import {
 } from '../../types/models';
 import { ChecklistEditor } from '../ChecklistEditor';
 import { Drawer } from '../Drawer';
+import {
+  DEFAULT_PRIORITY,
+  PRIORITIES,
+  normalizePriority,
+} from '../../utils/priority';
 
 interface DiscoveryItemModalProps {
   open: boolean;
@@ -31,8 +36,6 @@ interface DiscoveryItemModalProps {
   onDelete?: (itemId: string) => void;
 }
 
-const PRIORITIES: Priority[] = ['Low', 'Medium', 'High'];
-
 export function DiscoveryItemModal({
   open,
   item,
@@ -51,7 +54,7 @@ export function DiscoveryItemModal({
     defaultStatus || availableStatuses[0] || 'New'
   );
   const [nextStep, setNextStep] = useState('');
-  const [priority, setPriority] = useState<Priority>('Medium');
+  const [priority, setPriority] = useState<Priority>(DEFAULT_PRIORITY);
   const [tagsInput, setTagsInput] = useState('');
   const [checklist, setChecklist] = useState<ChecklistItem[]>([]);
   const [impact, setImpact] = useState<number>(3);
@@ -65,7 +68,7 @@ export function DiscoveryItemModal({
       setInsightOrEvidence(item.insightOrEvidence);
       setStatus(item.status);
       setNextStep(item.nextStep);
-      setPriority(item.priority ?? 'Medium');
+      setPriority(normalizePriority(item.priority));
       setTagsInput((item.tags ?? []).join(', '));
       setChecklist(item.checklist ?? []);
       setImpact(item.impact ?? 3);
@@ -75,7 +78,7 @@ export function DiscoveryItemModal({
       setInsightOrEvidence('');
       setStatus(defaultStatus || availableStatuses[0] || 'New');
       setNextStep('');
-      setPriority('Medium');
+      setPriority(DEFAULT_PRIORITY);
       setTagsInput('');
       setChecklist([]);
       setImpact(3);

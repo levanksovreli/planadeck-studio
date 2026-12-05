@@ -10,6 +10,11 @@ import {
 import { AttachmentsSection } from '../AttachmentsSection';
 import { ChecklistEditor } from '../ChecklistEditor';
 import { Drawer } from '../Drawer';
+import {
+  DEFAULT_PRIORITY,
+  PRIORITIES,
+  normalizePriority,
+} from '../../utils/priority';
 
 interface KanbanTicketModalProps {
   open: boolean;
@@ -37,8 +42,6 @@ interface KanbanTicketModalProps {
   onDelete?: (ticketId: string) => void;
 }
 
-const PRIORITIES: Priority[] = ['Low', 'Medium', 'High'];
-
 export function KanbanTicketModal({
   open,
   ticket,
@@ -56,7 +59,7 @@ export function KanbanTicketModal({
   const [description, setDescription] = useState('');
   const [columnId, setColumnId] = useState(defaultColumnId);
   const [ticketType, setTicketType] = useState(ticketTypes[0] ?? 'Task');
-  const [priority, setPriority] = useState<Priority>('Medium');
+  const [priority, setPriority] = useState<Priority>(DEFAULT_PRIORITY);
   const [dueDate, setDueDate] = useState('');
   const [notes, setNotes] = useState('');
   const [tagsInput, setTagsInput] = useState('');
@@ -73,7 +76,7 @@ export function KanbanTicketModal({
       setDescription(ticket.description);
       setColumnId(ticket.columnId);
       setTicketType(ticket.ticketType);
-      setPriority(ticket.priority);
+      setPriority(normalizePriority(ticket.priority));
       setDueDate(ticket.dueDate ?? '');
       setNotes(ticket.notes);
       setTagsInput((ticket.tags ?? []).join(', '));
@@ -84,7 +87,7 @@ export function KanbanTicketModal({
       setDescription('');
       setColumnId(defaultColumnId || columns[0]?.id || '');
       setTicketType(ticketTypes[0] ?? 'Task');
-      setPriority('Medium');
+      setPriority(DEFAULT_PRIORITY);
       setDueDate('');
       setNotes('');
       setTagsInput('');

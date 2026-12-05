@@ -18,6 +18,11 @@ import {
 } from './csv';
 import { computeKanbanAnalytics } from './analytics';
 import {
+  DEFAULT_PRIORITY,
+  PRIORITIES,
+  normalizePriority,
+} from './priority';
+import {
   addCustomTicketType,
   moveKanbanTicketToColumn,
   reorderKanbanColumns,
@@ -510,4 +515,16 @@ test('CSV export includes Attachments summary for Kanban and Scrum items while s
   const allLines = allCsv.split('\r\n');
   assert.ok(allLines[0].endsWith(',Attachments,Updated At'));
   assert.ok(allLines[1].includes(',openapi.yaml,'));
+});
+
+test('priority defaults to Low and normalizes Low, Medium, High, and Critical', () => {
+  assert.equal(DEFAULT_PRIORITY, 'Low');
+  assert.deepEqual(PRIORITIES, ['Low', 'Medium', 'High', 'Critical']);
+  assert.equal(normalizePriority('critical'), 'Critical');
+  assert.equal(normalizePriority('HIGH'), 'High');
+  assert.equal(normalizePriority('medium'), 'Medium');
+  assert.equal(normalizePriority('low'), 'Low');
+  assert.equal(normalizePriority(undefined), 'Low');
+  assert.equal(normalizePriority(''), 'Low');
+  assert.equal(normalizePriority('urgent-legacy'), 'Low');
 });

@@ -1,6 +1,6 @@
 import React from 'react';
 import { CalendarClock, Search, X } from 'lucide-react';
-import { Priority } from '../types/models';
+import { PRIORITIES, Priority } from '../types/models';
 
 export interface BoardFilterBarProps {
   searchQuery: string;
@@ -66,9 +66,11 @@ export function BoardFilterBar({
           className="rounded-lg border border-slate-200/80 bg-white py-1.5 pl-2.5 pr-7 text-xs font-medium text-slate-700 transition-colors duration-150 focus:border-slate-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15 dark:border-white/[0.08] dark:bg-slate-800/80 dark:text-slate-200 dark:focus:border-white/20 dark:focus-visible:ring-white/20"
         >
           <option value="all">All priorities</option>
-          <option value="High">High</option>
-          <option value="Medium">Medium</option>
-          <option value="Low">Low</option>
+          {PRIORITIES.map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
         </select>
       )}
 
