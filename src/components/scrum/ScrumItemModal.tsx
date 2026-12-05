@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import {
+  ChecklistItem,
   Priority,
   SCRUM_STATUSES,
   ScrumItem,
@@ -9,7 +10,8 @@ import {
   TicketAttachment,
 } from '../../types/models';
 import { AttachmentsSection } from '../AttachmentsSection';
-import { Modal } from '../Modal';
+import { ChecklistEditor } from '../ChecklistEditor';
+import { Drawer } from '../Drawer';
 
 interface ScrumItemModalProps {
   open: boolean;
@@ -25,11 +27,14 @@ interface ScrumItemModalProps {
   onSave: (values: {
     id?: string;
     title: string;
+    description: string;
     itemType: string;
     storyPoints: number;
     priority: Priority;
     dueDate: string | null;
     notes: string;
+    tags: string[];
+    checklist: ChecklistItem[];
     attachments: TicketAttachment[];
     sprintId: string | null;
     status: ScrumStatus;
@@ -55,6 +60,7 @@ export function ScrumItemModal({
   onDelete,
 }: ScrumItemModalProps) {
   const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
   const [itemType, setItemType] = useState(itemTypes[0] ?? 'Story');
   const [storyPoints, setStoryPoints] = useState<string>('3');
   const [priority, setPriority] = useState<Priority>('Medium');
@@ -62,6 +68,8 @@ export function ScrumItemModal({
   const [sprintId, setSprintId] = useState<string>('backlog');
   const [status, setStatus] = useState<ScrumStatus>('To Do');
   const [notes, setNotes] = useState('');
+  const [tagsInput, setTagsInput] = useState('');
+  const [checklist, setChecklist] = useState<ChecklistItem[]>([]);
   const [attachments, setAttachments] = useState<TicketAttachment[]>([]);
   const [showCustomType, setShowCustomType] = useState(false);
   const [customTypeInput, setCustomTypeInput] = useState('');
@@ -73,6 +81,7 @@ export function ScrumItemModal({
     if (!open) return;
     if (item) {
       setTitle(item.title);
+      setDescription(item.description ?? '');
       setItemType(item.itemType);
       setStoryPoints(String(item.storyPoints));
       setPriority(item.priority);
@@ -80,9 +89,12 @@ export function ScrumItemModal({
       setSprintId(item.sprintId ?? 'backlog');
       setStatus(item.status);
       setNotes(item.notes);
+      setTagsInput((item.tags ?? []).join(', '));
+      setChecklist(item.checklist ?? []);
       setAttachments(item.attachments ?? []);
     } else {
       setTitle('');
+      setDescription('');
       setItemType(itemTypes[0] ?? 'Story');
       setStoryPoints('3');
       setPriority('Medium');
@@ -90,6 +102,8 @@ export function ScrumItemModal({
       setSprintId(defaultSprintId ?? 'backlog');
       setStatus(statuses[0] ?? SCRUM_STATUSES[0]);
       setNotes('');
+      setTagsInput('');
+      setChecklist([]);
       setAttachments([]);
     }
     setShowCustomType(false);
@@ -123,14 +137,22 @@ export function ScrumItemModal({
       return;
     }
 
+    const parsedTags = tagsInput
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean);
+
     onSave({
       id: item?.id,
       title: trimmed,
+      description: description.trim(),
       itemType,
       storyPoints: parsedPoints,
       priority,
       dueDate: dueDate || null,
       notes: notes.trim(),
+      tags: parsedTags,
+      checklist,
       attachments,
       sprintId: sprintId === 'backlog' ? null : sprintId,
       status: sprintId === 'backlog' ? (statuses[0] ?? 'To Do') : status,
@@ -139,12 +161,11 @@ export function ScrumItemModal({
   };
 
   return (
-    <Modal
+    <Drawer
       open={open}
       onClose={onClose}
-      title={item ? `Edit ${item.itemKey}` : 'New Backlog Item'}
-      description="Define effort, priority, and sprint assignment."
-      maxWidthClass="max-w-lg"
+      title={item ? item.title : 'New Backlog Item'}
+      subtitle={item ? item.itemKey : 'Scrum Item'}
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         <div>
@@ -373,6 +394,46 @@ export function ScrumItemModal({
 
         <div>
           <label
+            htmlFor="scrum-item-description"
+            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+          >
+            Description
+          </label>
+          <textarea
+            id="scrum-item-description"
+            rows={3}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="User story context and goal"
+            className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="scrum-item-tags"
+            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+          >
+            Tags
+          </label>
+          <input
+            id="scrum-item-tags"
+            type="text"
+            value={tagsInput}
+            onChange={(e) => setTagsInput(e.target.value)}
+            placeholder="e.g., api, sprint-goal (comma-separated)"
+            className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400"
+          />
+        </div>
+
+        <ChecklistEditor
+          items={checklist}
+          onChange={setChecklist}
+          disabled={!canEdit}
+        />
+
+        <div>
+          <label
             htmlFor="scrum-item-notes"
             className="block text-sm font-medium text-slate-800 dark:text-slate-200"
           >
@@ -380,7 +441,7 @@ export function ScrumItemModal({
           </label>
           <textarea
             id="scrum-item-notes"
-            rows={3}
+            rows={2}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Acceptance criteria, edge cases, or references"
@@ -428,6 +489,6 @@ export function ScrumItemModal({
           </div>
         </div>
       </form>
-    </Modal>
+    </Drawer>
   );
 }

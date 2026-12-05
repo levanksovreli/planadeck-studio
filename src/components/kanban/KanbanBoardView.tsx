@@ -6,12 +6,12 @@ import {
   Columns3,
   Download,
   List,
-  Paperclip,
   Pencil,
   Plus,
   Trash2,
 } from 'lucide-react';
 import {
+  ChecklistItem,
   KanbanBoardData,
   KanbanColumn,
   KanbanTicket,
@@ -30,8 +30,8 @@ import { generateKanbanCsv, triggerCsvDownload } from '../../utils/csv';
 import { isTicketOverdue } from '../../utils/dueDate';
 import { BoardFilterBar, FilteredEmptyState } from '../BoardFilterBar';
 import { DueDateBadge } from '../DueDateBadge';
+import { BoardAnalyticsView } from '../analytics/BoardAnalyticsView';
 import { KanbanTicketModal } from './KanbanTicketModal';
-import { KanbanAnalyticsView } from './KanbanAnalyticsView';
 
 type KanbanTab = 'board' | 'list' | 'analytics';
 
@@ -86,6 +86,12 @@ export function KanbanBoardView({
   const [ticketModalOpen, setTicketModalOpen] = useState(false);
   const [editingTicket, setEditingTicket] = useState<KanbanTicket | null>(null);
   const [defaultColumnId, setDefaultColumnId] = useState<string>('');
+
+  // Inline card creation & WIP limit state
+  const [inlineAddColId, setInlineAddColId] = useState<string | null>(null);
+  const [inlineAddTitle, setInlineAddTitle] = useState('');
+  const [editingWipColId, setEditingWipColId] = useState<string | null>(null);
+  const [wipDraft, setWipDraft] = useState('');
 
   // Drag-and-drop state
   const [draggedTicketId, setDraggedTicketId] = useState<string | null>(null);
@@ -286,6 +292,8 @@ export function KanbanBoardView({
     priority: Priority;
     dueDate: string | null;
     notes: string;
+    tags: string[];
+    checklist: ChecklistItem[];
     attachments: TicketAttachment[];
   }) => {
     if (!onRequireEdit()) return;
@@ -305,6 +313,8 @@ export function KanbanBoardView({
                   priority: values.priority,
                   dueDate: values.dueDate,
                   notes: values.notes,
+                  tags: values.tags,
+                  checklist: values.checklist,
                   attachments: values.attachments,
                   updatedAt: nowIso,
                 }
@@ -326,6 +336,8 @@ export function KanbanBoardView({
         priority: values.priority,
         dueDate: values.dueDate,
         notes: values.notes,
+        tags: values.tags,
+        checklist: values.checklist,
         attachments: values.attachments,
         order: colTicketCount,
         createdAt: nowIso,
@@ -337,6 +349,61 @@ export function KanbanBoardView({
         tickets: [...prev.tickets, created],
       };
     });
+  };
+
+  const handleInlineCreateTicket = (columnId: string) => {
+    const trimmed = inlineAddTitle.trim();
+    if (!trimmed) return;
+    if (!onRequireEdit()) return;
+    const nowIso = new Date().toISOString();
+    onUpdateData((prev) => {
+      const nextNum = prev.nextTicketNumber;
+      const colTicketCount = prev.tickets.filter(
+        (t) => t.columnId === columnId
+      ).length;
+      const created: KanbanTicket = {
+        id: createId('tkt'),
+        ticketKey: `KAN-${nextNum}`,
+        columnId,
+        title: trimmed,
+        description: '',
+        ticketType: prev.ticketTypes[0] ?? 'Task',
+        priority: 'Medium',
+        dueDate: null,
+        notes: '',
+        tags: [],
+        checklist: [],
+        attachments: [],
+        order: colTicketCount,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      return {
+        ...prev,
+        nextTicketNumber: nextNum + 1,
+        tickets: [...prev.tickets, created],
+      };
+    });
+    setInlineAddTitle('');
+  };
+
+  const handleSaveWipLimit = (columnId: string) => {
+    const trimmed = wipDraft.trim();
+    const parsed = trimmed === '' ? null : Math.max(1, parseInt(trimmed, 10));
+    if (trimmed !== '' && Number.isNaN(parsed)) {
+      setEditingWipColId(null);
+      return;
+    }
+    if (onRequireEdit()) {
+      onUpdateData((prev) => ({
+        ...prev,
+        columns: prev.columns.map((c) =>
+          c.id === columnId ? { ...c, wipLimit: parsed } : c
+        ),
+      }));
+    }
+    setEditingWipColId(null);
+    setWipDraft('');
   };
 
   const handleDeleteTicket = (ticketId: string) => {
@@ -686,37 +753,107 @@ export function KanbanBoardView({
                     }`}
                   >
                     {/* Column Header */}
-                    <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 px-3.5 py-3 dark:border-white/[0.08]">
-                      {editingColumnId === column.id ? (
-                        <form
-                          onSubmit={(e) => {
-                            e.preventDefault();
-                            handleSaveRenameColumn(column.id);
-                          }}
-                          className="flex min-w-0 flex-1 items-center gap-1.5"
+                    {(() => {
+                      const isOverWip =
+                        column.wipLimit != null &&
+                        colTickets.length > column.wipLimit;
+                      return (
+                        <div
+                          className={`flex items-center justify-between gap-2 border-b px-3.5 py-3 ${
+                            isOverWip
+                              ? 'border-amber-300/90 bg-amber-50/70 dark:border-amber-700/50 dark:bg-amber-950/30'
+                              : 'border-slate-200/80 dark:border-white/[0.08]'
+                          }`}
                         >
-                          <input
-                            type="text"
-                            value={editingColumnName}
-                            onChange={(e) =>
-                              setEditingColumnName(e.target.value)
-                            }
-                            onBlur={() => handleSaveRenameColumn(column.id)}
-                            autoFocus
-                            aria-label="Edit column name"
-                            className="w-full min-w-0 rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-900 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400"
-                          />
-                        </form>
-                      ) : (
-                        <div className="flex min-w-0 items-center gap-2">
-                          <h2 className="truncate font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
-                            {column.name}
-                          </h2>
-                          <span className="shrink-0 font-mono text-xs text-slate-400 tabular-nums dark:text-slate-500">
-                            {colTickets.length}
-                          </span>
-                        </div>
-                      )}
+                          {editingColumnId === column.id ? (
+                            <form
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                handleSaveRenameColumn(column.id);
+                              }}
+                              className="flex min-w-0 flex-1 items-center gap-1.5"
+                            >
+                              <input
+                                type="text"
+                                value={editingColumnName}
+                                onChange={(e) =>
+                                  setEditingColumnName(e.target.value)
+                                }
+                                onBlur={() => handleSaveRenameColumn(column.id)}
+                                autoFocus
+                                aria-label="Edit column name"
+                                className="w-full min-w-0 rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-900 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400"
+                              />
+                            </form>
+                          ) : (
+                            <div className="flex min-w-0 items-center gap-2">
+                              <h2
+                                onDoubleClick={() =>
+                                  handleStartRenameColumn(column)
+                                }
+                                title="Double-click to rename"
+                                className="truncate font-display text-sm font-semibold text-slate-900 dark:text-slate-100"
+                              >
+                                {column.name}
+                              </h2>
+                              {editingWipColId === column.id ? (
+                                <form
+                                  onSubmit={(e) => {
+                                    e.preventDefault();
+                                    handleSaveWipLimit(column.id);
+                                  }}
+                                  className="inline-flex items-center"
+                                >
+                                  <input
+                                    type="number"
+                                    min={1}
+                                    value={wipDraft}
+                                    onChange={(e) =>
+                                      setWipDraft(e.target.value)
+                                    }
+                                    onBlur={() =>
+                                      handleSaveWipLimit(column.id)
+                                    }
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Escape') {
+                                        setEditingWipColId(null);
+                                      }
+                                    }}
+                                    placeholder="WIP"
+                                    autoFocus
+                                    aria-label={`WIP limit for ${column.name}`}
+                                    className="w-12 rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                                  />
+                                </form>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingWipColId(column.id);
+                                    setWipDraft(
+                                      column.wipLimit != null
+                                        ? String(column.wipLimit)
+                                        : ''
+                                    );
+                                  }}
+                                  title={
+                                    isOverWip
+                                      ? `WIP limit exceeded (${colTickets.length}/${column.wipLimit}) — click to adjust`
+                                      : 'Click to set optional WIP limit'
+                                  }
+                                  className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] tabular-nums transition-colors ${
+                                    isOverWip
+                                      ? 'bg-amber-200/70 font-semibold text-amber-900 dark:bg-amber-900/60 dark:text-amber-200'
+                                      : 'text-slate-400 hover:bg-slate-200/60 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200'
+                                  }`}
+                                >
+                                  {column.wipLimit != null
+                                    ? `${colTickets.length}/${column.wipLimit}`
+                                    : colTickets.length}
+                                </button>
+                              )}
+                            </div>
+                          )}
 
                       <div className="flex items-center gap-0.5 shrink-0">
                         <button
@@ -764,6 +901,8 @@ export function KanbanBoardView({
                         </button>
                       </div>
                     </div>
+                      );
+                    })()}
 
                     {/* Confirm column delete if non-empty */}
                     {confirmDeleteColId === column.id && (
@@ -801,115 +940,119 @@ export function KanbanBoardView({
                             : `No tickets in ${column.name}`}
                         </div>
                       ) : (
-                        colTickets.map((ticket) => (
-                          <article
-                            key={ticket.id}
-                            draggable={canEdit}
-                            onDragStart={(e) => {
-                              e.stopPropagation();
-                              setDraggedTicketId(ticket.id);
-                              e.dataTransfer.effectAllowed = 'move';
-                            }}
-                            onDragEnd={() => {
-                              setDraggedTicketId(null);
-                              setDragOverColumnId(null);
-                            }}
-                            className={`rounded-lg border border-slate-200/80 bg-white p-3.5 transition-colors duration-150 transition-shadow hover:border-slate-300 dark:border-white/[0.08] dark:bg-slate-900 dark:hover:border-white/[0.16] ${
-                              draggedTicketId === ticket.id
-                                ? 'opacity-60 shadow-sm'
-                                : ''
-                            }`}
-                          >
-                            {/* Clean unboxed metadata kicker */}
-                            <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                              <div className="flex items-center gap-1.5 min-w-0 truncate">
-                                <span className="font-mono text-[11px] text-slate-400 tabular-nums dark:text-slate-500">
-                                  {ticket.ticketKey}
-                                </span>
-                                <span aria-hidden="true">·</span>
-                                <span className="truncate">
-                                  {ticket.ticketType}
-                                </span>
-                                <span aria-hidden="true">·</span>
-                                <span
-                                  className={priorityColorClass(
-                                    ticket.priority
-                                  )}
-                                >
-                                  {ticket.priority}
-                                </span>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => handleOpenEditTicket(ticket)}
-                                aria-label={`Edit ticket ${ticket.title}`}
-                                className="rounded px-1.5 py-0.5 text-xs font-medium text-slate-500 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900 shrink-0 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
-                              >
-                                Edit
-                              </button>
-                            </div>
+                        colTickets.map((ticket) => {
+                          const primaryTag = ticket.tags?.[0];
+                          const priorityDotClass =
+                            ticket.priority === 'High'
+                              ? 'bg-rose-500'
+                              : ticket.priority === 'Medium'
+                              ? 'bg-amber-500'
+                              : 'bg-slate-400';
 
-                            <h3 className="mt-1.5 text-sm font-medium leading-snug text-slate-900 dark:text-slate-100">
-                              {ticket.title}
-                            </h3>
+                          return (
+                            <article
+                              key={ticket.id}
+                              draggable={canEdit}
+                              onClick={() => handleOpenEditTicket(ticket)}
+                              onDragStart={(e) => {
+                                e.stopPropagation();
+                                setDraggedTicketId(ticket.id);
+                                e.dataTransfer.effectAllowed = 'move';
+                              }}
+                              onDragEnd={() => {
+                                setDraggedTicketId(null);
+                                setDragOverColumnId(null);
+                              }}
+                              className={`cursor-pointer rounded-lg border border-slate-200/80 bg-white p-3.5 transition-colors duration-150 hover:border-slate-300 dark:border-white/[0.08] dark:bg-slate-900 dark:hover:border-white/[0.16] ${
+                                draggedTicketId === ticket.id
+                                  ? 'opacity-60 shadow-sm'
+                                  : ''
+                              }`}
+                            >
+                              <h3 className="text-sm font-medium leading-snug text-slate-900 dark:text-slate-100">
+                                {ticket.title}
+                              </h3>
 
-                            {ticket.description && (
-                              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                                {ticket.description}
-                              </p>
-                            )}
-
-                            {/* Metadata & Quick Column Selector along a single bottom row */}
-                            {(Boolean(ticket.dueDate) ||
-                              (ticket.attachments?.length ?? 0) > 0 ||
-                              sortedColumns.length > 1) && (
-                              <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 dark:border-white/[0.06]">
-                                <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                                  {ticket.dueDate && (
-                                    <DueDateBadge dueDate={ticket.dueDate} />
-                                  )}
-                                  {ticket.attachments &&
-                                    ticket.attachments.length > 0 && (
-                                      <span
-                                        title={`${ticket.attachments.length} ${ticket.attachments.length === 1 ? 'attachment' : 'attachments'}`}
-                                        className="inline-flex items-center gap-1 rounded border border-slate-200/80 bg-slate-50/80 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 tabular-nums dark:border-white/[0.08] dark:bg-slate-800/80 dark:text-slate-300"
-                                      >
-                                        <Paperclip className="h-3 w-3 shrink-0" />
-                                        <span>{ticket.attachments.length}</span>
-                                      </span>
-                                    )}
+                              <div className="mt-2.5 flex items-center justify-between gap-2">
+                                <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                  <span
+                                    className={`h-2 w-2 shrink-0 rounded-full ${priorityDotClass}`}
+                                    aria-hidden="true"
+                                  />
+                                  <span className={priorityColorClass(ticket.priority)}>
+                                    {ticket.priority}
+                                  </span>
                                 </div>
-                                {sortedColumns.length > 1 && (
-                                  <select
-                                    id={`move-ticket-${ticket.id}`}
-                                    aria-label={`Move ${ticket.title} to column`}
-                                    value={ticket.columnId}
-                                    onChange={(e) =>
-                                      handleMoveTicket(ticket.id, e.target.value)
-                                    }
-                                    className="max-w-[140px] rounded border border-slate-200/80 bg-slate-50/80 px-2 py-1 text-xs text-slate-700 transition-colors duration-150 focus:border-slate-400 focus:outline-none dark:border-white/[0.08] dark:bg-slate-800/80 dark:text-slate-200 dark:focus:border-white/20"
-                                  >
-                                    {sortedColumns.map((col) => (
-                                      <option key={col.id} value={col.id}>
-                                        {col.name}
-                                      </option>
-                                    ))}
-                                  </select>
-                                )}
+
+                                {primaryTag ? (
+                                  <span className="max-w-[140px] truncate rounded-md border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-white/[0.08] dark:bg-slate-800 dark:text-slate-300">
+                                    {primaryTag}
+                                  </span>
+                                ) : ticket.dueDate ? (
+                                  <DueDateBadge dueDate={ticket.dueDate} />
+                                ) : null}
                               </div>
-                            )}
-                          </article>
-                        ))
+                            </article>
+                          );
+                        })
                       )}
 
-                      <button
-                        type="button"
-                        onClick={() => handleOpenNewTicket(column.id)}
-                        className="mt-0.5 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-transparent py-2 text-xs font-medium text-slate-500 transition-colors hover:border-slate-200 hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:bg-slate-900 dark:hover:text-white"
-                      >
-                        <Plus className="h-4 w-4 shrink-0" />
-                        <span>Add Ticket</span>
-                      </button>
+                      {inlineAddColId === column.id ? (
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            handleInlineCreateTicket(column.id);
+                          }}
+                          className="mt-1 space-y-2 rounded-lg border border-slate-200 bg-white p-2.5 dark:border-slate-700 dark:bg-slate-900"
+                        >
+                          <input
+                            type="text"
+                            value={inlineAddTitle}
+                            onChange={(e) => setInlineAddTitle(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Escape') {
+                                setInlineAddColId(null);
+                                setInlineAddTitle('');
+                              }
+                            }}
+                            placeholder="Card title..."
+                            autoFocus
+                            className="w-full rounded-md border border-slate-200 bg-slate-50/50 px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400"
+                          />
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setInlineAddColId(null);
+                                setInlineAddTitle('');
+                              }}
+                              className="rounded px-2 py-1 text-[11px] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="submit"
+                              disabled={!inlineAddTitle.trim()}
+                              className="rounded bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-slate-800 disabled:opacity-40 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+                            >
+                              Add
+                            </button>
+                          </div>
+                        </form>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!onRequireEdit()) return;
+                            setInlineAddColId(column.id);
+                            setInlineAddTitle('');
+                          }}
+                          className="mt-0.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-transparent py-2 text-xs font-medium text-slate-500 transition-colors hover:border-slate-200 hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:bg-slate-900 dark:hover:text-white"
+                        >
+                          <Plus className="h-3.5 w-3.5 shrink-0" />
+                          <span>Add Card</span>
+                        </button>
+                      )}
                     </div>
                   </section>
                 );
@@ -1074,7 +1217,10 @@ export function KanbanBoardView({
       {/* VIEW 3: ANALYTICS VIEW */}
       {activeTab === 'analytics' && (
         <div className="mt-6">
-          <KanbanAnalyticsView board={data} />
+          <BoardAnalyticsView
+            boardTitle={workspace.name}
+            payload={{ kind: 'kanban', data }}
+          />
         </div>
       )}
 

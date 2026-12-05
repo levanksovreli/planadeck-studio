@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import {
+  ChecklistItem,
   KanbanColumn,
   KanbanTicket,
   Priority,
   TicketAttachment,
 } from '../../types/models';
 import { AttachmentsSection } from '../AttachmentsSection';
-import { Modal } from '../Modal';
+import { ChecklistEditor } from '../ChecklistEditor';
+import { Drawer } from '../Drawer';
 
 interface KanbanTicketModalProps {
   open: boolean;
@@ -28,6 +30,8 @@ interface KanbanTicketModalProps {
     priority: Priority;
     dueDate: string | null;
     notes: string;
+    tags: string[];
+    checklist: ChecklistItem[];
     attachments: TicketAttachment[];
   }) => void;
   onDelete?: (ticketId: string) => void;
@@ -55,6 +59,8 @@ export function KanbanTicketModal({
   const [priority, setPriority] = useState<Priority>('Medium');
   const [dueDate, setDueDate] = useState('');
   const [notes, setNotes] = useState('');
+  const [tagsInput, setTagsInput] = useState('');
+  const [checklist, setChecklist] = useState<ChecklistItem[]>([]);
   const [attachments, setAttachments] = useState<TicketAttachment[]>([]);
   const [customTypeInput, setCustomTypeInput] = useState('');
   const [showCustomType, setShowCustomType] = useState(false);
@@ -70,6 +76,8 @@ export function KanbanTicketModal({
       setPriority(ticket.priority);
       setDueDate(ticket.dueDate ?? '');
       setNotes(ticket.notes);
+      setTagsInput((ticket.tags ?? []).join(', '));
+      setChecklist(ticket.checklist ?? []);
       setAttachments(ticket.attachments ?? []);
     } else {
       setTitle('');
@@ -79,6 +87,8 @@ export function KanbanTicketModal({
       setPriority('Medium');
       setDueDate('');
       setNotes('');
+      setTagsInput('');
+      setChecklist([]);
       setAttachments([]);
     }
     setCustomTypeInput('');
@@ -111,6 +121,11 @@ export function KanbanTicketModal({
       setError('Please select a column.');
       return;
     }
+    const parsedTags = tagsInput
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean);
+
     onSave({
       id: ticket?.id,
       columnId,
@@ -120,6 +135,8 @@ export function KanbanTicketModal({
       priority,
       dueDate: dueDate || null,
       notes: notes.trim(),
+      tags: parsedTags,
+      checklist,
       attachments,
     });
     onClose();
@@ -128,16 +145,11 @@ export function KanbanTicketModal({
   const sortedColumns = [...columns].sort((a, b) => a.order - b.order);
 
   return (
-    <Modal
+    <Drawer
       open={open}
       onClose={onClose}
-      title={ticket ? `Edit ${ticket.ticketKey}` : 'New Ticket'}
-      description={
-        ticket
-          ? 'Update ticket details, type, priority, or notes.'
-          : 'Add a ticket to your Kanban board.'
-      }
-      maxWidthClass="max-w-lg"
+      title={ticket ? ticket.title : 'New Ticket'}
+      subtitle={ticket ? ticket.ticketKey : 'Kanban Ticket'}
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         <div>
@@ -319,6 +331,29 @@ export function KanbanTicketModal({
 
         <div>
           <label
+            htmlFor="kanban-ticket-tags"
+            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+          >
+            Tags
+          </label>
+          <input
+            id="kanban-ticket-tags"
+            type="text"
+            value={tagsInput}
+            onChange={(e) => setTagsInput(e.target.value)}
+            placeholder="e.g., frontend, q4-release (comma-separated)"
+            className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400 dark:focus:ring-slate-400/20"
+          />
+        </div>
+
+        <ChecklistEditor
+          items={checklist}
+          onChange={setChecklist}
+          disabled={!canEdit}
+        />
+
+        <div>
+          <label
             htmlFor="kanban-ticket-notes"
             className="block text-sm font-medium text-slate-800 dark:text-slate-200"
           >
@@ -374,6 +409,6 @@ export function KanbanTicketModal({
           </div>
         </div>
       </form>
-    </Modal>
+    </Drawer>
   );
 }

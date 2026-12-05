@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  BarChart3,
   CheckCircle2,
   History,
   Kanban,
@@ -13,6 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import {
+  ChecklistItem,
   Priority,
   ScrumBoardData,
   ScrumItem,
@@ -31,11 +33,12 @@ import {
 import { isTicketOverdue } from '../../utils/dueDate';
 import { BoardFilterBar, FilteredEmptyState } from '../BoardFilterBar';
 import { DueDateBadge } from '../DueDateBadge';
+import { BoardAnalyticsView } from '../analytics/BoardAnalyticsView';
 import { ScrumItemModal } from './ScrumItemModal';
 import { CreateSprintModal } from './CreateSprintModal';
 import { CompleteSprintModal } from './CompleteSprintModal';
 
-type ScrumTab = 'planning' | 'active_sprint' | 'history';
+type ScrumTab = 'planning' | 'active_sprint' | 'history' | 'analytics';
 
 interface ScrumBoardViewProps {
   workspace: ScrumWorkspace;
@@ -99,6 +102,10 @@ export function ScrumBoardView({
   const [statusError, setStatusError] = useState('');
   const [editingStatus, setEditingStatus] = useState<string | null>(null);
   const [editingStatusDraft, setEditingStatusDraft] = useState('');
+  const [editingWipStatus, setEditingWipStatus] = useState<string | null>(null);
+  const [wipDraft, setWipDraft] = useState('');
+  const [inlineAddStatus, setInlineAddStatus] = useState<string | null>(null);
+  const [inlineAddTitle, setInlineAddTitle] = useState('');
 
   // Search & filter state
   const [searchQuery, setSearchQuery] = useState('');
@@ -292,11 +299,14 @@ export function ScrumBoardView({
   const handleSaveItem = (values: {
     id?: string;
     title: string;
+    description: string;
     itemType: string;
     storyPoints: number;
     priority: Priority;
     dueDate: string | null;
     notes: string;
+    tags: string[];
+    checklist: ChecklistItem[];
     attachments: TicketAttachment[];
     sprintId: string | null;
     status: ScrumStatus;
@@ -312,11 +322,14 @@ export function ScrumBoardView({
               ? {
                   ...item,
                   title: values.title,
+                  description: values.description,
                   itemType: values.itemType,
                   storyPoints: values.storyPoints,
                   priority: values.priority,
                   dueDate: values.dueDate,
                   notes: values.notes,
+                  tags: values.tags,
+                  checklist: values.checklist,
                   attachments: values.attachments,
                   sprintId: values.sprintId,
                   status: values.status,
@@ -331,11 +344,14 @@ export function ScrumBoardView({
         id: createId('scr'),
         itemKey: `SCR-${nextNum}`,
         title: values.title,
+        description: values.description,
         itemType: values.itemType,
         storyPoints: values.storyPoints,
         priority: values.priority,
         dueDate: values.dueDate,
         notes: values.notes,
+        tags: values.tags,
+        checklist: values.checklist,
         attachments: values.attachments,
         sprintId: values.sprintId,
         status: values.status,
@@ -348,6 +364,63 @@ export function ScrumBoardView({
         items: [...prev.items, newItem],
       };
     });
+  };
+
+  const handleInlineCreateSprintItem = (
+    statusCol: ScrumStatus,
+    sprintId: string
+  ) => {
+    const trimmed = inlineAddTitle.trim();
+    if (!trimmed) return;
+    if (!onRequireEdit()) return;
+    const nowIso = new Date().toISOString();
+    onUpdateData((prev) => {
+      const nextNum = prev.nextItemNumber;
+      const newItem: ScrumItem = {
+        id: createId('scr'),
+        itemKey: `SCR-${nextNum}`,
+        title: trimmed,
+        description: '',
+        itemType: prev.itemTypes[0] ?? 'Story',
+        storyPoints: 1,
+        priority: 'Medium',
+        dueDate: null,
+        notes: '',
+        tags: [],
+        checklist: [],
+        attachments: [],
+        sprintId,
+        status: statusCol,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      return {
+        ...prev,
+        nextItemNumber: nextNum + 1,
+        items: [...prev.items, newItem],
+      };
+    });
+    setInlineAddTitle('');
+  };
+
+  const handleSaveWipLimit = (statusCol: string) => {
+    const trimmed = wipDraft.trim();
+    const parsed = trimmed === '' ? null : Math.max(1, parseInt(trimmed, 10));
+    if (trimmed !== '' && Number.isNaN(parsed)) {
+      setEditingWipStatus(null);
+      return;
+    }
+    if (onRequireEdit()) {
+      onUpdateData((prev) => ({
+        ...prev,
+        statusWipLimits: {
+          ...(prev.statusWipLimits ?? {}),
+          [statusCol]: parsed,
+        },
+      }));
+    }
+    setEditingWipStatus(null);
+    setWipDraft('');
   };
 
   const handleDeleteItem = (itemId: string) => {
@@ -760,6 +833,20 @@ export function ScrumBoardView({
             >
               <History className="h-4 w-4 shrink-0" />
               <span>History</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'analytics'}
+              onClick={() => setActiveTab('analytics')}
+              className={`inline-flex items-center gap-2 rounded-md px-2.5 sm:px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
+                activeTab === 'analytics'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              }`}
+            >
+              <BarChart3 className="h-4 w-4 shrink-0" />
+              <span>Analytics</span>
             </button>
           </div>
 
@@ -1218,87 +1305,154 @@ export function ScrumBoardView({
                           : 'border-slate-200/80 dark:border-white/[0.08]'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 dark:border-white/[0.08] px-3.5 py-3">
-                        {editingStatus === statusCol ? (
-                          <form
-                            onSubmit={(e) => {
-                              e.preventDefault();
-                              handleRenameSprintColumn(statusCol);
-                            }}
-                            className="flex min-w-0 flex-1 items-center"
+                      {(() => {
+                        const wipLimit = data.statusWipLimits?.[statusCol] ?? null;
+                        const isOverWip =
+                          wipLimit != null && colItems.length > wipLimit;
+                        return (
+                          <div
+                            className={`flex items-center justify-between gap-2 border-b px-3.5 py-3 ${
+                              isOverWip
+                                ? 'border-amber-300/90 bg-amber-50/70 dark:border-amber-700/50 dark:bg-amber-950/30'
+                                : 'border-slate-200/80 dark:border-white/[0.08]'
+                            }`}
                           >
-                            <input
-                              type="text"
-                              value={editingStatusDraft}
-                              onChange={(e) =>
-                                setEditingStatusDraft(e.target.value)
-                              }
-                              onBlur={() => handleRenameSprintColumn(statusCol)}
-                              autoFocus
-                              aria-label="Edit sprint column name"
-                              className="w-full min-w-0 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:border-slate-900 focus:outline-none"
-                            />
-                          </form>
-                        ) : (
-                          <div className="flex min-w-0 items-center gap-2">
-                            <h3 className="truncate font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
-                              {statusCol}
-                            </h3>
-                            <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
-                              {colItems.length} · {colPoints} pts
-                            </span>
-                          </div>
-                        )}
+                            {editingStatus === statusCol ? (
+                              <form
+                                onSubmit={(e) => {
+                                  e.preventDefault();
+                                  handleRenameSprintColumn(statusCol);
+                                }}
+                                className="flex min-w-0 flex-1 items-center"
+                              >
+                                <input
+                                  type="text"
+                                  value={editingStatusDraft}
+                                  onChange={(e) =>
+                                    setEditingStatusDraft(e.target.value)
+                                  }
+                                  onBlur={() =>
+                                    handleRenameSprintColumn(statusCol)
+                                  }
+                                  autoFocus
+                                  aria-label="Edit sprint column name"
+                                  className="w-full min-w-0 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:border-slate-900 focus:outline-none"
+                                />
+                              </form>
+                            ) : (
+                              <div className="flex min-w-0 items-center gap-2">
+                                <h3 className="truncate font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+                                  {statusCol}
+                                </h3>
+                                {editingWipStatus === statusCol ? (
+                                  <form
+                                    onSubmit={(e) => {
+                                      e.preventDefault();
+                                      handleSaveWipLimit(statusCol);
+                                    }}
+                                    className="inline-flex items-center"
+                                  >
+                                    <input
+                                      type="number"
+                                      min={1}
+                                      value={wipDraft}
+                                      onChange={(e) =>
+                                        setWipDraft(e.target.value)
+                                      }
+                                      onBlur={() =>
+                                        handleSaveWipLimit(statusCol)
+                                      }
+                                      onKeyDown={(e) => {
+                                        if (e.key === 'Escape') {
+                                          setEditingWipStatus(null);
+                                        }
+                                      }}
+                                      placeholder="WIP"
+                                      autoFocus
+                                      aria-label={`WIP limit for ${statusCol}`}
+                                      className="w-12 rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                                    />
+                                  </form>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditingWipStatus(statusCol);
+                                      setWipDraft(
+                                        wipLimit != null ? String(wipLimit) : ''
+                                      );
+                                    }}
+                                    title={
+                                      isOverWip
+                                        ? `WIP limit exceeded (${colItems.length}/${wipLimit}) — click to adjust`
+                                        : 'Click to set optional WIP limit'
+                                    }
+                                    className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] tabular-nums transition-colors ${
+                                      isOverWip
+                                        ? 'bg-amber-200/70 font-semibold text-amber-900 dark:bg-amber-900/60 dark:text-amber-200'
+                                        : 'text-slate-500 hover:bg-slate-200/60 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200'
+                                    }`}
+                                  >
+                                    {wipLimit != null
+                                      ? `${colItems.length}/${wipLimit}`
+                                      : colItems.length}{' '}
+                                    · {colPoints}p
+                                  </button>
+                                )}
+                              </div>
+                            )}
 
-                        <div className="flex items-center gap-0.5 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleReorderSprintColumn(statusCol, 'left')
-                            }
-                            disabled={colIndex === 0}
-                            aria-label={`Move column ${statusCol} left`}
-                            className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700 disabled:opacity-30"
-                          >
-                            <ArrowLeft className="h-4 w-4 shrink-0" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleReorderSprintColumn(statusCol, 'right')
-                            }
-                            disabled={colIndex === statuses.length - 1}
-                            aria-label={`Move column ${statusCol} right`}
-                            className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700 disabled:opacity-30"
-                          >
-                            <ArrowRight className="h-4 w-4 shrink-0" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (!onRequireEdit()) return;
-                              setEditingStatus(statusCol);
-                              setEditingStatusDraft(statusCol);
-                            }}
-                            aria-label={`Rename column ${statusCol}`}
-                            className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700"
-                          >
-                            <Pencil className="h-4 w-4 shrink-0" />
-                          </button>
-                          {statuses.length > 1 && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleDeleteSprintColumn(statusCol)
-                              }
-                              aria-label={`Delete column ${statusCol}`}
-                              className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-rose-50 hover:text-rose-600"
-                            >
-                              <Trash2 className="h-4 w-4 shrink-0" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
+                            <div className="flex items-center gap-0.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleReorderSprintColumn(statusCol, 'left')
+                                }
+                                disabled={colIndex === 0}
+                                aria-label={`Move column ${statusCol} left`}
+                                className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700 disabled:opacity-30"
+                              >
+                                <ArrowLeft className="h-4 w-4 shrink-0" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleReorderSprintColumn(statusCol, 'right')
+                                }
+                                disabled={colIndex === statuses.length - 1}
+                                aria-label={`Move column ${statusCol} right`}
+                                className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700 disabled:opacity-30"
+                              >
+                                <ArrowRight className="h-4 w-4 shrink-0" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (!onRequireEdit()) return;
+                                  setEditingStatus(statusCol);
+                                  setEditingStatusDraft(statusCol);
+                                }}
+                                aria-label={`Rename column ${statusCol}`}
+                                className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700"
+                              >
+                                <Pencil className="h-4 w-4 shrink-0" />
+                              </button>
+                              {statuses.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleDeleteSprintColumn(statusCol)
+                                  }
+                                  aria-label={`Delete column ${statusCol}`}
+                                  className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+                                >
+                                  <Trash2 className="h-4 w-4 shrink-0" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })()}
 
                       <div className="flex flex-1 flex-col gap-2.5 p-3">
                         {colItems.length === 0 ? (
@@ -1306,98 +1460,124 @@ export function ScrumBoardView({
                             No items in {statusCol}
                           </div>
                         ) : (
-                          colItems.map((item) => (
-                            <article
-                              key={item.id}
-                              draggable={canEdit}
-                              onDragStart={(e) => {
-                                setDraggedItemId(item.id);
-                                e.dataTransfer.effectAllowed = 'move';
-                              }}
-                              onDragEnd={() => {
-                                setDraggedItemId(null);
-                                setDragOverStatus(null);
-                              }}
-                              className={`rounded-lg border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-slate-900 p-3.5 transition-colors duration-150 transition-shadow hover:border-slate-300 dark:hover:border-white/[0.16] ${
-                                draggedItemId === item.id
-                                  ? 'opacity-60 shadow-sm'
-                                  : ''
-                              }`}
-                            >
-                              <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                                <div className="flex items-center gap-1.5 min-w-0 truncate">
-                                  <span className="font-mono text-[11px] text-slate-400 dark:text-slate-500 tabular-nums">
-                                    {item.itemKey}
-                                  </span>
-                                  <span aria-hidden="true">·</span>
-                                  <span className="truncate">
-                                    {item.itemType}
-                                  </span>
-                                  <span aria-hidden="true">·</span>
-                                  <span className="font-mono text-slate-700 dark:text-slate-300 tabular-nums">
-                                    {item.storyPoints} pts
-                                  </span>
+                          colItems.map((item) => {
+                            const primaryTag = item.tags?.[0];
+                            const priorityDotClass =
+                              item.priority === 'High'
+                                ? 'bg-rose-500'
+                                : item.priority === 'Medium'
+                                ? 'bg-amber-500'
+                                : 'bg-slate-400';
+
+                            return (
+                              <article
+                                key={item.id}
+                                draggable={canEdit}
+                                onClick={() => handleOpenEditItem(item)}
+                                onDragStart={(e) => {
+                                  setDraggedItemId(item.id);
+                                  e.dataTransfer.effectAllowed = 'move';
+                                }}
+                                onDragEnd={() => {
+                                  setDraggedItemId(null);
+                                  setDragOverStatus(null);
+                                }}
+                                className={`cursor-pointer rounded-lg border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-slate-900 p-3.5 transition-colors duration-150 hover:border-slate-300 dark:hover:border-white/[0.16] ${
+                                  draggedItemId === item.id
+                                    ? 'opacity-60 shadow-sm'
+                                    : ''
+                                }`}
+                              >
+                                <h4 className="text-sm font-medium leading-snug text-slate-900 dark:text-slate-100">
+                                  {item.title}
+                                </h4>
+
+                                <div className="mt-2.5 flex items-center justify-between gap-2">
+                                  <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                    <span
+                                      className={`h-2 w-2 shrink-0 rounded-full ${priorityDotClass}`}
+                                      aria-hidden="true"
+                                    />
+                                    <span className={priorityColorClass(item.priority)}>
+                                      {item.priority}
+                                    </span>
+                                  </div>
+
+                                  {primaryTag ? (
+                                    <span className="max-w-[140px] truncate rounded-md border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-white/[0.08] dark:bg-slate-800 dark:text-slate-300">
+                                      {primaryTag}
+                                    </span>
+                                  ) : item.dueDate ? (
+                                    <DueDateBadge dueDate={item.dueDate} />
+                                  ) : null}
                                 </div>
+                              </article>
+                            );
+                          })
+                        )}
+
+                        {activeSprint &&
+                          (inlineAddStatus === statusCol ? (
+                            <form
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                handleInlineCreateSprintItem(
+                                  statusCol,
+                                  activeSprint.id
+                                );
+                              }}
+                              className="mt-1 space-y-2 rounded-lg border border-slate-200 bg-white p-2.5 dark:border-slate-700 dark:bg-slate-900"
+                            >
+                              <input
+                                type="text"
+                                value={inlineAddTitle}
+                                onChange={(e) =>
+                                  setInlineAddTitle(e.target.value)
+                                }
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Escape') {
+                                    setInlineAddStatus(null);
+                                    setInlineAddTitle('');
+                                  }
+                                }}
+                                placeholder="Card title..."
+                                autoFocus
+                                className="w-full rounded-md border border-slate-200 bg-slate-50/50 px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400"
+                              />
+                              <div className="flex items-center justify-end gap-1.5">
                                 <button
                                   type="button"
-                                  onClick={() => handleOpenEditItem(item)}
-                                  className="rounded px-1.5 py-0.5 text-xs font-medium text-slate-500 dark:text-slate-400 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white shrink-0"
+                                  onClick={() => {
+                                    setInlineAddStatus(null);
+                                    setInlineAddTitle('');
+                                  }}
+                                  className="rounded px-2 py-1 text-[11px] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                                 >
-                                  Edit
+                                  Cancel
+                                </button>
+                                <button
+                                  type="submit"
+                                  disabled={!inlineAddTitle.trim()}
+                                  className="rounded bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-slate-800 disabled:opacity-40 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+                                >
+                                  Add
                                 </button>
                               </div>
-
-                              <h4 className="mt-1.5 text-sm font-medium leading-snug text-slate-900 dark:text-slate-100">
-                                {item.title}
-                              </h4>
-
-                              {item.notes && (
-                                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                                  {item.notes}
-                                </p>
-                              )}
-
-                              <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 dark:border-white/[0.06] pt-2.5">
-                                <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
-                                  <span
-                                    className={priorityColorClass(item.priority)}
-                                  >
-                                    {item.priority}
-                                  </span>
-                                  <DueDateBadge dueDate={item.dueDate} />
-                                  {item.attachments &&
-                                    item.attachments.length > 0 && (
-                                      <span
-                                        title={`${item.attachments.length} ${item.attachments.length === 1 ? 'attachment' : 'attachments'}`}
-                                        className="inline-flex items-center gap-1 rounded border border-slate-200/80 bg-slate-50/80 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 tabular-nums dark:border-white/[0.08] dark:bg-slate-800/80 dark:text-slate-300"
-                                      >
-                                        <Paperclip className="h-3 w-3 shrink-0" />
-                                        <span>{item.attachments.length}</span>
-                                      </span>
-                                    )}
-                                </div>
-                                <select
-                                  id={`scrum-status-${item.id}`}
-                                  aria-label={`Status for ${item.title}`}
-                                  value={item.status}
-                                  onChange={(e) =>
-                                    handleChangeItemStatus(
-                                      item.id,
-                                      e.target.value as ScrumStatus
-                                    )
-                                  }
-                                  className="max-w-[130px] rounded border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/80 dark:bg-slate-800/80 px-2 py-1 text-xs text-slate-700 dark:text-slate-300 transition-colors duration-150 focus:border-slate-400 focus:outline-none dark:focus:border-white/20"
-                                >
-                                  {statuses.map((st) => (
-                                    <option key={st} value={st}>
-                                      {st}
-                                    </option>
-                                  ))}
-                                </select>
-                              </div>
-                            </article>
-                          ))
-                        )}
+                            </form>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (!onRequireEdit()) return;
+                                setInlineAddStatus(statusCol);
+                                setInlineAddTitle('');
+                              }}
+                              className="mt-0.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-transparent py-2 text-xs font-medium text-slate-500 transition-colors hover:border-slate-200 hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:bg-slate-900 dark:hover:text-white"
+                            >
+                              <Plus className="h-3.5 w-3.5 shrink-0" />
+                              <span>Add Card</span>
+                            </button>
+                          ))}
                       </div>
                     </section>
                   );
@@ -1494,6 +1674,16 @@ export function ScrumBoardView({
               })}
             </div>
           )}
+        </div>
+      )}
+
+      {/* TAB 4: ANALYTICS */}
+      {activeTab === 'analytics' && (
+        <div className="mt-6">
+          <BoardAnalyticsView
+            boardTitle={workspace.name}
+            payload={{ kind: 'scrum', data }}
+          />
         </div>
       )}
 

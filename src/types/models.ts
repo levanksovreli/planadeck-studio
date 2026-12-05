@@ -87,10 +87,17 @@ export interface TicketAttachment {
   createdAt: string;
 }
 
+export interface ChecklistItem {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
 export interface KanbanColumn {
   id: string;
   name: string;
   order: number;
+  wipLimit?: number | null;
 }
 
 export interface KanbanTicket {
@@ -104,6 +111,8 @@ export interface KanbanTicket {
   priority: Priority;
   dueDate?: string | null;
   notes: string;
+  tags?: string[];
+  checklist?: ChecklistItem[];
   attachments?: TicketAttachment[];
   order: number;
   createdAt: string;
@@ -136,11 +145,14 @@ export interface ScrumItem {
   id: string;
   itemKey: string;
   title: string;
+  description?: string;
   itemType: string;
   storyPoints: number;
   priority: Priority;
   dueDate?: string | null;
   notes: string;
+  tags?: string[];
+  checklist?: ChecklistItem[];
   attachments?: TicketAttachment[];
   /** null means the item sits in the Backlog; otherwise assigned to a sprint */
   sprintId: string | null;
@@ -178,6 +190,8 @@ export interface ScrumBoardData {
   itemTypes: string[];
   /** Customizable Active Sprint columns; defaults to To Do, In Progress, Done */
   statuses?: string[];
+  /** Optional WIP limits keyed by status name */
+  statusWipLimits?: Record<string, number | null>;
   nextItemNumber: number;
 }
 
@@ -200,6 +214,13 @@ export interface DiscoveryItem {
   insightOrEvidence: string;
   status: DiscoveryStatus;
   nextStep: string;
+  priority?: Priority;
+  tags?: string[];
+  checklist?: ChecklistItem[];
+  /** 1-5 scale for Impact vs Effort matrix */
+  impact?: number;
+  /** 1-5 scale for Impact vs Effort matrix */
+  effort?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -208,6 +229,8 @@ export interface DiscoveryBoardData {
   items: DiscoveryItem[];
   /** Customizable Discovery stages/columns; defaults to New, Exploring, Validated, Parked */
   statuses?: string[];
+  /** Optional WIP limits keyed by status name */
+  statusWipLimits?: Record<string, number | null>;
 }
 
 // ============================================================================
@@ -220,6 +243,7 @@ export interface CustomProductStage {
   id: string;
   name: string;
   order: number;
+  wipLimit?: number | null;
 }
 
 export interface CustomFieldDefinition {
@@ -235,7 +259,14 @@ export interface CustomProductItem {
   stageId: string;
   title: string;
   description: string;
+  priority?: Priority;
+  dueDate?: string | null;
   tags: string[];
+  checklist?: ChecklistItem[];
+  /** 1-5 scale for Impact vs Effort matrix */
+  impact?: number;
+  /** 1-5 scale for Impact vs Effort matrix */
+  effort?: number;
   /** Keyed by CustomFieldDefinition.id */
   customValues: Record<string, string>;
   order: number;

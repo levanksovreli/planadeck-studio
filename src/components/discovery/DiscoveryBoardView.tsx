@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  BarChart3,
   Columns3,
   Compass,
   Download,
@@ -12,18 +13,21 @@ import {
   Trash2,
 } from 'lucide-react';
 import {
+  ChecklistItem,
   DISCOVERY_STATUSES,
   DiscoveryBoardData,
   DiscoveryItem,
   DiscoveryStatus,
   DiscoveryWorkspace,
+  Priority,
 } from '../../types/models';
 import { createId } from '../../storage/repository';
 import { generateDiscoveryCsv, triggerCsvDownload } from '../../utils/csv';
 import { FilteredEmptyState } from '../BoardFilterBar';
+import { BoardAnalyticsView } from '../analytics/BoardAnalyticsView';
 import { DiscoveryItemModal } from './DiscoveryItemModal';
 
-type DiscoveryViewMode = 'board' | 'list';
+type DiscoveryViewMode = 'board' | 'list' | 'analytics';
 
 interface DiscoveryBoardViewProps {
   workspace: DiscoveryWorkspace;
@@ -74,6 +78,10 @@ export function DiscoveryBoardView({
   const [stageError, setStageError] = useState('');
   const [editingStage, setEditingStage] = useState<string | null>(null);
   const [editingStageDraft, setEditingStageDraft] = useState('');
+  const [editingWipStage, setEditingWipStage] = useState<string | null>(null);
+  const [wipDraft, setWipDraft] = useState('');
+  const [inlineAddStage, setInlineAddStage] = useState<string | null>(null);
+  const [inlineAddTitle, setInlineAddTitle] = useState('');
 
   // Modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -148,6 +156,11 @@ export function DiscoveryBoardView({
     insightOrEvidence: string;
     status: DiscoveryStatus;
     nextStep: string;
+    priority: Priority;
+    tags: string[];
+    checklist: ChecklistItem[];
+    impact: number;
+    effort: number;
   }) => {
     if (!onRequireEdit()) return;
     const nowIso = new Date().toISOString();
@@ -163,6 +176,11 @@ export function DiscoveryBoardView({
                   insightOrEvidence: values.insightOrEvidence,
                   status: values.status,
                   nextStep: values.nextStep,
+                  priority: values.priority,
+                  tags: values.tags,
+                  checklist: values.checklist,
+                  impact: values.impact,
+                  effort: values.effort,
                   updatedAt: nowIso,
                 }
               : item
@@ -175,6 +193,11 @@ export function DiscoveryBoardView({
         insightOrEvidence: values.insightOrEvidence,
         status: values.status,
         nextStep: values.nextStep,
+        priority: values.priority,
+        tags: values.tags,
+        checklist: values.checklist,
+        impact: values.impact,
+        effort: values.effort,
         createdAt: nowIso,
         updatedAt: nowIso,
       };
@@ -183,6 +206,54 @@ export function DiscoveryBoardView({
         items: [created, ...prev.items],
       };
     });
+  };
+
+  const handleInlineCreate = (stageName: string) => {
+    const trimmed = inlineAddTitle.trim();
+    if (!trimmed) return;
+    if (!onRequireEdit()) return;
+    const nowIso = new Date().toISOString();
+    onUpdateData((prev) => {
+      const created: DiscoveryItem = {
+        id: createId('disc'),
+        problemOrOpportunity: trimmed,
+        insightOrEvidence: '',
+        status: stageName,
+        nextStep: '',
+        priority: 'Medium',
+        tags: [],
+        checklist: [],
+        impact: 3,
+        effort: 3,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      return {
+        ...prev,
+        items: [...prev.items, created],
+      };
+    });
+    setInlineAddTitle('');
+  };
+
+  const handleSaveWipLimit = (stageName: string) => {
+    const trimmed = wipDraft.trim();
+    const parsed = trimmed === '' ? null : Math.max(1, parseInt(trimmed, 10));
+    if (trimmed !== '' && Number.isNaN(parsed)) {
+      setEditingWipStage(null);
+      return;
+    }
+    if (onRequireEdit()) {
+      onUpdateData((prev) => ({
+        ...prev,
+        statusWipLimits: {
+          ...(prev.statusWipLimits ?? {}),
+          [stageName]: parsed,
+        },
+      }));
+    }
+    setEditingWipStage(null);
+    setWipDraft('');
   };
 
   const handleDelete = (itemId: string) => {
@@ -409,6 +480,20 @@ export function DiscoveryBoardView({
               <List className="h-4 w-4 shrink-0" />
               <span>List</span>
             </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'analytics'}
+              onClick={() => setViewMode('analytics')}
+              className={`inline-flex items-center gap-2 rounded-md px-2.5 sm:px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
+                viewMode === 'analytics'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              }`}
+            >
+              <BarChart3 className="h-4 w-4 shrink-0" />
+              <span>Analytics</span>
+            </button>
           </div>
 
           <button
@@ -594,79 +679,141 @@ export function DiscoveryBoardView({
                     : 'border-slate-200/80 dark:border-white/[0.08]'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 dark:border-white/[0.08] px-3.5 py-3">
-                  {editingStage === stageName ? (
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        handleRenameStage(stageName);
-                      }}
-                      className="flex min-w-0 flex-1 items-center"
+                {(() => {
+                  const wipLimit = data.statusWipLimits?.[stageName] ?? null;
+                  const isOverWip =
+                    wipLimit != null && stageItems.length > wipLimit;
+                  return (
+                    <div
+                      className={`flex items-center justify-between gap-2 border-b px-3.5 py-3 ${
+                        isOverWip
+                          ? 'border-amber-300/90 bg-amber-50/70 dark:border-amber-700/50 dark:bg-amber-950/30'
+                          : 'border-slate-200/80 dark:border-white/[0.08]'
+                      }`}
                     >
-                      <input
-                        type="text"
-                        value={editingStageDraft}
-                        onChange={(e) => setEditingStageDraft(e.target.value)}
-                        onBlur={() => handleRenameStage(stageName)}
-                        autoFocus
-                        aria-label="Edit discovery column name"
-                        className="w-full min-w-0 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:border-slate-900 focus:outline-none"
-                      />
-                    </form>
-                  ) : (
-                    <div className="flex min-w-0 items-center gap-2">
-                      <h2 className="truncate font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
-                        {stageName}
-                      </h2>
-                      <span className="shrink-0 font-mono text-xs text-slate-400 dark:text-slate-500 tabular-nums">
-                        {stageItems.length}
-                      </span>
-                    </div>
-                  )}
+                      {editingStage === stageName ? (
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            handleRenameStage(stageName);
+                          }}
+                          className="flex min-w-0 flex-1 items-center"
+                        >
+                          <input
+                            type="text"
+                            value={editingStageDraft}
+                            onChange={(e) =>
+                              setEditingStageDraft(e.target.value)
+                            }
+                            onBlur={() => handleRenameStage(stageName)}
+                            autoFocus
+                            aria-label="Edit discovery column name"
+                            className="w-full min-w-0 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:border-slate-900 focus:outline-none"
+                          />
+                        </form>
+                      ) : (
+                        <div className="flex min-w-0 items-center gap-2">
+                          <h2 className="truncate font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+                            {stageName}
+                          </h2>
+                          {editingWipStage === stageName ? (
+                            <form
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                handleSaveWipLimit(stageName);
+                              }}
+                              className="inline-flex items-center"
+                            >
+                              <input
+                                type="number"
+                                min={1}
+                                value={wipDraft}
+                                onChange={(e) => setWipDraft(e.target.value)}
+                                onBlur={() => handleSaveWipLimit(stageName)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Escape') {
+                                    setEditingWipStage(null);
+                                  }
+                                }}
+                                placeholder="WIP"
+                                autoFocus
+                                aria-label={`WIP limit for ${stageName}`}
+                                className="w-12 rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                              />
+                            </form>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingWipStage(stageName);
+                                setWipDraft(
+                                  wipLimit != null ? String(wipLimit) : ''
+                                );
+                              }}
+                              title={
+                                isOverWip
+                                  ? `WIP limit exceeded (${stageItems.length}/${wipLimit}) — click to adjust`
+                                  : 'Click to set optional WIP limit'
+                              }
+                              className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] tabular-nums transition-colors ${
+                                isOverWip
+                                  ? 'bg-amber-200/70 font-semibold text-amber-900 dark:bg-amber-900/60 dark:text-amber-200'
+                                  : 'text-slate-400 hover:bg-slate-200/60 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200'
+                              }`}
+                            >
+                              {wipLimit != null
+                                ? `${stageItems.length}/${wipLimit}`
+                                : stageItems.length}
+                            </button>
+                          )}
+                        </div>
+                      )}
 
-                  <div className="flex items-center gap-0.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => handleReorderStage(stageName, 'left')}
-                      disabled={stageIdx === 0}
-                      aria-label={`Move column ${stageName} left`}
-                      className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700 disabled:opacity-30"
-                    >
-                      <ArrowLeft className="h-4 w-4 shrink-0" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleReorderStage(stageName, 'right')}
-                      disabled={stageIdx === statuses.length - 1}
-                      aria-label={`Move column ${stageName} right`}
-                      className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700 disabled:opacity-30"
-                    >
-                      <ArrowRight className="h-4 w-4 shrink-0" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!onRequireEdit()) return;
-                        setEditingStage(stageName);
-                        setEditingStageDraft(stageName);
-                      }}
-                      aria-label={`Rename column ${stageName}`}
-                      className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700"
-                    >
-                      <Pencil className="h-4 w-4 shrink-0" />
-                    </button>
-                    {statuses.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteStage(stageName)}
-                        aria-label={`Delete column ${stageName}`}
-                        className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-rose-50 hover:text-rose-600"
-                      >
-                        <Trash2 className="h-4 w-4 shrink-0" />
-                      </button>
-                    )}
-                  </div>
-                </div>
+                      <div className="flex items-center gap-0.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleReorderStage(stageName, 'left')}
+                          disabled={stageIdx === 0}
+                          aria-label={`Move column ${stageName} left`}
+                          className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700 disabled:opacity-30"
+                        >
+                          <ArrowLeft className="h-4 w-4 shrink-0" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleReorderStage(stageName, 'right')}
+                          disabled={stageIdx === statuses.length - 1}
+                          aria-label={`Move column ${stageName} right`}
+                          className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700 disabled:opacity-30"
+                        >
+                          <ArrowRight className="h-4 w-4 shrink-0" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!onRequireEdit()) return;
+                            setEditingStage(stageName);
+                            setEditingStageDraft(stageName);
+                          }}
+                          aria-label={`Rename column ${stageName}`}
+                          className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700"
+                        >
+                          <Pencil className="h-4 w-4 shrink-0" />
+                        </button>
+                        {statuses.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteStage(stageName)}
+                            aria-label={`Delete column ${stageName}`}
+                            className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+                          >
+                            <Trash2 className="h-4 w-4 shrink-0" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 <div className="flex flex-1 flex-col gap-2.5 p-3">
                   {stageItems.length === 0 ? (
@@ -674,84 +821,113 @@ export function DiscoveryBoardView({
                       No items in {stageName}
                     </div>
                   ) : (
-                    stageItems.map((item) => (
-                      <article
-                        key={item.id}
-                        draggable={canEdit}
-                        onDragStart={(e) => {
-                          setDraggedItemId(item.id);
-                          e.dataTransfer.effectAllowed = 'move';
-                        }}
-                        onDragEnd={() => {
-                          setDraggedItemId(null);
-                          setDragOverStatus(null);
-                        }}
-                        className={`rounded-lg border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-slate-900 p-3.5 transition-colors duration-150 transition-shadow hover:border-slate-300 dark:hover:border-white/[0.16] ${
-                          draggedItemId === item.id ? 'opacity-60 shadow-sm' : ''
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-2">
+                    stageItems.map((item) => {
+                      const priority = item.priority ?? 'Medium';
+                      const primaryTag = item.tags?.[0];
+                      const priorityDotClass =
+                        priority === 'High'
+                          ? 'bg-rose-500'
+                          : priority === 'Medium'
+                          ? 'bg-amber-500'
+                          : 'bg-slate-400';
+
+                      return (
+                        <article
+                          key={item.id}
+                          draggable={canEdit}
+                          onClick={() => handleOpenEdit(item)}
+                          onDragStart={(e) => {
+                            setDraggedItemId(item.id);
+                            e.dataTransfer.effectAllowed = 'move';
+                          }}
+                          onDragEnd={() => {
+                            setDraggedItemId(null);
+                            setDragOverStatus(null);
+                          }}
+                          className={`cursor-pointer rounded-lg border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-slate-900 p-3.5 transition-colors duration-150 hover:border-slate-300 dark:hover:border-white/[0.16] ${
+                            draggedItemId === item.id ? 'opacity-60 shadow-sm' : ''
+                          }`}
+                        >
                           <h3 className="text-sm font-medium leading-snug text-slate-900 dark:text-slate-100">
                             {item.problemOrOpportunity}
                           </h3>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEdit(item)}
-                            className="rounded px-1.5 py-0.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:bg-slate-100 hover:text-slate-900 dark:hover:text-white shrink-0"
-                          >
-                            Edit
-                          </button>
-                        </div>
 
-                        {item.insightOrEvidence && (
-                          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                            {item.insightOrEvidence}
-                          </p>
-                        )}
+                          <div className="mt-2.5 flex items-center justify-between gap-2">
+                            <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                              <span
+                                className={`h-2 w-2 shrink-0 rounded-full ${priorityDotClass}`}
+                                aria-hidden="true"
+                              />
+                              <span>{priority}</span>
+                            </div>
 
-                        {item.nextStep && (
-                          <div className="mt-2 text-xs text-slate-700 dark:text-slate-300">
-                            <span className="text-slate-400 dark:text-slate-500">Next: </span>
-                            {item.nextStep}
+                            {primaryTag && (
+                              <span className="max-w-[140px] truncate rounded-md border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-white/[0.08] dark:bg-slate-800 dark:text-slate-300">
+                                {primaryTag}
+                              </span>
+                            )}
                           </div>
-                        )}
-
-                        {statuses.length > 1 && (
-                          <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-2.5">
-                            <label
-                              htmlFor={`discovery-board-status-${item.id}`}
-                              className="text-[11px] text-slate-400 dark:text-slate-500"
-                            >
-                              Move to
-                            </label>
-                            <select
-                              id={`discovery-board-status-${item.id}`}
-                              value={item.status}
-                              onChange={(e) =>
-                                handleQuickStatus(item.id, e.target.value)
-                              }
-                              className="max-w-[155px] rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/80 px-2 py-1 text-xs text-slate-700 dark:text-slate-300 focus:border-slate-900 focus:outline-none"
-                            >
-                              {statuses.map((st) => (
-                                <option key={st} value={st}>
-                                  {st}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                        )}
-                      </article>
-                    ))
+                        </article>
+                      );
+                    })
                   )}
 
-                  <button
-                    type="button"
-                    onClick={() => handleOpenNew(stageName)}
-                    className="mt-0.5 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-transparent py-2 text-xs font-medium text-slate-500 dark:text-slate-400 transition-colors duration-150 hover:border-slate-200/80 hover:bg-white hover:text-slate-900 dark:hover:border-white/[0.08] dark:hover:bg-slate-900 dark:hover:text-white"
-                  >
-                    <Plus className="h-4 w-4 shrink-0" />
-                    <span>Add Item</span>
-                  </button>
+                  {inlineAddStage === stageName ? (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        handleInlineCreate(stageName);
+                      }}
+                      className="mt-1 space-y-2 rounded-lg border border-slate-200 bg-white p-2.5 dark:border-slate-700 dark:bg-slate-900"
+                    >
+                      <input
+                        type="text"
+                        value={inlineAddTitle}
+                        onChange={(e) => setInlineAddTitle(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Escape') {
+                            setInlineAddStage(null);
+                            setInlineAddTitle('');
+                          }
+                        }}
+                        placeholder="Problem or opportunity..."
+                        autoFocus
+                        className="w-full rounded-md border border-slate-200 bg-slate-50/50 px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400"
+                      />
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setInlineAddStage(null);
+                            setInlineAddTitle('');
+                          }}
+                          className="rounded px-2 py-1 text-[11px] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={!inlineAddTitle.trim()}
+                          className="rounded bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-slate-800 disabled:opacity-40 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+                        >
+                          Add
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!onRequireEdit()) return;
+                        setInlineAddStage(stageName);
+                        setInlineAddTitle('');
+                      }}
+                      className="mt-0.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-transparent py-2 text-xs font-medium text-slate-500 dark:text-slate-400 transition-colors duration-150 hover:border-slate-200/80 hover:bg-white hover:text-slate-900 dark:hover:border-white/[0.08] dark:hover:bg-slate-900 dark:hover:text-white"
+                    >
+                      <Plus className="h-3.5 w-3.5 shrink-0" />
+                      <span>Add Card</span>
+                    </button>
+                  )}
                 </div>
               </section>
             );
@@ -871,6 +1047,16 @@ export function DiscoveryBoardView({
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {/* ANALYTICS VIEW */}
+      {viewMode === 'analytics' && (
+        <div className="mt-6">
+          <BoardAnalyticsView
+            boardTitle={workspace.name}
+            payload={{ kind: 'discovery', data }}
+          />
         </div>
       )}
 
