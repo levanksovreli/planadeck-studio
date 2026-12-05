@@ -282,7 +282,6 @@ export function AuthLandingView({
           <div className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             PlanaDeck Studio
           </div>
-          <ThemeToggle />
         </div>
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left / Top Section: Product Hook */}
@@ -291,7 +290,6 @@ export function AuthLandingView({
               <div className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
                 PlanaDeck Studio
               </div>
-              <ThemeToggle />
             </div>
 
             <h1 className="mt-4 font-display text-3xl font-bold leading-[1.15] tracking-tight text-slate-900 sm:text-4xl [text-wrap:balance] dark:text-white">
@@ -1044,7 +1042,7 @@ export function AuthLandingView({
                 </a>
               ))}
             </nav>
-            <ThemeToggle />
+            <ThemeToggle className="shrink-0 min-w-[96px] justify-center" />
           </div>
         </div>
       </footer>
