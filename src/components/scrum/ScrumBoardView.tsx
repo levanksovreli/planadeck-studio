@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowLeft,
-  ArrowRight,
   BarChart3,
   CheckCircle2,
+  Columns3,
   History,
   Kanban,
   ListChecks,
@@ -34,9 +33,11 @@ import {
 } from '../../utils/scrum';
 import { isTicketOverdue } from '../../utils/dueDate';
 import { BoardFilterBar, FilteredEmptyState } from '../BoardFilterBar';
+import { ColumnActionsMenu } from '../ColumnActionsMenu';
 import { CustomFieldCell } from '../CustomFieldCell';
 import { CustomFieldsModal } from '../CustomFieldsModal';
 import { DueDateBadge } from '../DueDateBadge';
+import { ManageColumnsModal } from '../ManageColumnsModal';
 import { CurrentUserInfo, TicketDetailView } from '../TicketDetailView';
 import { BoardAnalyticsView } from '../analytics/BoardAnalyticsView';
 import { ScrumItemModal } from './ScrumItemModal';
@@ -115,6 +116,7 @@ export function ScrumBoardView({
   const [inlineAddStatus, setInlineAddStatus] = useState<string | null>(null);
   const [inlineAddTitle, setInlineAddTitle] = useState('');
   const [customFieldsModalOpen, setCustomFieldsModalOpen] = useState(false);
+  const [manageColumnsOpen, setManageColumnsOpen] = useState(false);
 
   // Search & filter state
   const [searchQuery, setSearchQuery] = useState('');
@@ -1290,14 +1292,12 @@ export function ScrumBoardView({
                         type="button"
                         onClick={() => {
                           if (!onRequireEdit()) return;
-                          setAddingStatus(true);
-                          setNewStatusName('');
-                          setStatusError('');
+                          setManageColumnsOpen(true);
                         }}
                         className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
                       >
-                        <Plus className="h-4 w-4 shrink-0" />
-                        <span>Add Column</span>
+                        <Columns3 className="h-4 w-4 shrink-0" />
+                        <span>Manage columns</span>
                       </button>
                       <button
                         type="button"
@@ -1540,54 +1540,33 @@ export function ScrumBoardView({
                               </div>
                             )}
 
-                            <div className="flex items-center gap-0.5 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleReorderSprintColumn(statusCol, 'left')
-                                }
-                                disabled={colIndex === 0}
-                                aria-label={`Move column ${statusCol} left`}
-                                className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700 disabled:opacity-30"
-                              >
-                                <ArrowLeft className="h-4 w-4 shrink-0" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleReorderSprintColumn(statusCol, 'right')
-                                }
-                                disabled={colIndex === statuses.length - 1}
-                                aria-label={`Move column ${statusCol} right`}
-                                className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700 disabled:opacity-30"
-                              >
-                                <ArrowRight className="h-4 w-4 shrink-0" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  if (!onRequireEdit()) return;
-                                  setEditingStatus(statusCol);
-                                  setEditingStatusDraft(statusCol);
-                                }}
-                                aria-label={`Rename column ${statusCol}`}
-                                className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700"
-                              >
-                                <Pencil className="h-4 w-4 shrink-0" />
-                              </button>
-                              {statuses.length > 1 && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleDeleteSprintColumn(statusCol)
-                                  }
-                                  aria-label={`Delete column ${statusCol}`}
-                                  className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-rose-50 hover:text-rose-600"
-                                >
-                                  <Trash2 className="h-4 w-4 shrink-0" />
-                                </button>
-                              )}
-                            </div>
+                            <ColumnActionsMenu
+                              columnName={statusCol}
+                              canMoveLeft={colIndex > 0}
+                              canMoveRight={colIndex < statuses.length - 1}
+                              canDelete={statuses.length > 1}
+                              hasWipLimit={wipLimit != null}
+                              onRename={() => {
+                                if (!onRequireEdit()) return;
+                                setEditingStatus(statusCol);
+                                setEditingStatusDraft(statusCol);
+                              }}
+                              onMoveLeft={() =>
+                                handleReorderSprintColumn(statusCol, 'left')
+                              }
+                              onMoveRight={() =>
+                                handleReorderSprintColumn(statusCol, 'right')
+                              }
+                              onEditWipLimit={() => {
+                                setEditingWipStatus(statusCol);
+                                setWipDraft(
+                                  wipLimit != null ? String(wipLimit) : ''
+                                );
+                              }}
+                              onDelete={() =>
+                                handleDeleteSprintColumn(statusCol)
+                              }
+                            />
                           </div>
                         );
                       })()}
@@ -1865,6 +1844,58 @@ export function ScrumBoardView({
         onAddField={handleAddCustomField}
         onRenameField={handleRenameCustomField}
         onRemoveField={handleRemoveCustomField}
+      />
+
+      <ManageColumnsModal
+        open={manageColumnsOpen}
+        columns={statuses.map((st) => ({
+          id: st,
+          name: st,
+          itemCount: activeSprint
+            ? data.items.filter(
+                (i) => i.sprintId === activeSprint.id && i.status === st
+              ).length
+            : 0,
+          wipLimit: data.statusWipLimits?.[st] ?? null,
+        }))}
+        onClose={() => setManageColumnsOpen(false)}
+        onAddColumn={(colName) => {
+          if (statuses.some((s) => s.toLowerCase() === colName.toLowerCase())) {
+            return 'A column with that name already exists.';
+          }
+          onUpdateData((prev) => ({
+            ...prev,
+            statuses: [...getScrumStatuses(prev), colName],
+          }));
+        }}
+        onRenameColumn={(oldName, nextName) => {
+          if (
+            oldName === nextName ||
+            statuses.some((s) => s.toLowerCase() === nextName.toLowerCase())
+          ) {
+            return;
+          }
+          onUpdateData((prev) => ({
+            ...prev,
+            statuses: getScrumStatuses(prev).map((s) =>
+              s === oldName ? nextName : s
+            ),
+            items: prev.items.map((item) =>
+              item.status === oldName ? { ...item, status: nextName } : item
+            ),
+          }));
+        }}
+        onMoveColumn={(st, dir) => handleReorderSprintColumn(st, dir)}
+        onUpdateWipLimit={(st, limit) => {
+          onUpdateData((prev) => ({
+            ...prev,
+            statusWipLimits: {
+              ...(prev.statusWipLimits ?? {}),
+              [st]: limit,
+            },
+          }));
+        }}
+        onDeleteColumn={(st) => handleDeleteSprintColumn(st)}
       />
 
       {detailItem && (

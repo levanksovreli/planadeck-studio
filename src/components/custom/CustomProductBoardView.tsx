@@ -1,7 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowLeft,
-  ArrowRight,
   BarChart3,
   Columns3,
   Download,
@@ -10,7 +8,6 @@ import {
   Plus,
   Search,
   SlidersHorizontal,
-  Trash2,
 } from 'lucide-react';
 import {
   ChecklistItem,
@@ -28,7 +25,9 @@ import {
   triggerCsvDownload,
 } from '../../utils/csv';
 import { FilteredEmptyState } from '../BoardFilterBar';
+import { ColumnActionsMenu } from '../ColumnActionsMenu';
 import { DueDateBadge } from '../DueDateBadge';
+import { ManageColumnsModal } from '../ManageColumnsModal';
 import { CurrentUserInfo, TicketDetailView } from '../TicketDetailView';
 import { BoardAnalyticsView } from '../analytics/BoardAnalyticsView';
 import { CustomProductConfigModal } from './CustomProductConfigModal';
@@ -77,6 +76,7 @@ export function CustomProductBoardView({
   const [wipDraft, setWipDraft] = useState('');
   const [inlineAddStageId, setInlineAddStageId] = useState<string | null>(null);
   const [inlineAddTitle, setInlineAddTitle] = useState('');
+  const [manageColumnsOpen, setManageColumnsOpen] = useState(false);
   const [confirmDeleteStageId, setConfirmDeleteStageId] = useState<
     string | null
   >(null);
@@ -538,11 +538,14 @@ export function CustomProductBoardView({
 
           <button
             type="button"
-            onClick={handleOpenAddStage}
+            onClick={() => {
+              if (!onRequireEdit()) return;
+              setManageColumnsOpen(true);
+            }}
             className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
           >
-            <Plus className="h-4 w-4 shrink-0" />
-            <span>Add Stage</span>
+            <Columns3 className="h-4 w-4 shrink-0" />
+            <span>Manage columns</span>
           </button>
 
           {sortedStages.length > 0 && (
@@ -833,53 +836,33 @@ export function CustomProductBoardView({
                           </div>
                         )}
 
-                    <div className="flex items-center gap-0.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => handleReorderStage(stage.id, 'left')}
-                        disabled={stageIdx === 0}
-                        aria-label={`Move stage ${stage.name} left`}
-                        className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700 disabled:opacity-30"
-                      >
-                        <ArrowLeft className="h-4 w-4 shrink-0" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleReorderStage(stage.id, 'right')}
-                        disabled={stageIdx === sortedStages.length - 1}
-                        aria-label={`Move stage ${stage.name} right`}
-                        className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700 disabled:opacity-30"
-                      >
-                        <ArrowRight className="h-4 w-4 shrink-0" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (!onRequireEdit()) return;
-                          setEditingStageId(stage.id);
-                          setEditingStageName(stage.name);
-                        }}
-                        aria-label={`Rename stage ${stage.name}`}
-                        className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700"
-                      >
-                        <Pencil className="h-4 w-4 shrink-0" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (!onRequireEdit()) return;
-                          if (totalStageItems === 0) {
-                            handleDeleteStage(stage.id);
-                          } else {
-                            setConfirmDeleteStageId(stage.id);
-                          }
-                        }}
-                        aria-label={`Delete stage ${stage.name}`}
-                        className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-rose-50 hover:text-rose-600"
-                      >
-                        <Trash2 className="h-4 w-4 shrink-0" />
-                      </button>
-                    </div>
+                    <ColumnActionsMenu
+                      columnName={stage.name}
+                      canMoveLeft={stageIdx > 0}
+                      canMoveRight={stageIdx < sortedStages.length - 1}
+                      hasWipLimit={stage.wipLimit != null}
+                      onRename={() => {
+                        if (!onRequireEdit()) return;
+                        setEditingStageId(stage.id);
+                        setEditingStageName(stage.name);
+                      }}
+                      onMoveLeft={() => handleReorderStage(stage.id, 'left')}
+                      onMoveRight={() => handleReorderStage(stage.id, 'right')}
+                      onEditWipLimit={() => {
+                        setEditingWipStageId(stage.id);
+                        setWipDraft(
+                          stage.wipLimit != null ? String(stage.wipLimit) : ''
+                        );
+                      }}
+                      onDelete={() => {
+                        if (!onRequireEdit()) return;
+                        if (totalStageItems === 0) {
+                          handleDeleteStage(stage.id);
+                        } else {
+                          setConfirmDeleteStageId(stage.id);
+                        }
+                      }}
+                    />
                   </div>
                     );
                   })()}
@@ -1069,6 +1052,61 @@ export function CustomProductBoardView({
         onClose={() => setItemModalOpen(false)}
         onSave={handleSaveItem}
         onDelete={handleDeleteItem}
+      />
+
+      <ManageColumnsModal
+        open={manageColumnsOpen}
+        columns={sortedStages.map((s) => ({
+          id: s.id,
+          name: s.name,
+          itemCount: data.items.filter((i) => i.stageId === s.id).length,
+          wipLimit: s.wipLimit ?? null,
+        }))}
+        allowDeleteLast
+        onClose={() => setManageColumnsOpen(false)}
+        onAddColumn={(colName) => {
+          if (
+            data.stages.some(
+              (s) => s.name.toLowerCase() === colName.toLowerCase()
+            )
+          ) {
+            return 'A stage with that name already exists.';
+          }
+          onUpdateData((prev) => ({
+            ...prev,
+            stages: [
+              ...prev.stages,
+              { id: createId('stg'), name: colName, order: prev.stages.length },
+            ],
+          }));
+        }}
+        onRenameColumn={(stageId, nextName) => {
+          if (
+            data.stages.some(
+              (s) =>
+                s.id !== stageId &&
+                s.name.toLowerCase() === nextName.toLowerCase()
+            )
+          ) {
+            return;
+          }
+          onUpdateData((prev) => ({
+            ...prev,
+            stages: prev.stages.map((s) =>
+              s.id === stageId ? { ...s, name: nextName } : s
+            ),
+          }));
+        }}
+        onMoveColumn={(stageId, dir) => handleReorderStage(stageId, dir)}
+        onUpdateWipLimit={(stageId, limit) => {
+          onUpdateData((prev) => ({
+            ...prev,
+            stages: prev.stages.map((s) =>
+              s.id === stageId ? { ...s, wipLimit: limit } : s
+            ),
+          }));
+        }}
+        onDeleteColumn={(stageId) => handleDeleteStage(stageId)}
       />
 
       {detailItem && (

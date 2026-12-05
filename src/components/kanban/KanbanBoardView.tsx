@@ -1,7 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowLeft,
-  ArrowRight,
   BarChart3,
   Columns3,
   Download,
@@ -9,7 +7,6 @@ import {
   Pencil,
   Plus,
   SlidersHorizontal,
-  Trash2,
 } from 'lucide-react';
 import {
   ChecklistItem,
@@ -31,9 +28,11 @@ import {
 import { generateKanbanCsv, triggerCsvDownload } from '../../utils/csv';
 import { isTicketOverdue } from '../../utils/dueDate';
 import { BoardFilterBar, FilteredEmptyState } from '../BoardFilterBar';
+import { ColumnActionsMenu } from '../ColumnActionsMenu';
 import { CustomFieldCell } from '../CustomFieldCell';
 import { CustomFieldsModal } from '../CustomFieldsModal';
 import { DueDateBadge } from '../DueDateBadge';
+import { ManageColumnsModal } from '../ManageColumnsModal';
 import { CurrentUserInfo, TicketDetailView } from '../TicketDetailView';
 import { BoardAnalyticsView } from '../analytics/BoardAnalyticsView';
 import { KanbanTicketModal } from './KanbanTicketModal';
@@ -101,6 +100,7 @@ export function KanbanBoardView({
   const [editingWipColId, setEditingWipColId] = useState<string | null>(null);
   const [wipDraft, setWipDraft] = useState('');
   const [customFieldsModalOpen, setCustomFieldsModalOpen] = useState(false);
+  const [manageColumnsOpen, setManageColumnsOpen] = useState(false);
 
   // Drag-and-drop state
   const [draggedTicketId, setDraggedTicketId] = useState<string | null>(null);
@@ -632,11 +632,14 @@ export function KanbanBoardView({
           {activeTab === 'board' && (
             <button
               type="button"
-              onClick={handleOpenAddColumn}
+              onClick={() => {
+                if (!onRequireEdit()) return;
+                setManageColumnsOpen(true);
+              }}
               className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 whitespace-nowrap transition-colors hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800"
             >
-              <Plus className="h-4 w-4 shrink-0" />
-              <span>Add Column</span>
+              <Columns3 className="h-4 w-4 shrink-0" />
+              <span>Manage columns</span>
             </button>
           )}
 
@@ -922,51 +925,33 @@ export function KanbanBoardView({
                             </div>
                           )}
 
-                      <div className="flex items-center gap-0.5 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleReorderColumn(column.id, 'left')}
-                          disabled={colIndex === 0}
-                          aria-label={`Move column ${column.name} left`}
-                          className="inline-flex items-center justify-center rounded p-1 text-slate-400 transition-colors hover:bg-white hover:text-slate-700 disabled:opacity-30 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                        >
-                          <ArrowLeft className="h-4 w-4 shrink-0" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleReorderColumn(column.id, 'right')
+                      <ColumnActionsMenu
+                        columnName={column.name}
+                        canMoveLeft={colIndex > 0}
+                        canMoveRight={colIndex < sortedColumns.length - 1}
+                        hasWipLimit={column.wipLimit != null}
+                        onRename={() => handleStartRenameColumn(column)}
+                        onMoveLeft={() => handleReorderColumn(column.id, 'left')}
+                        onMoveRight={() =>
+                          handleReorderColumn(column.id, 'right')
+                        }
+                        onEditWipLimit={() => {
+                          setEditingWipColId(column.id);
+                          setWipDraft(
+                            column.wipLimit != null
+                              ? String(column.wipLimit)
+                              : ''
+                          );
+                        }}
+                        onDelete={() => {
+                          if (!onRequireEdit()) return;
+                          if (colTickets.length === 0) {
+                            handleDeleteColumn(column.id);
+                          } else {
+                            setConfirmDeleteColId(column.id);
                           }
-                          disabled={colIndex === sortedColumns.length - 1}
-                          aria-label={`Move column ${column.name} right`}
-                          className="inline-flex items-center justify-center rounded p-1 text-slate-400 transition-colors hover:bg-white hover:text-slate-700 disabled:opacity-30 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                        >
-                          <ArrowRight className="h-4 w-4 shrink-0" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleStartRenameColumn(column)}
-                          aria-label={`Rename column ${column.name}`}
-                          className="inline-flex items-center justify-center rounded p-1 text-slate-400 transition-colors hover:bg-white hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                        >
-                          <Pencil className="h-4 w-4 shrink-0" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (!onRequireEdit()) return;
-                            if (colTickets.length === 0) {
-                              handleDeleteColumn(column.id);
-                            } else {
-                              setConfirmDeleteColId(column.id);
-                            }
-                          }}
-                          aria-label={`Delete column ${column.name}`}
-                          className="inline-flex items-center justify-center rounded p-1 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:text-slate-500 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
-                        >
-                          <Trash2 className="h-4 w-4 shrink-0" />
-                        </button>
-                      </div>
+                        }}
+                      />
                     </div>
                       );
                     })()}
@@ -1360,6 +1345,61 @@ export function KanbanBoardView({
         onAddField={handleAddCustomField}
         onRenameField={handleRenameCustomField}
         onRemoveField={handleRemoveCustomField}
+      />
+
+      <ManageColumnsModal
+        open={manageColumnsOpen}
+        columns={sortedColumns.map((col) => ({
+          id: col.id,
+          name: col.name,
+          itemCount: data.tickets.filter((t) => t.columnId === col.id).length,
+          wipLimit: col.wipLimit ?? null,
+        }))}
+        allowDeleteLast
+        onClose={() => setManageColumnsOpen(false)}
+        onAddColumn={(colName) => {
+          if (
+            data.columns.some(
+              (c) => c.name.toLowerCase() === colName.toLowerCase()
+            )
+          ) {
+            return 'A column with that name already exists.';
+          }
+          onUpdateData((prev) => ({
+            ...prev,
+            columns: [
+              ...prev.columns,
+              { id: createId('col'), name: colName, order: prev.columns.length },
+            ],
+          }));
+        }}
+        onRenameColumn={(colId, nextName) => {
+          if (
+            data.columns.some(
+              (c) =>
+                c.id !== colId &&
+                c.name.toLowerCase() === nextName.toLowerCase()
+            )
+          ) {
+            return;
+          }
+          onUpdateData((prev) => ({
+            ...prev,
+            columns: prev.columns.map((c) =>
+              c.id === colId ? { ...c, name: nextName } : c
+            ),
+          }));
+        }}
+        onMoveColumn={(colId, dir) => handleReorderColumn(colId, dir)}
+        onUpdateWipLimit={(colId, limit) => {
+          onUpdateData((prev) => ({
+            ...prev,
+            columns: prev.columns.map((c) =>
+              c.id === colId ? { ...c, wipLimit: limit } : c
+            ),
+          }));
+        }}
+        onDeleteColumn={(colId) => handleDeleteColumn(colId)}
       />
 
       {detailTicket && (

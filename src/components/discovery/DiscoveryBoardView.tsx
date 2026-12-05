@@ -1,7 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowLeft,
-  ArrowRight,
   BarChart3,
   Columns3,
   Compass,
@@ -11,7 +9,6 @@ import {
   Plus,
   Search,
   SlidersHorizontal,
-  Trash2,
 } from 'lucide-react';
 import {
   ChecklistItem,
@@ -26,8 +23,10 @@ import {
 import { createId } from '../../storage/repository';
 import { generateDiscoveryCsv, triggerCsvDownload } from '../../utils/csv';
 import { FilteredEmptyState } from '../BoardFilterBar';
+import { ColumnActionsMenu } from '../ColumnActionsMenu';
 import { CustomFieldCell } from '../CustomFieldCell';
 import { CustomFieldsModal } from '../CustomFieldsModal';
+import { ManageColumnsModal } from '../ManageColumnsModal';
 import { CurrentUserInfo, TicketDetailView } from '../TicketDetailView';
 import { BoardAnalyticsView } from '../analytics/BoardAnalyticsView';
 import { DiscoveryItemModal } from './DiscoveryItemModal';
@@ -91,6 +90,7 @@ export function DiscoveryBoardView({
   const [inlineAddStage, setInlineAddStage] = useState<string | null>(null);
   const [inlineAddTitle, setInlineAddTitle] = useState('');
   const [customFieldsModalOpen, setCustomFieldsModalOpen] = useState(false);
+  const [manageColumnsOpen, setManageColumnsOpen] = useState(false);
 
   // Modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -576,14 +576,12 @@ export function DiscoveryBoardView({
               type="button"
               onClick={() => {
                 if (!onRequireEdit()) return;
-                setAddingStage(true);
-                setNewStageName('');
-                setStageError('');
+                setManageColumnsOpen(true);
               }}
               className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
             >
-              <Plus className="h-4 w-4 shrink-0" />
-              <span>Add Column</span>
+              <Columns3 className="h-4 w-4 shrink-0" />
+              <span>Manage columns</span>
             </button>
           )}
 
@@ -854,48 +852,27 @@ export function DiscoveryBoardView({
                         </div>
                       )}
 
-                      <div className="flex items-center gap-0.5 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleReorderStage(stageName, 'left')}
-                          disabled={stageIdx === 0}
-                          aria-label={`Move column ${stageName} left`}
-                          className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700 disabled:opacity-30"
-                        >
-                          <ArrowLeft className="h-4 w-4 shrink-0" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleReorderStage(stageName, 'right')}
-                          disabled={stageIdx === statuses.length - 1}
-                          aria-label={`Move column ${stageName} right`}
-                          className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700 disabled:opacity-30"
-                        >
-                          <ArrowRight className="h-4 w-4 shrink-0" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (!onRequireEdit()) return;
-                            setEditingStage(stageName);
-                            setEditingStageDraft(stageName);
-                          }}
-                          aria-label={`Rename column ${stageName}`}
-                          className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700"
-                        >
-                          <Pencil className="h-4 w-4 shrink-0" />
-                        </button>
-                        {statuses.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteStage(stageName)}
-                            aria-label={`Delete column ${stageName}`}
-                            className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-rose-50 hover:text-rose-600"
-                          >
-                            <Trash2 className="h-4 w-4 shrink-0" />
-                          </button>
-                        )}
-                      </div>
+                      <ColumnActionsMenu
+                        columnName={stageName}
+                        canMoveLeft={stageIdx > 0}
+                        canMoveRight={stageIdx < statuses.length - 1}
+                        canDelete={statuses.length > 1}
+                        hasWipLimit={wipLimit != null}
+                        onRename={() => {
+                          if (!onRequireEdit()) return;
+                          setEditingStage(stageName);
+                          setEditingStageDraft(stageName);
+                        }}
+                        onMoveLeft={() => handleReorderStage(stageName, 'left')}
+                        onMoveRight={() =>
+                          handleReorderStage(stageName, 'right')
+                        }
+                        onEditWipLimit={() => {
+                          setEditingWipStage(stageName);
+                          setWipDraft(wipLimit != null ? String(wipLimit) : '');
+                        }}
+                        onDelete={() => handleDeleteStage(stageName)}
+                      />
                     </div>
                   );
                 })()}
@@ -1192,6 +1169,60 @@ export function DiscoveryBoardView({
         onAddField={handleAddCustomField}
         onRenameField={handleRenameCustomField}
         onRemoveField={handleRemoveCustomField}
+      />
+
+      <ManageColumnsModal
+        open={manageColumnsOpen}
+        columns={statuses.map((st) => ({
+          id: st,
+          name: st,
+          itemCount: data.items.filter((i) => i.status === st).length,
+          wipLimit: data.statusWipLimits?.[st] ?? null,
+        }))}
+        onClose={() => setManageColumnsOpen(false)}
+        onAddColumn={(colName) => {
+          if (statuses.some((s) => s.toLowerCase() === colName.toLowerCase())) {
+            return 'A column with that name already exists.';
+          }
+          onUpdateData((prev) => ({
+            ...prev,
+            statuses: [
+              ...(prev.statuses && prev.statuses.length > 0
+                ? prev.statuses
+                : [...DISCOVERY_STATUSES]),
+              colName,
+            ],
+          }));
+        }}
+        onRenameColumn={(oldName, nextName) => {
+          if (
+            oldName === nextName ||
+            statuses.some((s) => s.toLowerCase() === nextName.toLowerCase())
+          ) {
+            return;
+          }
+          onUpdateData((prev) => ({
+            ...prev,
+            statuses: (prev.statuses && prev.statuses.length > 0
+              ? prev.statuses
+              : [...DISCOVERY_STATUSES]
+            ).map((s) => (s === oldName ? nextName : s)),
+            items: prev.items.map((item) =>
+              item.status === oldName ? { ...item, status: nextName } : item
+            ),
+          }));
+        }}
+        onMoveColumn={(st, dir) => handleReorderStage(st, dir)}
+        onUpdateWipLimit={(st, limit) => {
+          onUpdateData((prev) => ({
+            ...prev,
+            statusWipLimits: {
+              ...(prev.statusWipLimits ?? {}),
+              [st]: limit,
+            },
+          }));
+        }}
+        onDeleteColumn={(st) => handleDeleteStage(st)}
       />
 
       {detailItem && (
