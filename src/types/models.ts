@@ -28,27 +28,27 @@ export interface PlanTierConfig {
 export const PLAN_TIERS: Record<PlanTier, PlanTierConfig> = {
   solo: {
     id: 'solo',
-    name: 'Solo Lifetime',
-    priceUsd: 99,
+    name: 'Founding Lifetime Access',
+    priceUsd: 49,
     includedSeats: 1,
   },
   team: {
     id: 'team',
-    name: 'Team Lifetime',
-    priceUsd: 249,
-    includedSeats: 5,
+    name: 'Founding Company Lifetime Access',
+    priceUsd: 149,
+    includedSeats: 10,
   },
 };
 
 export const EXTRA_SEAT_PACKS = {
-  single: { id: 'extra_seat_1' as const, seats: 1, priceUsd: 29, label: '+1 seat' },
-  pack3: { id: 'extra_seat_3' as const, seats: 3, priceUsd: 79, label: '+3 seats' },
+  single: { id: 'extra_seat_1' as const, seats: 1, priceUsd: 29, label: '+1 collaborator' },
+  pack3: { id: 'extra_seat_3' as const, seats: 3, priceUsd: 79, label: '+3 collaborators' },
 } as const;
 
 export interface LicenseState {
   /** ISO timestamp when the automatic 7-day (168-hour) free trial began */
   trialStartedAt: string;
-  /** True once the Early-Adopter Lifetime License is unlocked */
+  /** True once the Founding Lifetime License is unlocked */
   isLifetime: boolean;
   /** ISO timestamp when Lifetime was unlocked */
   lifetimeUnlockedAt: string | null;
@@ -58,11 +58,11 @@ export interface LicenseState {
   externalOrderId: string | null;
   /** Dev-only testing override flag to force trial expired state */
   simulatedExpired: boolean;
-  /** Plan tier ('solo' = 1 seat, 'team' = 5 seats); defaults to 'solo' */
+  /** Plan tier ('solo' = 1 collaborator, 'team' = 10 collaborators); defaults to 'solo' */
   planTier?: PlanTier;
-  /** Total workspace collaborator seats included; defaults to 1 */
+  /** Total workspace collaborators included; defaults to 1 */
   seatLimit?: number;
-  /** Active collaborator seats currently used (owner counts as 1); defaults to 1 */
+  /** Active collaborators currently used (owner counts as 1); defaults to 1 */
   usedSeats?: number;
 }
 

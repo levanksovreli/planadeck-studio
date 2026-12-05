@@ -58,9 +58,9 @@ const HIGHLIGHTS = [
       'Export structured ticket and discovery lists in one click—your data stays viewable and exportable anytime.',
   },
   {
-    title: '7-day free trial, then $99 one-time',
+    title: '7-day free trial, then $49 one-time',
     description:
-      'Explore everything free for 7 days, then unlock Early-Adopter Lifetime Access ($99) for 1 individual user / personal workspace across all boards, unlimited tickets, analytics, and CSV export—valid for the active commercial lifetime of PlanaDeck Studio.',
+      'Explore everything free for 7 days, then unlock Founding Lifetime Access ($49, first 50 licenses — regularly $99) for 1 collaborator (your personal workspace), or Founding Company Lifetime Access ($149, regularly $249) for up to 10 collaborators.',
   },
 ];
 
@@ -79,7 +79,7 @@ const HOW_IT_WORKS = [
   },
   {
     step: '03',
-    title: 'Unlock Lifetime ($99) or export anytime',
+    title: 'Unlock Founding Lifetime ($49) or export anytime',
     description:
       'Pay once for the active commercial lifetime of PlanaDeck Studio—or export your boards to CSV.',
   },
@@ -87,9 +87,9 @@ const HOW_IT_WORKS = [
 
 const FAQS = [
   {
-    question: 'What does the $99 Early-Adopter Lifetime license cover?',
+    question: 'What does Founding Lifetime Access ($49 / $149) cover?',
     answer:
-      'One-time payment of $99 covers 1 individual user / personal workspace across all Project & Product Management boards, unlimited tickets, analytics, and CSV export for the active commercial lifetime of PlanaDeck Studio—with zero recurring fees.',
+      'Founding Lifetime Access ($49 one-time, first 50 licenses — regularly $99) covers 1 collaborator in your personal workspace. Founding Company Lifetime Access ($149 one-time, regularly $249) covers up to 10 collaborators in a shared company workspace across all Project & Product Management boards, unlimited tickets, analytics, and exports—with zero recurring fees.',
   },
   {
     question: 'What happens after day 7 if I don’t upgrade?',
@@ -99,7 +99,7 @@ const FAQS = [
   {
     question: 'How do 14-day refunds work?',
     answer:
-      'In addition to the 7-day free trial, $99 purchases include a 14-day refund window from the purchase date. Email support@planadeck.studio and refunds are processed in 5–10 business days via our Merchant of Record.',
+      'In addition to the 7-day free trial, Founding Lifetime ($49) and Founding Company ($149) purchases include a 14-day refund window from the purchase date. Email support@planadeck.studio and refunds are processed in 5–10 business days via our Merchant of Record.',
   },
 ];
 

@@ -19,32 +19,37 @@ const PLAN_DETAILS: Record<
   {
     title: string;
     price: string;
+    regularPrice: string;
     subtitle: string;
     features: string[];
     ctaLabel: string;
   }
 > = {
   solo: {
-    title: 'Solo Lifetime',
+    title: 'Founding Lifetime Access',
     price: `$${PLAN_TIERS.solo.priceUsd}`,
-    subtitle: '1 user seat',
+    regularPrice: '$99',
+    subtitle: '1 collaborator',
     features: [
-      '1 user seat',
-      'All Kanban, Scrum & Discovery boards',
-      'Active service lifetime',
+      '1 collaborator (your personal workspace)',
+      'First 50 licenses at $49 (regularly $99)',
+      'All Kanban, Scrum, Discovery & Custom Product boards',
+      'Active service lifetime with zero recurring fees',
     ],
-    ctaLabel: `Unlock Solo Lifetime — $${PLAN_TIERS.solo.priceUsd}`,
+    ctaLabel: `Unlock Founding Lifetime — $${PLAN_TIERS.solo.priceUsd}`,
   },
   team: {
-    title: 'Team Lifetime',
+    title: 'Founding Company Lifetime Access',
     price: `$${PLAN_TIERS.team.priceUsd}`,
-    subtitle: 'Up to 5 seats',
+    regularPrice: '$249',
+    subtitle: 'Up to 10 collaborators',
     features: [
-      'Up to 5 collaborator seats',
-      '+$29/seat or $79 per +3 seat pack anytime',
+      'Up to 10 collaborators in a shared company workspace',
+      'Founding rate of $149 (regularly $249)',
       'Shared workspace access when team invites launch',
+      'All Kanban, Scrum, Discovery & Custom Product boards',
     ],
-    ctaLabel: `Unlock Team Lifetime — $${PLAN_TIERS.team.priceUsd}`,
+    ctaLabel: `Unlock Founding Company — $${PLAN_TIERS.team.priceUsd}`,
   },
 };
 
@@ -102,11 +107,11 @@ export function UpgradeModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Early-Adopter Lifetime License"
+      title="Founding Lifetime License"
       description={
         isLifetime
-          ? 'Your Early-Adopter Lifetime License is active on this workspace.'
-          : 'One-time payment for the active service lifetime of PlanaDeck Studio — zero recurring subscription.'
+          ? 'Your Founding Lifetime License is active on this workspace.'
+          : 'One-time payment for the active service lifetime of PlanaDeck Studio — first 50 licenses at founding pricing.'
       }
       maxWidthClass="max-w-lg"
     >
@@ -116,12 +121,12 @@ export function UpgradeModal({
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400" />
             <div className="text-sm text-emerald-900 dark:text-emerald-100">
               <p className="font-semibold">
-                Early-Adopter Lifetime Access unlocked
+                Founding Lifetime Access unlocked
               </p>
               <p className="mt-1 text-emerald-800 dark:text-emerald-300">
-                Your personal workspace includes full access across Minimal
-                Kanban, Scrum Board, Discovery, and Custom Product Boards with
-                unlimited tickets, analytics, and CSV exports for the active
+                Your workspace includes full access across Minimal Kanban,
+                Scrum Board, Discovery, and Custom Product Boards with unlimited
+                tickets, analytics, and visual/CSV exports for the active
                 service lifetime of PlanaDeck Studio.
               </p>
             </div>
@@ -143,9 +148,8 @@ export function UpgradeModal({
               <div className="flex items-start gap-2.5">
                 <Lock className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
                 <p>
-                  Your 7-day free trial has ended. Unlock an Early-Adopter
-                  Lifetime License to create, edit, or organize tickets and
-                  boards.
+                  Your 7-day free trial has ended. Unlock a Founding Lifetime
+                  License to create, edit, or organize tickets and boards.
                 </p>
               </div>
               {onDownloadMyData && (
@@ -201,6 +205,9 @@ export function UpgradeModal({
                   <div className="mt-2 flex items-baseline gap-1.5">
                     <span className="font-display text-2xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
                       {plan.price}
+                    </span>
+                    <span className="text-xs text-slate-400 line-through tabular-nums dark:text-slate-500">
+                      {plan.regularPrice}
                     </span>
                     <span className="text-xs text-slate-500 dark:text-slate-400">
                       one-time

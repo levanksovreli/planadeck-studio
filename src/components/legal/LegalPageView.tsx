@@ -181,30 +181,36 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900">
-                  3. $99 Early-Adopter Lifetime License &amp; Scope
+                  3. Founding Lifetime License ($49 / $149) &amp; Scope
                 </h2>
                 <p>
                   Continued creation and editing after the 7-day free trial
-                  requires purchasing the{' '}
-                  <strong>$99 Early-Adopter Lifetime License</strong> (a
-                  one-time payment of $99 USD, plus any applicable local taxes
-                  collected at checkout by our Merchant of Record, with zero
-                  recurring subscription fees).
+                  requires purchasing a{' '}
+                  <strong>Founding Lifetime License</strong> (a one-time
+                  payment—plus any applicable local taxes collected at checkout
+                  by our Merchant of Record—with zero recurring subscription
+                  fees):
                 </p>
                 <ul className="list-disc space-y-1.5 pl-5">
                   <li>
-                    <strong>Single-User Personal Workspace Scope:</strong> Each
-                    $99 license covers <strong>1 individual user / personal workspace</strong>{' '}
+                    <strong>Founding Lifetime Access ($49 one-time — first 50 licenses, regularly $99):</strong>{' '}
+                    Covers <strong>1 collaborator (your personal workspace)</strong>{' '}
                     across all Project Management (Minimal Kanban, Scrum Board)
                     and Product Management (Discovery, Custom Product Board)
-                    workflows, including unlimited tickets, analytics, and CSV
-                    exports.
+                    workflows, including unlimited tickets, analytics, and
+                    visual/CSV exports.
                   </li>
                   <li>
-                    <strong>Non-Transferable &amp; No Multi-Seat Sharing:</strong>{' '}
-                    Licenses are tied to a single individual user account, are
-                    non-transferable, and may not be shared across multiple
-                    people or team members using shared login credentials.
+                    <strong>Founding Company Lifetime Access ($149 one-time, regularly $249):</strong>{' '}
+                    Covers <strong>up to 10 collaborators in a shared company workspace</strong>{' '}
+                    across all Project Management and Product Management
+                    workflows.
+                  </li>
+                  <li>
+                    <strong>Non-Transferable Credentials:</strong> Individual
+                    personal licenses are tied to a single collaborator account,
+                    are non-transferable, and may not be shared across multiple
+                    people using shared login credentials.
                   </li>
                 </ul>
               </section>
@@ -220,11 +226,10 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                     active service lifetime of PlanaDeck Studio
                   </strong>{' '}
                   as operated and maintained by Individual Entrepreneur Levan
-                  Ksovreli—covering both <strong>Solo Lifetime (1 seat)</strong>{' '}
-                  and{' '}
+                  Ksovreli—covering both{' '}
+                  <strong>Founding Lifetime Access (1 collaborator)</strong> and{' '}
                   <strong>
-                    Team Lifetime (up to 5 seats, plus optional paid seat
-                    add-ons)
+                    Founding Company Lifetime Access (up to 10 collaborators)
                   </strong>
                   —not the personal lifetime of the purchaser or an
                   unconditional guarantee of perpetual service availability.
@@ -319,7 +324,8 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   liability for all claims relating to the Service is strictly{' '}
                   <strong>
                     capped at the amount you actually paid for your PlanaDeck
-                    Studio license ($99 USD, or $0 if using the free trial)
+                    Studio license ($49 USD solo / $149 USD company, or $0 if
+                    using the free trial)
                   </strong>
                   .
                 </p>
@@ -426,8 +432,8 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                     across devices;
                   </li>
                   <li>
-                    Manage your 7-day free trial timer and $99 Early-Adopter
-                    Lifetime License status;
+                    Manage your 7-day free trial timer and Founding Lifetime
+                    License ($49 / $149) status;
                   </li>
                   <li>
                     Respond to support inquiries, data export help, or refund
@@ -466,7 +472,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   </li>
                   <li>
                     <strong>Merchant of Record Billing Processor:</strong>{' '}
-                    Processes the $99 one-time checkout, handles global sales
+                    Processes the $49 / $149 one-time checkout, handles global sales
                     tax/VAT compliance, issues receipts, and processes payment
                     methods without exposing raw card details to PlanaDeck
                     Studio.
@@ -538,7 +544,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   <p className="mt-0.5 text-xs sm:text-sm text-emerald-900 dark:text-emerald-300/85">
                     Try PlanaDeck Studio free for 7 full days before paying
                     anything, backed by a straightforward 14-day refund policy
-                    on your $99 Early-Adopter Lifetime License purchase.
+                    on your Founding Lifetime License ($49 / $149) purchase.
                   </p>
                 </div>
               </div>
@@ -552,12 +558,16 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   <strong>7-day (168-hour) free trial</strong> with no credit
                   card required upfront. You can test Minimal Kanban, Scrum
                   sprints, Discovery boards, Custom Product Boards, analytics,
-                  and CSV exports thoroughly before deciding whether to purchase
-                  an Early-Adopter Lifetime License—either{' '}
-                  <strong>Solo Lifetime (1 seat)</strong> or{' '}
+                  and visual/CSV exports thoroughly before deciding whether to
+                  purchase a Founding Lifetime License—either{' '}
                   <strong>
-                    Team Lifetime (up to 5 seats, plus optional paid seat
-                    add-ons)
+                    Founding Lifetime Access ($49 one-time, first 50 licenses —
+                    regularly $99, 1 collaborator)
+                  </strong>{' '}
+                  or{' '}
+                  <strong>
+                    Founding Company Lifetime Access ($149 one-time, regularly
+                    $249, up to 10 collaborators)
                   </strong>
                   —valid for the active service lifetime of PlanaDeck Studio.
                 </p>
@@ -565,13 +575,13 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900">
-                  2. 14-Day Refund Window on the $99 Lifetime Purchase
+                  2. 14-Day Refund Window on Founding Lifetime Purchases
                 </h2>
                 <p>
-                  If you purchase the{' '}
-                  <strong>$99 Early-Adopter Lifetime License</strong> and find
-                  within <strong>14 calendar days</strong> of your purchase date
-                  that PlanaDeck Studio does not fit your workflow, you are
+                  If you purchase a{' '}
+                  <strong>Founding Lifetime License ($49 or $149)</strong> and
+                  find within <strong>14 calendar days</strong> of your purchase
+                  date that PlanaDeck Studio does not fit your workflow, you are
                   eligible for a full refund in accordance with standard
                   Merchant of Record review and consumer protection rules.
                 </p>
@@ -590,7 +600,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                     >
                       support@planadeck.studio
                     </a>{' '}
-                    within 14 calendar days of your $99 purchase.
+                    within 14 calendar days of your purchase.
                   </li>
                   <li>
                     Include the <strong>email address</strong> used on your

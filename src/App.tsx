@@ -805,7 +805,7 @@ export default function App() {
         planTier,
       }
     );
-    const notice = `Checkout placeholder: Merchant of Record checkout (${plan.name} — $${plan.priceUsd} one-time for up to ${plan.includedSeats} ${plan.includedSeats === 1 ? 'seat' : 'seats'}) will open here once connected.`;
+    const notice = `Checkout placeholder: Merchant of Record checkout (${plan.name} — $${plan.priceUsd} one-time for ${plan.includedSeats === 1 ? '1 collaborator' : `up to ${plan.includedSeats} collaborators`}) will open here once connected.`;
     showToast('Checkout placeholder triggered (not yet connected).');
     return notice;
   };
@@ -906,7 +906,7 @@ export default function App() {
               onClick={() => setUpgradeModalOpen(true)}
               className="font-medium text-slate-600 underline decoration-slate-300 underline-offset-2 transition-colors hover:text-slate-900 hover:decoration-slate-500 dark:text-slate-300 dark:decoration-slate-600 dark:hover:text-white dark:hover:decoration-slate-400"
             >
-              Lifetime access ($99)
+              Founding lifetime ($49)
             </button>
           </div>
         </div>
@@ -923,7 +923,7 @@ export default function App() {
               <Lock className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 sm:mt-0 dark:text-rose-400" />
               <span>
                 Your 7-day free trial has ended — read-only mode. Unlock
-                Lifetime Access ($99) to continue editing.
+                Founding Lifetime Access ($49) to continue editing.
               </span>
               <span className="inline-flex items-center gap-2 text-[11px] text-rose-800/90 dark:text-rose-300">
                 <a
@@ -1001,7 +1001,7 @@ export default function App() {
                 onClick={() => setUpgradeModalOpen(true)}
                 className="inline-flex w-full shrink-0 items-center justify-center rounded-md bg-rose-700 px-3 py-1.5 font-medium text-white transition-colors hover:bg-rose-800 whitespace-nowrap sm:w-auto sm:py-1"
               >
-                Unlock ($99)
+                Unlock ($49)
               </button>
             </div>
           </div>
