@@ -929,20 +929,11 @@ export function KanbanBoardView({
                         columnName={column.name}
                         canMoveLeft={colIndex > 0}
                         canMoveRight={colIndex < sortedColumns.length - 1}
-                        hasWipLimit={column.wipLimit != null}
                         onRename={() => handleStartRenameColumn(column)}
                         onMoveLeft={() => handleReorderColumn(column.id, 'left')}
                         onMoveRight={() =>
                           handleReorderColumn(column.id, 'right')
                         }
-                        onEditWipLimit={() => {
-                          setEditingWipColId(column.id);
-                          setWipDraft(
-                            column.wipLimit != null
-                              ? String(column.wipLimit)
-                              : ''
-                          );
-                        }}
                         onDelete={() => {
                           if (!onRequireEdit()) return;
                           if (colTickets.length === 0) {

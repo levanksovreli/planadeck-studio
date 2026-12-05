@@ -857,7 +857,6 @@ export function DiscoveryBoardView({
                         canMoveLeft={stageIdx > 0}
                         canMoveRight={stageIdx < statuses.length - 1}
                         canDelete={statuses.length > 1}
-                        hasWipLimit={wipLimit != null}
                         onRename={() => {
                           if (!onRequireEdit()) return;
                           setEditingStage(stageName);
@@ -867,10 +866,6 @@ export function DiscoveryBoardView({
                         onMoveRight={() =>
                           handleReorderStage(stageName, 'right')
                         }
-                        onEditWipLimit={() => {
-                          setEditingWipStage(stageName);
-                          setWipDraft(wipLimit != null ? String(wipLimit) : '');
-                        }}
                         onDelete={() => handleDeleteStage(stageName)}
                       />
                     </div>

@@ -840,7 +840,6 @@ export function CustomProductBoardView({
                       columnName={stage.name}
                       canMoveLeft={stageIdx > 0}
                       canMoveRight={stageIdx < sortedStages.length - 1}
-                      hasWipLimit={stage.wipLimit != null}
                       onRename={() => {
                         if (!onRequireEdit()) return;
                         setEditingStageId(stage.id);
@@ -848,12 +847,6 @@ export function CustomProductBoardView({
                       }}
                       onMoveLeft={() => handleReorderStage(stage.id, 'left')}
                       onMoveRight={() => handleReorderStage(stage.id, 'right')}
-                      onEditWipLimit={() => {
-                        setEditingWipStageId(stage.id);
-                        setWipDraft(
-                          stage.wipLimit != null ? String(stage.wipLimit) : ''
-                        );
-                      }}
                       onDelete={() => {
                         if (!onRequireEdit()) return;
                         if (totalStageItems === 0) {

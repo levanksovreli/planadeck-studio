@@ -1545,7 +1545,6 @@ export function ScrumBoardView({
                               canMoveLeft={colIndex > 0}
                               canMoveRight={colIndex < statuses.length - 1}
                               canDelete={statuses.length > 1}
-                              hasWipLimit={wipLimit != null}
                               onRename={() => {
                                 if (!onRequireEdit()) return;
                                 setEditingStatus(statusCol);
@@ -1557,12 +1556,6 @@ export function ScrumBoardView({
                               onMoveRight={() =>
                                 handleReorderSprintColumn(statusCol, 'right')
                               }
-                              onEditWipLimit={() => {
-                                setEditingWipStatus(statusCol);
-                                setWipDraft(
-                                  wipLimit != null ? String(wipLimit) : ''
-                                );
-                              }}
                               onDelete={() =>
                                 handleDeleteSprintColumn(statusCol)
                               }
