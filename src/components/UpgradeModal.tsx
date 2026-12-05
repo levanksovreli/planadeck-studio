@@ -21,37 +21,30 @@ const PLAN_DETAILS: Record<
     price: string;
     regularPrice: string;
     subtitle: string;
-    features: string[];
     ctaLabel: string;
   }
 > = {
   solo: {
-    title: 'Founding Lifetime Access',
+    title: 'Solo',
     price: `$${PLAN_TIERS.solo.priceUsd}`,
     regularPrice: '$99',
-    subtitle: '1 collaborator',
-    features: [
-      '1 collaborator (your personal workspace)',
-      'First 50 licenses at $49 (regularly $99)',
-      'All Kanban, Scrum, Discovery & Custom Product boards',
-      'Active service lifetime with zero recurring fees',
-    ],
-    ctaLabel: `Unlock Founding Lifetime — $${PLAN_TIERS.solo.priceUsd}`,
+    subtitle: '1 user',
+    ctaLabel: `Get Solo — $${PLAN_TIERS.solo.priceUsd}`,
   },
   team: {
-    title: 'Founding Company Lifetime Access',
+    title: 'Team',
     price: `$${PLAN_TIERS.team.priceUsd}`,
     regularPrice: '$249',
-    subtitle: 'Up to 10 collaborators',
-    features: [
-      'Up to 10 collaborators in a shared company workspace',
-      'Founding rate of $149 (regularly $249)',
-      'Shared workspace access when team invites launch',
-      'All Kanban, Scrum, Discovery & Custom Product boards',
-    ],
-    ctaLabel: `Unlock Founding Company — $${PLAN_TIERS.team.priceUsd}`,
+    subtitle: 'Up to 10 members',
+    ctaLabel: `Get Team — $${PLAN_TIERS.team.priceUsd}`,
   },
 };
+
+const INCLUDED_FEATURES = [
+  'All Kanban, Scrum & Product boards',
+  'Analytics, custom fields & CSV/chart exports',
+  'First 50 founding licenses — one-time payment',
+];
 
 export function UpgradeModal({
   open,
@@ -107,11 +100,11 @@ export function UpgradeModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Founding Lifetime License"
+      title="Lifetime Access"
       description={
         isLifetime
-          ? 'Your Founding Lifetime License is active on this workspace.'
-          : 'One-time payment for the active service lifetime of PlanaDeck Studio — first 50 licenses at founding pricing.'
+          ? 'Your Lifetime Access license is active on this workspace.'
+          : undefined
       }
       maxWidthClass="max-w-lg"
     >
@@ -120,14 +113,10 @@ export function UpgradeModal({
           <div className="flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-800/70 dark:bg-emerald-950/60">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400" />
             <div className="text-sm text-emerald-900 dark:text-emerald-100">
-              <p className="font-semibold">
-                Founding Lifetime Access unlocked
-              </p>
+              <p className="font-semibold">Lifetime Access unlocked</p>
               <p className="mt-1 text-emerald-800 dark:text-emerald-300">
-                Your workspace includes full access across Minimal Kanban,
-                Scrum Board, Discovery, and Custom Product Boards with unlimited
-                tickets, analytics, and visual/CSV exports for the active
-                service lifetime of PlanaDeck Studio.
+                Full access across all Kanban, Scrum, Discovery, and Custom
+                Product boards with unlimited tickets, analytics, and exports.
               </p>
             </div>
           </div>
@@ -143,13 +132,25 @@ export function UpgradeModal({
         </div>
       ) : (
         <div className="space-y-5">
+          {/* Subtitle + Subtle Inline Trial Pill */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              Pay once. No monthly subscriptions.
+            </p>
+            {trialStatus.phase === 'active_trial' && (
+              <span className="inline-flex items-center rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 tabular-nums dark:border-white/[0.08] dark:bg-slate-800/80 dark:text-slate-300">
+                {trialStatus.remainingTimeLabel} left in trial
+              </span>
+            )}
+          </div>
+
           {isExpired && (
             <div className="space-y-3 rounded-lg border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-200">
               <div className="flex items-start gap-2.5">
                 <Lock className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
                 <p>
-                  Your 7-day free trial has ended. Unlock a Founding Lifetime
-                  License to create, edit, or organize tickets and boards.
+                  Your 7-day free trial has ended. Unlock Lifetime Access to
+                  create, edit, or organize tickets and boards.
                 </p>
               </div>
               {onDownloadMyData && (
@@ -167,7 +168,7 @@ export function UpgradeModal({
             </div>
           )}
 
-          {/* Two-option Tier Selector */}
+          {/* Two Crisp Plan Cards */}
           <div
             role="radiogroup"
             aria-label="Lifetime plan tier"
@@ -187,30 +188,27 @@ export function UpgradeModal({
                     setSelectedPlan(tierKey);
                     setCheckoutNotice(null);
                   }}
-                  className={`cursor-pointer rounded-xl border p-4 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20 dark:focus-visible:ring-white/25 ${
+                  className={`cursor-pointer rounded-xl border p-4 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20 dark:focus-visible:ring-white/25 ${
                     isSelected
-                      ? 'border-slate-900 bg-slate-50/80 ring-1 ring-slate-900 dark:border-slate-100 dark:bg-slate-800/70 dark:ring-slate-100'
-                      : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-700/80 dark:bg-slate-900/50 dark:hover:border-slate-600'
+                      ? 'border-slate-900 bg-slate-50/70 dark:border-slate-200 dark:bg-slate-800/70'
+                      : 'border-slate-200/80 bg-white hover:border-slate-300 dark:border-white/[0.08] dark:bg-slate-900/50 dark:hover:border-white/[0.16]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900 dark:text-slate-100">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
                       <Icon className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-slate-400" />
                       <span>{plan.title}</span>
                     </span>
-                    <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                       {plan.subtitle}
                     </span>
                   </div>
-                  <div className="mt-2 flex items-baseline gap-1.5">
+                  <div className="mt-3 flex items-baseline gap-2">
                     <span className="font-display text-2xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
                       {plan.price}
                     </span>
                     <span className="text-xs text-slate-400 line-through tabular-nums dark:text-slate-500">
                       {plan.regularPrice}
-                    </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
-                      one-time
                     </span>
                   </div>
                 </button>
@@ -218,30 +216,18 @@ export function UpgradeModal({
             })}
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-800/60">
-            <div className="flex items-center justify-between gap-4">
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                {activePlan.title} Includes
-              </div>
-              {trialStatus.phase === 'active_trial' && (
-                <div className="text-right text-xs text-slate-500 tabular-nums dark:text-slate-400">
-                  {trialStatus.remainingTimeLabel} left in trial
-                </div>
-              )}
-            </div>
-
-            <ul className="mt-3 space-y-2 border-t border-slate-200/80 pt-3 dark:border-slate-700">
-              {activePlan.features.map((feature) => (
-                <li
-                  key={feature}
-                  className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300"
-                >
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-slate-900 dark:text-slate-100" />
-                  <span>{feature}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* 3 Light Checkmark Lines */}
+          <ul className="space-y-2 px-1">
+            {INCLUDED_FEATURES.map((feature) => (
+              <li
+                key={feature}
+                className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300"
+              >
+                <Check className="h-4 w-4 shrink-0 text-slate-900 dark:text-slate-100" />
+                <span>{feature}</span>
+              </li>
+            ))}
+          </ul>
 
           {checkoutNotice && (
             <div
@@ -252,7 +238,8 @@ export function UpgradeModal({
             </div>
           )}
 
-          <div className="space-y-2.5">
+          {/* Minimal CTA & Single-Line Footer */}
+          <div className="space-y-3 pt-1">
             <button
               type="button"
               onClick={handleCheckoutClick}
@@ -260,32 +247,30 @@ export function UpgradeModal({
             >
               {activePlan.ctaLabel}
             </button>
-            <p className="text-center text-xs text-slate-500 dark:text-slate-400">
-              14-day refund policy · Applies to the active service lifetime of
-              PlanaDeck Studio · Secure Merchant of Record checkout (no raw card
-              data stored by PlanaDeck Studio)
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-1 text-xs text-slate-500 dark:text-slate-400">
+
+            <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+              <span>14-day refund</span>
+              <span aria-hidden="true">·</span>
               <a
                 href="/terms"
                 onClick={(e) => handleLegalClick(e, '/terms')}
-                className="underline hover:text-slate-900 dark:hover:text-slate-200"
+                className="hover:text-slate-900 hover:underline dark:hover:text-slate-200"
               >
-                Terms of Service
+                Terms
               </a>
               <span aria-hidden="true">·</span>
               <a
                 href="/privacy"
                 onClick={(e) => handleLegalClick(e, '/privacy')}
-                className="underline hover:text-slate-900 dark:hover:text-slate-200"
+                className="hover:text-slate-900 hover:underline dark:hover:text-slate-200"
               >
-                Privacy Policy
+                Privacy
               </a>
               <span aria-hidden="true">·</span>
               <a
                 href="/refunds"
                 onClick={(e) => handleLegalClick(e, '/refunds')}
-                className="underline hover:text-slate-900 dark:hover:text-slate-200"
+                className="hover:text-slate-900 hover:underline dark:hover:text-slate-200"
               >
                 Refund Policy
               </a>
