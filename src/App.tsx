@@ -29,8 +29,10 @@ import {
 } from './types/models';
 import {
   ACCOUNT_SUSPENDED_MESSAGE,
+  AuthActionResult,
   authRepository,
 } from './storage/authRepository';
+import { REMEMBERED_EMAIL_STORAGE_KEY } from './utils/auth';
 import {
   cloudStorageRepository,
   createEmptyAppState,
@@ -825,6 +827,40 @@ export default function App() {
     await handleLogOut();
   };
 
+  const handleDeleteAccount = async (): Promise<AuthActionResult> => {
+    const result = await authRepository.deleteOwnAccount();
+    if (!result.ok) {
+      return result;
+    }
+
+    if (typeof window !== 'undefined') {
+      try {
+        window.sessionStorage?.removeItem(
+          getActiveBoardStorageKey(session.user.id)
+        );
+        window.sessionStorage?.removeItem(
+          getLegacyActiveBoardStorageKey(session.user.id)
+        );
+      } catch {
+        // Ignore storage access errors
+      }
+      try {
+        window.localStorage?.removeItem(REMEMBERED_EMAIL_STORAGE_KEY);
+      } catch {
+        // Ignore storage access errors
+      }
+    }
+
+    setAccountSettingsModalOpen(false);
+    setUpgradeModalOpen(false);
+    setCreateModalOpen(false);
+    setShortcutsModalOpen(false);
+    setToastMessage(null);
+    navigateTo('/');
+    await handleLogOut();
+    return { ok: true };
+  };
+
   const openUpgradeModal = (planTier: PlanTier = 'solo') => {
     setUpgradeInitialPlan(planTier);
     setUpgradeModalOpen(true);
@@ -1207,6 +1243,7 @@ export default function App() {
         onDownloadMyData={handleDownloadMyData}
         onNavigateLegal={navigateTo}
         onResetLocalAndLogOut={handleResetLocalAndLogOut}
+        onDeleteAccount={handleDeleteAccount}
       />
 
       <KeyboardShortcutsModal

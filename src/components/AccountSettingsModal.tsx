@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  AlertTriangle,
   Check,
   ChevronDown,
   ChevronUp,
@@ -11,6 +12,7 @@ import {
   LogOut,
   Mail,
   ShieldCheck,
+  Trash2,
   User,
   UserPlus,
   Users,
@@ -36,6 +38,7 @@ interface AccountSettingsModalProps {
   onDownloadMyData: () => void;
   onNavigateLegal: (path: '/terms' | '/privacy') => void;
   onResetLocalAndLogOut: () => Promise<void> | void;
+  onDeleteAccount: () => Promise<AuthActionResult>;
 }
 
 const SUPPORT_EMAIL = 'support@planadeck.studio';
@@ -63,6 +66,7 @@ export function AccountSettingsModal({
   onDownloadMyData,
   onNavigateLegal,
   onResetLocalAndLogOut,
+  onDeleteAccount,
 }: AccountSettingsModalProps) {
   const [activeTab, setActiveTab] = useState<SettingsTab>(initialSection);
 
@@ -94,6 +98,12 @@ export function AccountSettingsModal({
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
+  // Delete account confirmation modal state
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
   useEffect(() => {
     if (open) {
       setActiveTab(initialSection);
@@ -111,6 +121,10 @@ export function AccountSettingsModal({
       setInviteNotice(null);
       setCopiedEmail(false);
       setConfirmResetOpen(false);
+      setDeleteConfirmOpen(false);
+      setDeleteConfirmText('');
+      setDeletingAccount(false);
+      setDeleteError(null);
     }
   }, [open, user.fullName, initialSection]);
 
@@ -220,10 +234,49 @@ export function AccountSettingsModal({
     setInviteEmail('');
   };
 
+  const handleOpenDeleteModal = () => {
+    setDeleteConfirmText('');
+    setDeleteError(null);
+    setDeleteConfirmOpen(true);
+  };
+
+  const handleCloseDeleteModal = () => {
+    if (deletingAccount) return;
+    setDeleteConfirmOpen(false);
+    setDeleteConfirmText('');
+    setDeleteError(null);
+  };
+
+  const handleConfirmDeleteAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (deleteConfirmText !== 'DELETE' || deletingAccount) return;
+    setDeleteError(null);
+    setDeletingAccount(true);
+    try {
+      const result = await onDeleteAccount();
+      if (!result.ok) {
+        setDeleteError(
+          result.formError || 'Unable to delete account. Please try again.'
+        );
+      }
+    } catch (err) {
+      setDeleteError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to delete account. Please try again.'
+      );
+    } finally {
+      setDeletingAccount(false);
+    }
+  };
+
   return (
+    <>
     <Modal
       open={open}
-      onClose={onClose}
+      onClose={() => {
+        if (!deleteConfirmOpen) onClose();
+      }}
       title="Account & Settings"
       description="Manage your profile, collaborators, plan status, and workspace data."
       maxWidthClass="max-w-xl"
@@ -757,9 +810,105 @@ export function AccountSettingsModal({
                 </div>
               </div>
             </div>
+
+            {/* Danger Zone */}
+            <div className="space-y-3 rounded-xl border border-rose-200 bg-rose-50/50 p-4 dark:border-rose-900/70 dark:bg-rose-950/30">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                <h3 className="text-xs font-semibold text-rose-900 dark:text-rose-200">
+                  Danger Zone
+                </h3>
+              </div>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-xs font-medium text-rose-900 dark:text-rose-100">
+                    Delete Account
+                  </p>
+                  <p className="mt-0.5 text-xs text-rose-700/90 dark:text-rose-300/80">
+                    Permanently delete your account and all associated
+                    workspaces and data. This action cannot be undone.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleOpenDeleteModal}
+                  className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 dark:bg-rose-600 dark:hover:bg-rose-500"
+                >
+                  <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                  <span>Delete Account</span>
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>
     </Modal>
+
+    <Modal
+      open={deleteConfirmOpen}
+      onClose={handleCloseDeleteModal}
+      title="Delete Account"
+      description="This action is permanent and cannot be undone."
+      maxWidthClass="max-w-md"
+    >
+      <form onSubmit={handleConfirmDeleteAccount} className="space-y-4">
+        <div className="rounded-lg border border-rose-200 bg-rose-50/70 p-3 text-xs leading-relaxed text-rose-900 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200">
+          Deleting your account will permanently remove your profile,
+          workspaces, boards, and all associated items.
+        </div>
+
+        <div>
+          <label
+            htmlFor="delete-account-confirm-input"
+            className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+          >
+            Type <span className="font-semibold text-rose-600 dark:text-rose-400">DELETE</span> to confirm
+          </label>
+          <input
+            id="delete-account-confirm-input"
+            type="text"
+            value={deleteConfirmText}
+            onChange={(e) => {
+              setDeleteConfirmText(e.target.value);
+              if (deleteError) setDeleteError(null);
+            }}
+            disabled={deletingAccount}
+            autoFocus
+            autoComplete="off"
+            placeholder="DELETE"
+            className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-rose-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-rose-500"
+          />
+        </div>
+
+        {deleteError && (
+          <div
+            role="alert"
+            className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-800/80 dark:bg-rose-950/60 dark:text-rose-300"
+          >
+            {deleteError}
+          </div>
+        )}
+
+        <div className="flex items-center justify-end gap-2 pt-1">
+          <button
+            type="button"
+            onClick={handleCloseDeleteModal}
+            disabled={deletingAccount}
+            className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={deleteConfirmText !== 'DELETE' || deletingAccount}
+            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-rose-600 dark:hover:bg-rose-500"
+          >
+            <Trash2 className="h-3.5 w-3.5 shrink-0" />
+            <span>{deletingAccount ? 'Deleting...' : 'Delete Account'}</span>
+          </button>
+        </div>
+      </form>
+    </Modal>
+    </>
   );
 }

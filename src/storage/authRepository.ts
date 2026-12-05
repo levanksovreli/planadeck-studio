@@ -152,6 +152,7 @@ export interface AuthRepository {
   requestPasswordReset(email: string): Promise<AuthActionResult>;
   updateUserPassword(newPassword: string): Promise<AuthActionResult>;
   updateProfileName(userId: string, fullName: string): Promise<AuthActionResult>;
+  deleteOwnAccount(): Promise<AuthActionResult>;
   signOut(): Promise<void>;
   logOut(): Promise<void>;
   updateProfileBilling(
@@ -813,6 +814,30 @@ export const authRepository: AuthRepository = {
     }
 
     return { ok: true, dbError };
+  },
+
+  async deleteOwnAccount(): Promise<AuthActionResult> {
+    try {
+      const { error } = await supabase.rpc('delete_own_account');
+      if (error) {
+        console.error('[PlanaDeck Auth] delete_own_account error:', error);
+        return {
+          ok: false,
+          formError:
+            error.message || 'Unable to delete account. Please try again.',
+        };
+      }
+      return { ok: true };
+    } catch (err) {
+      console.error('[PlanaDeck Auth] delete_own_account exception:', err);
+      return {
+        ok: false,
+        formError:
+          err instanceof Error
+            ? err.message
+            : 'Unable to delete account. Please try again.',
+      };
+    }
   },
 
   async logOut(): Promise<void> {
