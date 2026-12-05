@@ -162,7 +162,7 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const navigateTo = (path: '/' | '/terms' | '/privacy' | '/refunds') => {
+  const navigateTo = (path: '/' | '/terms' | '/privacy') => {
     if (typeof window !== 'undefined' && window.location.pathname !== path) {
       window.history.pushState({}, '', path);
     }
@@ -602,7 +602,7 @@ export default function App() {
   }
 
   // Gate the entire PlanaDeck Studio workspace behind authentication.
-  // Keep AuthLandingView mounted (hidden) when viewing /terms, /privacy, or /refunds
+  // Keep AuthLandingView mounted (hidden) when viewing /terms or /privacy
   // so any in-progress registration form inputs are preserved upon return.
   if (!session) {
     return (
@@ -988,7 +988,7 @@ export default function App() {
                   }}
                   className="underline hover:text-rose-950 dark:hover:text-white"
                 >
-                  Terms
+                  Terms of Service
                 </a>
                 <span aria-hidden="true">·</span>
                 <a
@@ -1008,27 +1008,7 @@ export default function App() {
                   }}
                   className="underline hover:text-rose-950 dark:hover:text-white"
                 >
-                  Privacy
-                </a>
-                <span aria-hidden="true">·</span>
-                <a
-                  href="/refunds"
-                  onClick={(e) => {
-                    if (
-                      e.metaKey ||
-                      e.ctrlKey ||
-                      e.shiftKey ||
-                      e.altKey ||
-                      e.button !== 0
-                    ) {
-                      return;
-                    }
-                    e.preventDefault();
-                    navigateTo('/refunds');
-                  }}
-                  className="underline hover:text-rose-950 dark:hover:text-white"
-                >
-                  Refunds
+                  Privacy Policy
                 </a>
               </span>
             </div>
@@ -1163,7 +1143,7 @@ export default function App() {
               }}
               className="transition-colors hover:text-slate-800 dark:hover:text-slate-200"
             >
-              Terms
+              Terms of Service
             </a>
             <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
               |
@@ -1185,29 +1165,7 @@ export default function App() {
               }}
               className="transition-colors hover:text-slate-800 dark:hover:text-slate-200"
             >
-              Privacy
-            </a>
-            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
-              |
-            </span>
-            <a
-              href="/refunds"
-              onClick={(e) => {
-                if (
-                  e.metaKey ||
-                  e.ctrlKey ||
-                  e.shiftKey ||
-                  e.altKey ||
-                  e.button !== 0
-                ) {
-                  return;
-                }
-                e.preventDefault();
-                navigateTo('/refunds');
-              }}
-              className="transition-colors hover:text-slate-800 dark:hover:text-slate-200"
-            >
-              Refunds
+              Privacy Policy
             </a>
           </nav>
           <a

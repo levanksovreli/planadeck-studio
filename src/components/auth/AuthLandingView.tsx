@@ -54,7 +54,7 @@ interface AuthLandingViewProps {
     email: string
   ) => Promise<AuthActionResult> | AuthActionResult;
   onAuthenticated: (session: AuthSession) => void;
-  onNavigateLegal?: (path: '/terms' | '/privacy' | '/refunds') => void;
+  onNavigateLegal?: (path: '/terms' | '/privacy') => void;
 }
 
 const HIGHLIGHTS = [

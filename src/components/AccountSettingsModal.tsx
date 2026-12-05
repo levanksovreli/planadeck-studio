@@ -34,7 +34,7 @@ interface AccountSettingsModalProps {
   onUpdatePassword: (newPassword: string) => Promise<AuthActionResult>;
   onOpenUpgradeModal: (initialPlan?: PlanTier) => void;
   onDownloadMyData: () => void;
-  onNavigateLegal: (path: '/terms' | '/privacy' | '/refunds') => void;
+  onNavigateLegal: (path: '/terms' | '/privacy') => void;
   onResetLocalAndLogOut: () => Promise<void> | void;
 }
 
@@ -188,7 +188,7 @@ export function AccountSettingsModal({
 
   const handleLegalClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
-    path: '/terms' | '/privacy' | '/refunds'
+    path: '/terms' | '/privacy'
   ) => {
     if (
       event.metaKey ||
@@ -669,14 +669,6 @@ export function AccountSettingsModal({
                   className="inline-flex items-center gap-1 text-slate-600 underline-offset-2 hover:text-slate-900 hover:underline dark:text-slate-300 dark:hover:text-white"
                 >
                   <span>Privacy Policy</span>
-                  <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
-                </a>
-                <a
-                  href="/refunds"
-                  onClick={(e) => handleLegalClick(e, '/refunds')}
-                  className="inline-flex items-center gap-1 text-slate-600 underline-offset-2 hover:text-slate-900 hover:underline dark:text-slate-300 dark:hover:text-white"
-                >
-                  <span>Refund Policy</span>
                   <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
                 </a>
               </div>

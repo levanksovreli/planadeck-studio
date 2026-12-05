@@ -77,7 +77,7 @@ export function createWorkspaceFromTemplate(
           columnId: doneCol?.id ?? base.data.columns[0].id,
           title: 'Finalize landing page copy & pricing FAQ',
           description:
-            'Confirm headline messaging, feature list, and 14-day refund policy FAQ before launch.',
+            'Confirm headline messaging, feature list, and lifetime pricing FAQ before launch.',
           ticketType: 'Task',
           priority: 'Medium',
           dueDate: addDaysIsoDate(now, 0),

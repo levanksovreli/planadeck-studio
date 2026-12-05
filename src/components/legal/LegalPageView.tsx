@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { ArrowLeft, Mail, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Mail } from 'lucide-react';
 import {
   LEGAL_EFFECTIVE_DATE,
   PRIVACY_VERSION,
@@ -8,19 +8,18 @@ import {
 import { BrandMark } from '../BrandMark';
 import { ThemeToggle } from '../ThemeToggle';
 
-export type LegalRoute = 'terms' | 'privacy' | 'refunds';
+export type LegalRoute = 'terms' | 'privacy';
 
 export function resolveLegalRoute(pathname: string): LegalRoute | null {
   const clean = pathname.replace(/\/+$/, '').toLowerCase();
   if (clean === '/terms') return 'terms';
   if (clean === '/privacy') return 'privacy';
-  if (clean === '/refunds') return 'refunds';
   return null;
 }
 
 interface LegalPageViewProps {
   route: LegalRoute;
-  onNavigate: (path: '/' | '/terms' | '/privacy' | '/refunds') => void;
+  onNavigate: (path: '/' | '/terms' | '/privacy') => void;
 }
 
 export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
@@ -32,7 +31,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
 
   const handleLinkClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
-    path: '/' | '/terms' | '/privacy' | '/refunds'
+    path: '/' | '/terms' | '/privacy'
   ) => {
     if (
       event.metaKey ||
@@ -91,18 +90,6 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
               >
                 Privacy
               </a>
-              <a
-                href="/refunds"
-                onClick={(e) => handleLinkClick(e, '/refunds')}
-                aria-current={route === 'refunds' ? 'page' : undefined}
-                className={`rounded-md px-2.5 py-1 font-medium whitespace-nowrap transition-colors ${
-                  route === 'refunds'
-                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                Refunds
-              </a>
             </nav>
             <ThemeToggle compact />
           </div>
@@ -150,21 +137,13 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 <p>
                   By registering an account, checking the agreement box, or
                   accessing PlanaDeck Studio, you enter into a binding agreement
-                  governed by these Terms of Service, our{' '}
+                  governed by these Terms of Service and our{' '}
                   <a
                     href="/privacy"
                     onClick={(e) => handleLinkClick(e, '/privacy')}
                     className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     Privacy Policy
-                  </a>
-                  , and our{' '}
-                  <a
-                    href="/refunds"
-                    onClick={(e) => handleLinkClick(e, '/refunds')}
-                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
-                  >
-                    Refund Policy
                   </a>
                   .
                 </p>
@@ -588,116 +567,6 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   completed within 30 days (and typically within 3–5 business
                   days), except for minimal billing/tax records that our
                   Merchant of Record is legally required to retain.
-                </p>
-              </section>
-            </div>
-          )}
-
-          {route === 'refunds' && (
-            <div className="space-y-6 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-              <div className="border-b border-slate-200/80 pb-6 dark:border-white/[0.08]">
-                <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  PlanaDeck Studio · Legal
-                </div>
-                <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-                  Refund Policy
-                </h1>
-                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                  Effective Date: {LEGAL_EFFECTIVE_DATE}
-                </p>
-              </div>
-
-              <div className="flex items-start gap-3 rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-4 text-emerald-950 dark:border-emerald-500/25 dark:bg-emerald-950/35 dark:text-emerald-200">
-                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400" />
-                <div className="text-sm">
-                  <div className="font-semibold dark:text-emerald-200">
-                    7-day free trial + 14-day refund window
-                  </div>
-                  <p className="mt-0.5 text-xs sm:text-sm text-emerald-900 dark:text-emerald-300/85">
-                    Try PlanaDeck Studio free for 7 full days before paying
-                    anything, backed by a straightforward 14-day refund policy
-                    on your Founding Lifetime License ($49 / $149) purchase.
-                  </p>
-                </div>
-              </div>
-
-              <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  1. Full 7-Day Free Trial Before Any Charge
-                </h2>
-                <p>
-                  Every PlanaDeck Studio account starts with a{' '}
-                  <strong>7-day (168-hour) free trial</strong> with no credit
-                  card required upfront. You can test Minimal Kanban, Scrum
-                  sprints, Discovery boards, Custom Product Boards, analytics,
-                  and visual/CSV exports thoroughly before deciding whether to
-                  purchase a Founding Lifetime License—either{' '}
-                  <strong>
-                    Founding Lifetime Access ($49 one-time, first 50 licenses —
-                    regularly $99, 1 collaborator)
-                  </strong>{' '}
-                  or{' '}
-                  <strong>
-                    Founding Company Lifetime Access ($149 one-time, regularly
-                    $249, up to 10 collaborators)
-                  </strong>
-                  —valid for the active service lifetime of PlanaDeck Studio.
-                </p>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  2. 14-Day Refund Window on Founding Lifetime Purchases
-                </h2>
-                <p>
-                  If you purchase a{' '}
-                  <strong>Founding Lifetime License ($49 or $149)</strong> and
-                  find within <strong>14 calendar days</strong> of your purchase
-                  date that PlanaDeck Studio does not fit your workflow, you are
-                  eligible for a full refund in accordance with standard
-                  Merchant of Record review and consumer protection rules.
-                </p>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  3. How to Request a Refund
-                </h2>
-                <ol className="list-decimal space-y-1.5 pl-5">
-                  <li>
-                    Send an email to{' '}
-                    <a
-                      href="mailto:support@planadeck.studio"
-                      className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
-                    >
-                      support@planadeck.studio
-                    </a>{' '}
-                    within 14 calendar days of your purchase.
-                  </li>
-                  <li>
-                    Include the <strong>email address</strong> used on your
-                    PlanaDeck Studio account (and your Merchant of Record
-                    receipt or order number, if available).
-                  </li>
-                  <li>
-                    Before your license is deactivated, you may use{' '}
-                    <strong>Download My Data (CSV)</strong> to export any boards
-                    or tickets you wish to keep.
-                  </li>
-                </ol>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  4. Refund Processing Timeframes
-                </h2>
-                <p>
-                  We review and initiate eligible refund requests promptly
-                  (typically within 1–2 business days) through our Merchant of
-                  Record billing processor. Once issued, refunds generally
-                  appear on your original payment method within{' '}
-                  <strong>5–10 business days</strong>, depending on your bank or
-                  card provider&rsquo;s settlement schedule.
                 </p>
               </section>
             </div>

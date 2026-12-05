@@ -24,7 +24,7 @@ interface UpgradeModalProps {
     advanceExtraBlocks?: number
   ) => Promise<string | void> | string | void;
   onDownloadMyData?: () => void;
-  onNavigateLegal?: (path: '/terms' | '/privacy' | '/refunds') => void;
+  onNavigateLegal?: (path: '/terms' | '/privacy') => void;
 }
 
 const INCLUDED_FEATURES = [
@@ -342,7 +342,7 @@ export function UpgradeModal({
                 onClick={(e) => handleLegalClick(e, '/terms')}
                 className="hover:text-slate-900 hover:underline dark:hover:text-slate-200"
               >
-                Terms
+                Terms of Service
               </a>
               <span aria-hidden="true">·</span>
               <a
@@ -350,7 +350,7 @@ export function UpgradeModal({
                 onClick={(e) => handleLegalClick(e, '/privacy')}
                 className="hover:text-slate-900 hover:underline dark:hover:text-slate-200"
               >
-                Privacy
+                Privacy Policy
               </a>
             </div>
           </div>
