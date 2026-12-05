@@ -253,6 +253,9 @@ export function ScrumItemModal({
                 </option>
               ))}
             </select>
+            <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-500">
+              Starts at Low — raise if urgent or blocking.
+            </p>
           </div>
         </div>
 

@@ -105,9 +105,12 @@ export function ManageColumnsModal({
       <div className="space-y-6">
         {/* Columns List */}
         <div>
-          <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Columns ({columns.length})
           </div>
+          <p className="mb-2.5 text-xs text-slate-500 dark:text-slate-400">
+            Columns flow left to right as work progresses from start to finish.
+          </p>
           {columns.length === 0 ? (
             <p className="rounded-lg border border-dashed border-slate-200 px-4 py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
               No columns yet. Add your first column below.
@@ -254,7 +257,7 @@ export function ManageColumnsModal({
             <span>WIP Limits</span>
           </div>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Set optional work-in-progress limits for{' '}
+            Cap active work in{' '}
             <span className="font-medium text-slate-700 dark:text-slate-300">
               In Progress
             </span>{' '}
@@ -262,7 +265,8 @@ export function ManageColumnsModal({
             <span className="font-medium text-slate-700 dark:text-slate-300">
               Review
             </span>{' '}
-            (leave blank or 0 to disable).
+            to prevent bottlenecks and keep tasks moving to Done (blank or 0 to
+            disable).
           </p>
 
           {wipColumns.length === 0 ? (

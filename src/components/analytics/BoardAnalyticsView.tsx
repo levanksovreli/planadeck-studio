@@ -93,7 +93,7 @@ const CHART_CATALOG: ChartCatalogEntry[] = [
   {
     id: 'wip_load_vs_limit',
     title: 'WIP Load vs. Limit',
-    subtitle: 'In Progress & Review counts vs. WIP limits',
+    subtitle: 'Spots bottlenecks when active work exceeds your WIP cap',
     category: 'Flow & Delivery',
     defaultSpan: 1,
     kinds: ['kanban', 'scrum', 'discovery', 'custom_product'],
@@ -149,7 +149,7 @@ const CHART_CATALOG: ChartCatalogEntry[] = [
   {
     id: 'open_ticket_aging',
     title: 'Open Ticket Aging',
-    subtitle: 'Open tickets bucketed by age (<2d, 2–7d, 7+d)',
+    subtitle: 'Highlights open tickets sitting too long without progress',
     category: 'Risk & Health',
     defaultSpan: 1,
     kinds: ['kanban', 'scrum', 'discovery', 'custom_product'],
@@ -981,14 +981,15 @@ export function BoardAnalyticsView({
 
   if (metrics.total === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center dark:border-slate-700 dark:bg-slate-900">
+      <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center dark:border-slate-700 dark:bg-slate-900">
         <BarChart3 className="mx-auto h-6 w-6 text-slate-400 dark:text-slate-500" />
         <h3 className="mt-3 font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-          No analytics yet
+          Your analytics will appear here
         </h3>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Add tickets to your board to generate presentation-ready diagrams and
-          progress KPIs.
+        <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+          Add your first ticket in Board or List view to automatically track
+          workflow status, priority mix, WIP limits, deadlines, and team
+          workload.
         </p>
       </div>
     );
