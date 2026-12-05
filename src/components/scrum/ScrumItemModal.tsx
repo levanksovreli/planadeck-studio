@@ -1,0 +1,433 @@
+import React, { useEffect, useState } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
+import {
+  Priority,
+  SCRUM_STATUSES,
+  ScrumItem,
+  ScrumSprint,
+  ScrumStatus,
+  TicketAttachment,
+} from '../../types/models';
+import { AttachmentsSection } from '../AttachmentsSection';
+import { Modal } from '../Modal';
+
+interface ScrumItemModalProps {
+  open: boolean;
+  item: ScrumItem | null;
+  defaultSprintId: string | null;
+  sprints: ScrumSprint[];
+  itemTypes: string[];
+  statuses: string[];
+  canEdit?: boolean;
+  onRequireEdit?: () => boolean;
+  onClose: () => void;
+  onAddCustomType: (typeName: string) => void;
+  onSave: (values: {
+    id?: string;
+    title: string;
+    itemType: string;
+    storyPoints: number;
+    priority: Priority;
+    dueDate: string | null;
+    notes: string;
+    attachments: TicketAttachment[];
+    sprintId: string | null;
+    status: ScrumStatus;
+  }) => void;
+  onDelete?: (itemId: string) => void;
+}
+
+const PRIORITIES: Priority[] = ['Low', 'Medium', 'High'];
+const POINT_PRESETS = [0, 1, 2, 3, 5, 8, 13, 21];
+
+export function ScrumItemModal({
+  open,
+  item,
+  defaultSprintId,
+  sprints,
+  itemTypes,
+  statuses,
+  canEdit = true,
+  onRequireEdit,
+  onClose,
+  onAddCustomType,
+  onSave,
+  onDelete,
+}: ScrumItemModalProps) {
+  const [title, setTitle] = useState('');
+  const [itemType, setItemType] = useState(itemTypes[0] ?? 'Story');
+  const [storyPoints, setStoryPoints] = useState<string>('3');
+  const [priority, setPriority] = useState<Priority>('Medium');
+  const [dueDate, setDueDate] = useState('');
+  const [sprintId, setSprintId] = useState<string>('backlog');
+  const [status, setStatus] = useState<ScrumStatus>('To Do');
+  const [notes, setNotes] = useState('');
+  const [attachments, setAttachments] = useState<TicketAttachment[]>([]);
+  const [showCustomType, setShowCustomType] = useState(false);
+  const [customTypeInput, setCustomTypeInput] = useState('');
+  const [error, setError] = useState('');
+
+  const assignableSprints = sprints.filter((s) => s.status !== 'completed');
+
+  useEffect(() => {
+    if (!open) return;
+    if (item) {
+      setTitle(item.title);
+      setItemType(item.itemType);
+      setStoryPoints(String(item.storyPoints));
+      setPriority(item.priority);
+      setDueDate(item.dueDate ?? '');
+      setSprintId(item.sprintId ?? 'backlog');
+      setStatus(item.status);
+      setNotes(item.notes);
+      setAttachments(item.attachments ?? []);
+    } else {
+      setTitle('');
+      setItemType(itemTypes[0] ?? 'Story');
+      setStoryPoints('3');
+      setPriority('Medium');
+      setDueDate('');
+      setSprintId(defaultSprintId ?? 'backlog');
+      setStatus(statuses[0] ?? SCRUM_STATUSES[0]);
+      setNotes('');
+      setAttachments([]);
+    }
+    setShowCustomType(false);
+    setCustomTypeInput('');
+    setError('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, item?.id, defaultSprintId]);
+
+  const handleAddType = () => {
+    const trimmed = customTypeInput.trim();
+    if (!trimmed) return;
+    onAddCustomType(trimmed);
+    setItemType(trimmed);
+    setCustomTypeInput('');
+    setShowCustomType(false);
+  };
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (onRequireEdit && !onRequireEdit()) {
+      return;
+    }
+    const trimmed = title.trim();
+    if (!trimmed) {
+      setError('Please enter a title for this item.');
+      return;
+    }
+    const parsedPoints = Number(storyPoints);
+    if (Number.isNaN(parsedPoints) || parsedPoints < 0) {
+      setError('Story points must be 0 or greater.');
+      return;
+    }
+
+    onSave({
+      id: item?.id,
+      title: trimmed,
+      itemType,
+      storyPoints: parsedPoints,
+      priority,
+      dueDate: dueDate || null,
+      notes: notes.trim(),
+      attachments,
+      sprintId: sprintId === 'backlog' ? null : sprintId,
+      status: sprintId === 'backlog' ? (statuses[0] ?? 'To Do') : status,
+    });
+    onClose();
+  };
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={item ? `Edit ${item.itemKey}` : 'New Backlog Item'}
+      description="Define effort, priority, and sprint assignment."
+      maxWidthClass="max-w-lg"
+    >
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <div>
+          <label
+            htmlFor="scrum-item-title"
+            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+          >
+            Title
+          </label>
+          <input
+            id="scrum-item-title"
+            type="text"
+            value={title}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              if (error) setError('');
+            }}
+            placeholder="e.g., Implement onboarding checklist"
+            autoFocus
+            className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-slate-400/20 ${
+              error
+                ? 'border-rose-400 focus:border-rose-500'
+                : 'border-slate-200 focus:border-slate-900 dark:border-slate-700 dark:focus:border-slate-400'
+            }`}
+          />
+          {error && (
+            <p className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="scrum-item-type"
+                className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+              >
+                Type
+              </label>
+              <button
+                type="button"
+                onClick={() => setShowCustomType((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+              >
+                <Plus className="h-3.5 w-3.5 shrink-0" />
+                <span>Custom</span>
+              </button>
+            </div>
+            <select
+              id="scrum-item-type"
+              value={itemType}
+              onChange={(e) => setItemType(e.target.value)}
+              className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400"
+            >
+              {itemTypes.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="scrum-item-priority"
+              className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+            >
+              Priority
+            </label>
+            <select
+              id="scrum-item-priority"
+              value={priority}
+              onChange={(e) => setPriority(e.target.value as Priority)}
+              className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400"
+            >
+              {PRIORITIES.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {showCustomType && (
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              value={customTypeInput}
+              onChange={(e) => setCustomTypeInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleAddType();
+                }
+              }}
+              aria-label="New custom item type"
+              placeholder="e.g., Spike, Chore"
+              className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400"
+            />
+            <button
+              type="button"
+              onClick={handleAddType}
+              className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+            >
+              Add
+            </button>
+          </div>
+        )}
+
+        {/* Story Points & Due Date */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="scrum-item-points"
+              className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+            >
+              Story Points / Effort
+            </label>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <input
+                id="scrum-item-points"
+                type="number"
+                min={0}
+                step={1}
+                value={storyPoints}
+                onChange={(e) => setStoryPoints(e.target.value)}
+                className="w-16 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-sm text-slate-900 tabular-nums focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400"
+              />
+              <div className="flex flex-wrap items-center gap-1">
+                {POINT_PRESETS.slice(0, 6).map((pt) => (
+                  <button
+                    key={pt}
+                    type="button"
+                    onClick={() => setStoryPoints(String(pt))}
+                    className={`rounded-md border px-2 py-1 font-mono text-xs tabular-nums transition-colors ${
+                      storyPoints === String(pt)
+                        ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
+                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-slate-600'
+                    }`}
+                  >
+                    {pt}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="scrum-item-due-date"
+                className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+              >
+                Due Date (optional)
+              </label>
+              {dueDate && (
+                <button
+                  type="button"
+                  onClick={() => setDueDate('')}
+                  className="text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+            <input
+              id="scrum-item-due-date"
+              type="date"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+              className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400"
+            />
+          </div>
+        </div>
+
+        {/* Assignment & Status */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="scrum-item-sprint"
+              className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+            >
+              Placement
+            </label>
+            <select
+              id="scrum-item-sprint"
+              value={sprintId}
+              onChange={(e) => setSprintId(e.target.value)}
+              className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400"
+            >
+              <option value="backlog">Backlog</option>
+              {assignableSprints.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name} ({s.status === 'active' ? 'Active' : 'Planned'})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {sprintId !== 'backlog' && (
+            <div>
+              <label
+                htmlFor="scrum-item-status"
+                className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+              >
+                Sprint Status
+              </label>
+              <select
+                id="scrum-item-status"
+                value={status}
+                onChange={(e) => setStatus(e.target.value as ScrumStatus)}
+                className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400"
+              >
+                {(statuses.length > 0 ? statuses : [...SCRUM_STATUSES]).map((st) => (
+                  <option key={st} value={st}>
+                    {st}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="scrum-item-notes"
+            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+          >
+            Notes
+          </label>
+          <textarea
+            id="scrum-item-notes"
+            rows={3}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Acceptance criteria, edge cases, or references"
+            className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400"
+          />
+        </div>
+
+        <AttachmentsSection
+          attachments={attachments}
+          onChange={setAttachments}
+          canEdit={canEdit}
+          onRequireEdit={onRequireEdit}
+        />
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+          <div>
+            {item && onDelete && (
+              <button
+                type="button"
+                onClick={() => {
+                  onDelete(item.id);
+                  onClose();
+                }}
+                className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 whitespace-nowrap dark:text-rose-400 dark:hover:bg-rose-950/50"
+              >
+                <Trash2 className="h-4 w-4 shrink-0" />
+                <span>Delete Item</span>
+              </button>
+            )}
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 whitespace-nowrap dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+            >
+              {item ? 'Save Changes' : 'Create Item'}
+            </button>
+          </div>
+        </div>
+      </form>
+    </Modal>
+  );
+}

@@ -1,0 +1,293 @@
+import React, { useEffect, useState } from 'react';
+import { Trash2 } from 'lucide-react';
+import {
+  CustomFieldDefinition,
+  CustomProductItem,
+  CustomProductStage,
+} from '../../types/models';
+import { Modal } from '../Modal';
+
+interface CustomProductItemModalProps {
+  open: boolean;
+  item: CustomProductItem | null;
+  defaultStageId: string;
+  stages: CustomProductStage[];
+  availableTags: string[];
+  customFields: CustomFieldDefinition[];
+  onClose: () => void;
+  onSave: (values: {
+    id?: string;
+    stageId: string;
+    title: string;
+    description: string;
+    tags: string[];
+    customValues: Record<string, string>;
+  }) => void;
+  onDelete?: (itemId: string) => void;
+}
+
+export function CustomProductItemModal({
+  open,
+  item,
+  defaultStageId,
+  stages,
+  availableTags,
+  customFields,
+  onClose,
+  onSave,
+  onDelete,
+}: CustomProductItemModalProps) {
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [stageId, setStageId] = useState(defaultStageId);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [customValues, setCustomValues] = useState<Record<string, string>>({});
+  const [error, setError] = useState('');
+
+  const sortedStages = [...stages].sort((a, b) => a.order - b.order);
+
+  useEffect(() => {
+    if (!open) return;
+    if (item) {
+      setTitle(item.title);
+      setDescription(item.description);
+      setStageId(item.stageId);
+      setSelectedTags(item.tags);
+      setCustomValues({ ...item.customValues });
+    } else {
+      setTitle('');
+      setDescription('');
+      setStageId(defaultStageId || sortedStages[0]?.id || '');
+      setSelectedTags([]);
+      setCustomValues({});
+    }
+    setError('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, item?.id, defaultStageId]);
+
+  const toggleTag = (tag: string) => {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+    );
+  };
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const trimmed = title.trim();
+    if (!trimmed) {
+      setError('Please enter an item title.');
+      return;
+    }
+    if (!stageId) {
+      setError('Please choose a stage.');
+      return;
+    }
+    onSave({
+      id: item?.id,
+      stageId,
+      title: trimmed,
+      description: description.trim(),
+      tags: selectedTags,
+      customValues,
+    });
+    onClose();
+  };
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={item ? 'Edit Item' : 'New Product Item'}
+      description="Track an initiative, experiment, or roadmap item across your custom stages."
+      maxWidthClass="max-w-lg"
+    >
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <div>
+          <label
+            htmlFor="custom-item-title"
+            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+          >
+            Title
+          </label>
+          <input
+            id="custom-item-title"
+            type="text"
+            value={title}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              if (error) setError('');
+            }}
+            placeholder="e.g., Self-serve pricing page experiment"
+            autoFocus
+            className={`mt-1.5 w-full rounded-lg border bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-900/15 ${
+              error
+                ? 'border-rose-400 focus:border-rose-500'
+                : 'border-slate-200 focus:border-slate-900'
+            }`}
+          />
+          {error && (
+            <p className="mt-1 text-xs font-medium text-rose-600" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="custom-item-stage"
+            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+          >
+            Stage
+          </label>
+          <select
+            id="custom-item-stage"
+            value={stageId}
+            onChange={(e) => setStageId(e.target.value)}
+            className="mt-1.5 w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-slate-900 focus:outline-none"
+          >
+            {sortedStages.map((stage) => (
+              <option key={stage.id} value={stage.id}>
+                {stage.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label
+            htmlFor="custom-item-description"
+            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+          >
+            Description
+          </label>
+          <textarea
+            id="custom-item-description"
+            rows={3}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Context, goals, or notes..."
+            className="mt-1.5 w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-slate-900 focus:outline-none"
+          />
+        </div>
+
+        {/* Tag checkboxes */}
+        {availableTags.length > 0 && (
+          <div>
+            <span className="block text-sm font-medium text-slate-800 dark:text-slate-200">
+              Tags
+            </span>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {availableTags.map((tag) => {
+                const active = selectedTags.includes(tag);
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => toggleTag(tag)}
+                    className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                      active
+                        ? 'border-slate-900 bg-slate-900 text-white'
+                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                    }`}
+                  >
+                    {tag}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Custom Fields */}
+        {customFields.length > 0 && (
+          <div className="space-y-3 border-t border-slate-100 dark:border-slate-800 pt-3">
+            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Custom Fields
+            </div>
+            {customFields.map((field) => {
+              const val = customValues[field.id] ?? '';
+              const inputId = `custom-field-${field.id}`;
+              return (
+                <div key={field.id}>
+                  <label
+                    htmlFor={inputId}
+                    className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+                  >
+                    {field.name}
+                  </label>
+                  {field.type === 'select' ? (
+                    <select
+                      id={inputId}
+                      value={val}
+                      onChange={(e) =>
+                        setCustomValues((prev) => ({
+                          ...prev,
+                          [field.id]: e.target.value,
+                        }))
+                      }
+                      className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-slate-900 focus:outline-none"
+                    >
+                      <option value="">Select {field.name}...</option>
+                      {field.options.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      id={inputId}
+                      type={field.type}
+                      value={val}
+                      onChange={(e) =>
+                        setCustomValues((prev) => ({
+                          ...prev,
+                          [field.id]: e.target.value,
+                        }))
+                      }
+                      className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-slate-900 focus:outline-none"
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-4">
+          <div>
+            {item && onDelete && (
+              <button
+                type="button"
+                onClick={() => {
+                  onDelete(item.id);
+                  onClose();
+                }}
+                className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 whitespace-nowrap"
+              >
+                <Trash2 className="h-4 w-4 shrink-0" />
+                <span>Delete Item</span>
+              </button>
+            )}
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="rounded-lg bg-slate-900 dark:bg-slate-100 px-4 py-2 text-sm font-medium text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white whitespace-nowrap"
+            >
+              {item ? 'Save Changes' : 'Create Item'}
+            </button>
+          </div>
+        </div>
+      </form>
+    </Modal>
+  );
+}

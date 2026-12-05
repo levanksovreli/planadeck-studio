@@ -1,0 +1,313 @@
+/**
+ * PlanaDeck Studio Domain Models
+ * Structured cleanly for localStorage persistence now and straightforward
+ * migration to Supabase tables + Paddle/Dodo webhook license records later.
+ */
+
+export type TrackType = 'project_management' | 'product_management';
+
+export type BoardKind =
+  | 'kanban'
+  | 'scrum'
+  | 'discovery'
+  | 'custom_product';
+
+export type Priority = 'Low' | 'Medium' | 'High';
+
+export type BillingProvider = 'local_mvp' | 'paddle' | 'dodo';
+
+export type PlanTier = 'solo' | 'team';
+
+export interface PlanTierConfig {
+  id: PlanTier;
+  name: string;
+  priceUsd: number;
+  includedSeats: number;
+}
+
+export const PLAN_TIERS: Record<PlanTier, PlanTierConfig> = {
+  solo: {
+    id: 'solo',
+    name: 'Solo Lifetime',
+    priceUsd: 99,
+    includedSeats: 1,
+  },
+  team: {
+    id: 'team',
+    name: 'Team Lifetime',
+    priceUsd: 249,
+    includedSeats: 5,
+  },
+};
+
+export const EXTRA_SEAT_PACKS = {
+  single: { id: 'extra_seat_1' as const, seats: 1, priceUsd: 29, label: '+1 seat' },
+  pack3: { id: 'extra_seat_3' as const, seats: 3, priceUsd: 79, label: '+3 seats' },
+} as const;
+
+export interface LicenseState {
+  /** ISO timestamp when the automatic 7-day (168-hour) free trial began */
+  trialStartedAt: string;
+  /** True once the Early-Adopter Lifetime License is unlocked */
+  isLifetime: boolean;
+  /** ISO timestamp when Lifetime was unlocked */
+  lifetimeUnlockedAt: string | null;
+  /** Payment provider reference for future Paddle/Dodo webhook integration */
+  provider: BillingProvider;
+  /** External customer/transaction ID from Paddle/Dodo */
+  externalOrderId: string | null;
+  /** Dev-only testing override flag to force trial expired state */
+  simulatedExpired: boolean;
+  /** Plan tier ('solo' = 1 seat, 'team' = 5 seats); defaults to 'solo' */
+  planTier?: PlanTier;
+  /** Total workspace collaborator seats included; defaults to 1 */
+  seatLimit?: number;
+  /** Active collaborator seats currently used (owner counts as 1); defaults to 1 */
+  usedSeats?: number;
+}
+
+// ============================================================================
+// TRACK 1 — OPTION 1: MINIMAL KANBAN
+// ============================================================================
+
+export const DEFAULT_TICKET_TYPES: readonly string[] = [
+  'Task',
+  'Bug',
+  'Feature',
+  'Improvement',
+] as const;
+
+export interface TicketAttachment {
+  id: string;
+  name: string;
+  size: number;
+  type: string;
+  dataUrl?: string;
+  url?: string;
+  createdAt: string;
+}
+
+export interface KanbanColumn {
+  id: string;
+  name: string;
+  order: number;
+}
+
+export interface KanbanTicket {
+  id: string;
+  /** Human-readable sequential identifier, e.g. KAN-1 */
+  ticketKey: string;
+  columnId: string;
+  title: string;
+  description: string;
+  ticketType: string;
+  priority: Priority;
+  dueDate?: string | null;
+  notes: string;
+  attachments?: TicketAttachment[];
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface KanbanBoardData {
+  columns: KanbanColumn[];
+  tickets: KanbanTicket[];
+  /** Built-in types plus any user-added custom ticket types */
+  ticketTypes: string[];
+  nextTicketNumber: number;
+}
+
+// ============================================================================
+// TRACK 1 — OPTION 2: SCRUM BOARD
+// ============================================================================
+
+export type ScrumStatus = string;
+
+export const SCRUM_STATUSES: readonly string[] = [
+  'To Do',
+  'In Progress',
+  'Done',
+] as const;
+
+export type SprintStatus = 'planned' | 'active' | 'completed';
+
+export interface ScrumItem {
+  id: string;
+  itemKey: string;
+  title: string;
+  itemType: string;
+  storyPoints: number;
+  priority: Priority;
+  dueDate?: string | null;
+  notes: string;
+  attachments?: TicketAttachment[];
+  /** null means the item sits in the Backlog; otherwise assigned to a sprint */
+  sprintId: string | null;
+  status: ScrumStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SprintCompletionSnapshot {
+  completedCount: number;
+  completedPoints: number;
+  unfinishedCount: number;
+  unfinishedPoints: number;
+  completedItemTitles: string[];
+  returnedItemTitles: string[];
+  completedAt: string;
+}
+
+export interface ScrumSprint {
+  id: string;
+  name: string;
+  goal: string;
+  startDate: string;
+  endDate: string;
+  status: SprintStatus;
+  createdAt: string;
+  startedAt: string | null;
+  completedAt: string | null;
+  summary: SprintCompletionSnapshot | null;
+}
+
+export interface ScrumBoardData {
+  items: ScrumItem[];
+  sprints: ScrumSprint[];
+  itemTypes: string[];
+  /** Customizable Active Sprint columns; defaults to To Do, In Progress, Done */
+  statuses?: string[];
+  nextItemNumber: number;
+}
+
+// ============================================================================
+// TRACK 2 — OPTION 1: DISCOVERY
+// ============================================================================
+
+export type DiscoveryStatus = string;
+
+export const DISCOVERY_STATUSES: readonly string[] = [
+  'New',
+  'Exploring',
+  'Validated',
+  'Parked',
+] as const;
+
+export interface DiscoveryItem {
+  id: string;
+  problemOrOpportunity: string;
+  insightOrEvidence: string;
+  status: DiscoveryStatus;
+  nextStep: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DiscoveryBoardData {
+  items: DiscoveryItem[];
+  /** Customizable Discovery stages/columns; defaults to New, Exploring, Validated, Parked */
+  statuses?: string[];
+}
+
+// ============================================================================
+// TRACK 2 — OPTION 2: CUSTOM PRODUCT BOARD
+// ============================================================================
+
+export type CustomFieldType = 'text' | 'number' | 'select' | 'date';
+
+export interface CustomProductStage {
+  id: string;
+  name: string;
+  order: number;
+}
+
+export interface CustomFieldDefinition {
+  id: string;
+  name: string;
+  type: CustomFieldType;
+  /** Used when type === 'select' */
+  options: string[];
+}
+
+export interface CustomProductItem {
+  id: string;
+  stageId: string;
+  title: string;
+  description: string;
+  tags: string[];
+  /** Keyed by CustomFieldDefinition.id */
+  customValues: Record<string, string>;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CustomProductBoardData {
+  stages: CustomProductStage[];
+  tags: string[];
+  customFields: CustomFieldDefinition[];
+  items: CustomProductItem[];
+}
+
+// ============================================================================
+// WORKSPACE & ROOT STATE
+// ============================================================================
+
+export interface BaseWorkspace {
+  id: string;
+  name: string;
+  track: TrackType;
+  kind: BoardKind;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface KanbanWorkspace extends BaseWorkspace {
+  track: 'project_management';
+  kind: 'kanban';
+  data: KanbanBoardData;
+}
+
+export interface ScrumWorkspace extends BaseWorkspace {
+  track: 'project_management';
+  kind: 'scrum';
+  data: ScrumBoardData;
+}
+
+export interface DiscoveryWorkspace extends BaseWorkspace {
+  track: 'product_management';
+  kind: 'discovery';
+  data: DiscoveryBoardData;
+}
+
+export interface CustomProductWorkspace extends BaseWorkspace {
+  track: 'product_management';
+  kind: 'custom_product';
+  data: CustomProductBoardData;
+}
+
+export type Workspace =
+  | KanbanWorkspace
+  | ScrumWorkspace
+  | DiscoveryWorkspace
+  | CustomProductWorkspace;
+
+export interface AppState {
+  schemaVersion: number;
+  license: LicenseState;
+  workspaces: Workspace[];
+  activeWorkspaceId: string | null;
+}
+
+export const BOARD_LABELS: Record<BoardKind, string> = {
+  kanban: 'Minimal Kanban',
+  scrum: 'Scrum Board',
+  discovery: 'Discovery',
+  custom_product: 'Custom Product Board',
+};
+
+export const TRACK_LABELS: Record<TrackType, string> = {
+  project_management: 'Project Management',
+  product_management: 'Product Management',
+};

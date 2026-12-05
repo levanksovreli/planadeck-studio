@@ -1,0 +1,888 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Columns3,
+  Compass,
+  Download,
+  List,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+} from 'lucide-react';
+import {
+  DISCOVERY_STATUSES,
+  DiscoveryBoardData,
+  DiscoveryItem,
+  DiscoveryStatus,
+  DiscoveryWorkspace,
+} from '../../types/models';
+import { createId } from '../../storage/repository';
+import { generateDiscoveryCsv, triggerCsvDownload } from '../../utils/csv';
+import { FilteredEmptyState } from '../BoardFilterBar';
+import { DiscoveryItemModal } from './DiscoveryItemModal';
+
+type DiscoveryViewMode = 'board' | 'list';
+
+interface DiscoveryBoardViewProps {
+  workspace: DiscoveryWorkspace;
+  canEdit: boolean;
+  quickCreateSignal?: number;
+  onRequireEdit: () => boolean;
+  onUpdateData: (updater: (data: DiscoveryBoardData) => DiscoveryBoardData) => void;
+  onRenameWorkspace: (name: string) => void;
+  onNotify?: (message: string) => void;
+}
+
+function statusTextColor(status: DiscoveryStatus): string {
+  switch (status) {
+    case 'Validated':
+      return 'text-emerald-700 font-medium';
+    case 'Exploring':
+      return 'text-blue-700 font-medium';
+    case 'Parked':
+      return 'text-slate-500';
+    default:
+      return 'text-slate-800 font-medium';
+  }
+}
+
+export function DiscoveryBoardView({
+  workspace,
+  canEdit,
+  quickCreateSignal = 0,
+  onRequireEdit,
+  onUpdateData,
+  onRenameWorkspace,
+  onNotify,
+}: DiscoveryBoardViewProps) {
+  const { data } = workspace;
+  const [viewMode, setViewMode] = useState<DiscoveryViewMode>('board');
+  const [statusFilter, setStatusFilter] = useState<'All' | DiscoveryStatus>(
+    'All'
+  );
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Workspace rename
+  const [renamingWs, setRenamingWs] = useState(false);
+  const [wsNameDraft, setWsNameDraft] = useState(workspace.name);
+
+  // Customizable Discovery Columns
+  const [addingStage, setAddingStage] = useState(false);
+  const [newStageName, setNewStageName] = useState('');
+  const [stageError, setStageError] = useState('');
+  const [editingStage, setEditingStage] = useState<string | null>(null);
+  const [editingStageDraft, setEditingStageDraft] = useState('');
+
+  // Modal state
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<DiscoveryItem | null>(null);
+  const [defaultModalStatus, setDefaultModalStatus] = useState<string>('New');
+
+  // Drag-and-drop
+  const [draggedItemId, setDraggedItemId] = useState<string | null>(null);
+  const [dragOverStatus, setDragOverStatus] = useState<string | null>(null);
+
+  const statuses = useMemo(
+    () =>
+      data.statuses && data.statuses.length > 0
+        ? data.statuses
+        : [...DISCOVERY_STATUSES],
+    [data.statuses]
+  );
+
+  useEffect(() => {
+    if (quickCreateSignal === 0) return;
+    if (!onRequireEdit()) return;
+    setEditingItem(null);
+    setDefaultModalStatus(statuses[0] || 'New');
+    setModalOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quickCreateSignal]);
+
+  const statusCounts = useMemo(() => {
+    const counts: Record<string, number> = { All: data.items.length };
+    statuses.forEach((st) => {
+      counts[st] = data.items.filter((i) => i.status === st).length;
+    });
+    return counts;
+  }, [data.items, statuses]);
+
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return data.items.filter((item) => {
+      if (
+        viewMode === 'list' &&
+        statusFilter !== 'All' &&
+        item.status !== statusFilter
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        item.problemOrOpportunity.toLowerCase().includes(q) ||
+        item.insightOrEvidence.toLowerCase().includes(q) ||
+        item.nextStep.toLowerCase().includes(q)
+      );
+    });
+  }, [data.items, statusFilter, searchQuery, viewMode]);
+
+  const handleOpenNew = (presetStatus?: string) => {
+    if (!onRequireEdit()) return;
+    setEditingItem(null);
+    setDefaultModalStatus(presetStatus || statuses[0] || 'New');
+    setModalOpen(true);
+  };
+
+  const handleOpenEdit = (item: DiscoveryItem) => {
+    if (!onRequireEdit()) return;
+    setEditingItem(item);
+    setDefaultModalStatus(item.status);
+    setModalOpen(true);
+  };
+
+  const handleSave = (values: {
+    id?: string;
+    problemOrOpportunity: string;
+    insightOrEvidence: string;
+    status: DiscoveryStatus;
+    nextStep: string;
+  }) => {
+    if (!onRequireEdit()) return;
+    const nowIso = new Date().toISOString();
+    onUpdateData((prev) => {
+      if (values.id) {
+        return {
+          ...prev,
+          items: prev.items.map((item) =>
+            item.id === values.id
+              ? {
+                  ...item,
+                  problemOrOpportunity: values.problemOrOpportunity,
+                  insightOrEvidence: values.insightOrEvidence,
+                  status: values.status,
+                  nextStep: values.nextStep,
+                  updatedAt: nowIso,
+                }
+              : item
+          ),
+        };
+      }
+      const created: DiscoveryItem = {
+        id: createId('disc'),
+        problemOrOpportunity: values.problemOrOpportunity,
+        insightOrEvidence: values.insightOrEvidence,
+        status: values.status,
+        nextStep: values.nextStep,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      return {
+        ...prev,
+        items: [created, ...prev.items],
+      };
+    });
+  };
+
+  const handleDelete = (itemId: string) => {
+    if (!onRequireEdit()) return;
+    onUpdateData((prev) => ({
+      ...prev,
+      items: prev.items.filter((i) => i.id !== itemId),
+    }));
+  };
+
+  const handleQuickStatus = (itemId: string, status: DiscoveryStatus) => {
+    if (!onRequireEdit()) return;
+    const nowIso = new Date().toISOString();
+    onUpdateData((prev) => ({
+      ...prev,
+      items: prev.items.map((item) =>
+        item.id === itemId ? { ...item, status, updatedAt: nowIso } : item
+      ),
+    }));
+  };
+
+  const handleAddStage = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!onRequireEdit()) return;
+    const trimmed = newStageName.trim();
+    if (!trimmed) {
+      setStageError('Enter a column name.');
+      return;
+    }
+    if (statuses.some((s) => s.toLowerCase() === trimmed.toLowerCase())) {
+      setStageError('A column with that name already exists.');
+      return;
+    }
+    onUpdateData((prev) => {
+      const current =
+        prev.statuses && prev.statuses.length > 0
+          ? prev.statuses
+          : [...DISCOVERY_STATUSES];
+      return {
+        ...prev,
+        statuses: [...current, trimmed],
+      };
+    });
+    setNewStageName('');
+    setStageError('');
+    setAddingStage(false);
+  };
+
+  const handleRenameStage = (oldName: string) => {
+    if (!onRequireEdit()) return;
+    const trimmed = editingStageDraft.trim();
+    if (
+      trimmed &&
+      trimmed !== oldName &&
+      !statuses.some((s) => s.toLowerCase() === trimmed.toLowerCase())
+    ) {
+      onUpdateData((prev) => {
+        const current =
+          prev.statuses && prev.statuses.length > 0
+            ? prev.statuses
+            : [...DISCOVERY_STATUSES];
+        return {
+          ...prev,
+          statuses: current.map((s) => (s === oldName ? trimmed : s)),
+          items: prev.items.map((item) =>
+            item.status === oldName ? { ...item, status: trimmed } : item
+          ),
+        };
+      });
+      if (statusFilter === oldName) {
+        setStatusFilter(trimmed);
+      }
+    }
+    setEditingStage(null);
+    setEditingStageDraft('');
+  };
+
+  const handleReorderStage = (stageName: string, dir: 'left' | 'right') => {
+    if (!onRequireEdit()) return;
+    onUpdateData((prev) => {
+      const current = [
+        ...(prev.statuses && prev.statuses.length > 0
+          ? prev.statuses
+          : [...DISCOVERY_STATUSES]),
+      ];
+      const idx = current.indexOf(stageName);
+      if (idx === -1) return prev;
+      const target = dir === 'left' ? idx - 1 : idx + 1;
+      if (target < 0 || target >= current.length) return prev;
+      const [moved] = current.splice(idx, 1);
+      current.splice(target, 0, moved);
+      return { ...prev, statuses: current };
+    });
+  };
+
+  const handleDeleteStage = (stageName: string) => {
+    if (!onRequireEdit()) return;
+    if (statuses.length <= 1) return;
+    onUpdateData((prev) => {
+      const current =
+        prev.statuses && prev.statuses.length > 0
+          ? prev.statuses
+          : [...DISCOVERY_STATUSES];
+      const remaining = current.filter((s) => s !== stageName);
+      const fallback = remaining[0] ?? 'New';
+      return {
+        ...prev,
+        statuses: remaining,
+        items: prev.items.map((item) =>
+          item.status === stageName ? { ...item, status: fallback } : item
+        ),
+      };
+    });
+    if (statusFilter === stageName) {
+      setStatusFilter('All');
+    }
+  };
+
+  const handleExportCsv = () => {
+    const csv = generateDiscoveryCsv(data);
+    const safeSlug = workspace.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+    triggerCsvDownload(`${safeSlug || 'discovery'}-items.csv`, csv);
+    onNotify?.('Discovery CSV export downloaded.');
+  };
+
+  const handleCommitWorkspaceName = () => {
+    const trimmed = wsNameDraft.trim();
+    if (trimmed && trimmed !== workspace.name) {
+      onRenameWorkspace(trimmed);
+    } else {
+      setWsNameDraft(workspace.name);
+    }
+    setRenamingWs(false);
+  };
+
+  return (
+    <main className="mx-auto max-w-[1440px] overflow-x-hidden px-4 py-6 sm:px-6">
+      {/* Header */}
+      <div className="flex flex-col gap-4 border-b border-slate-200/80 dark:border-white/[0.08] pb-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0">
+          <div className="text-xs text-slate-500 dark:text-slate-400">
+            <span>Product Management</span>
+            <span className="mx-1.5" aria-hidden="true">
+              ·
+            </span>
+            <span>Discovery</span>
+          </div>
+          <div className="mt-1 flex min-w-0 items-center gap-2">
+            {renamingWs ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleCommitWorkspaceName();
+                }}
+                className="flex min-w-0 flex-1 items-center gap-2"
+              >
+                <input
+                  type="text"
+                  value={wsNameDraft}
+                  onChange={(e) => setWsNameDraft(e.target.value)}
+                  onBlur={handleCommitWorkspaceName}
+                  autoFocus
+                  aria-label="Workspace name"
+                  className="w-full max-w-xs sm:max-w-md min-w-0 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 font-display text-xl font-bold text-slate-900 dark:text-slate-100 focus:border-slate-900 focus:outline-none"
+                />
+              </form>
+            ) : (
+              <>
+                <h1 className="truncate font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                  {workspace.name}
+                </h1>
+                {canEdit && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWsNameDraft(workspace.name);
+                      setRenamingWs(true);
+                    }}
+                    aria-label="Rename workspace"
+                    className="inline-flex shrink-0 items-center justify-center rounded-md p-1 text-slate-400 dark:text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                  >
+                    <Pencil className="h-4 w-4 shrink-0" />
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <div
+            className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-slate-100 dark:bg-slate-800 p-1"
+            role="tablist"
+            aria-label="Discovery views"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'board'}
+              onClick={() => setViewMode('board')}
+              className={`inline-flex items-center gap-2 rounded-md px-2.5 sm:px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
+                viewMode === 'board'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              }`}
+            >
+              <Columns3 className="h-4 w-4 shrink-0" />
+              <span>Board</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'list'}
+              onClick={() => setViewMode('list')}
+              className={`inline-flex items-center gap-2 rounded-md px-2.5 sm:px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
+                viewMode === 'list'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              }`}
+            >
+              <List className="h-4 w-4 shrink-0" />
+              <span>List</span>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+          >
+            <Download className="h-4 w-4 shrink-0" />
+            <span>Export CSV</span>
+          </button>
+
+          {viewMode === 'board' && (
+            <button
+              type="button"
+              onClick={() => {
+                if (!onRequireEdit()) return;
+                setAddingStage(true);
+                setNewStageName('');
+                setStageError('');
+              }}
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+            >
+              <Plus className="h-4 w-4 shrink-0" />
+              <span>Add Column</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => handleOpenNew()}
+            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 dark:bg-slate-100 px-3.5 py-2 text-xs font-medium text-white dark:text-slate-900 whitespace-nowrap hover:bg-slate-800 dark:hover:bg-white"
+          >
+            <Plus className="h-4 w-4 shrink-0" />
+            <span>New Discovery Item</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Inline Add Column Form */}
+      {addingStage && viewMode === 'board' && (
+        <form
+          onSubmit={handleAddStage}
+          className="mt-5 flex flex-col gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:flex-row sm:items-end"
+        >
+          <div className="min-w-0 flex-1">
+            <label
+              htmlFor="new-discovery-column"
+              className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+            >
+              Discovery Column Name
+            </label>
+            <input
+              id="new-discovery-column"
+              type="text"
+              value={newStageName}
+              onChange={(e) => {
+                setNewStageName(e.target.value);
+                if (stageError) setStageError('');
+              }}
+              placeholder="e.g., Interviews, Testing, Ready for Delivery"
+              autoFocus
+              className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-slate-900 focus:outline-none"
+            />
+            {stageError && (
+              <p className="mt-1 text-xs font-medium text-rose-600" role="alert">
+                {stageError}
+              </p>
+            )}
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="submit"
+              className="rounded-lg bg-slate-900 dark:bg-slate-100 px-4 py-2 text-xs font-medium text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white whitespace-nowrap"
+            >
+              Save Column
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAddingStage(false);
+                setStageError('');
+              }}
+              className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Filter / Search Bar */}
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        {viewMode === 'list' ? (
+          <div
+            className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-slate-100 dark:bg-slate-800 p-1"
+            role="tablist"
+            aria-label="Filter discovery items by status"
+          >
+            {(['All', ...statuses] as const).map((statusOption) => (
+              <button
+                key={statusOption}
+                type="button"
+                role="tab"
+                aria-selected={statusFilter === statusOption}
+                onClick={() => setStatusFilter(statusOption)}
+                className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
+                  statusFilter === statusOption
+                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                }`}
+              >
+                <span>{statusOption}</span>
+                <span className="ml-1.5 font-mono text-[11px] text-slate-400 dark:text-slate-500 tabular-nums">
+                  {statusCounts[statusOption] ?? 0}
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+            {data.items.length}{' '}
+            {data.items.length === 1 ? 'discovery item' : 'discovery items'} across{' '}
+            {statuses.length} {statuses.length === 1 ? 'stage' : 'stages'}
+          </div>
+        )}
+
+        <div className="relative w-full sm:w-72">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 shrink-0 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+          <input
+            id="board-search-input"
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="Search discovery items"
+            placeholder="Search problems or insights... (press /)"
+            className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400"
+          />
+        </div>
+      </div>
+
+      {/* BOARD VIEW (DEFAULT) */}
+      {viewMode === 'board' && (
+        data.items.length > 0 &&
+        Boolean(searchQuery.trim()) &&
+        filteredItems.length === 0 ? (
+          <div className="mt-5">
+            <FilteredEmptyState
+              message="No discovery items match your search."
+              onClearFilters={() => setSearchQuery('')}
+            />
+          </div>
+        ) : (
+        <div className="-mx-4 mt-5 flex items-start gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 [-webkit-overflow-scrolling:touch]">
+          {statuses.map((stageName, stageIdx) => {
+            const stageItems = filteredItems.filter(
+              (item) => item.status === stageName
+            );
+            const isDropTarget = dragOverStatus === stageName;
+
+            return (
+              <section
+                key={stageName}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragOverStatus(stageName);
+                }}
+                onDragLeave={() => {
+                  if (dragOverStatus === stageName) {
+                    setDragOverStatus(null);
+                  }
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragOverStatus(null);
+                  if (draggedItemId) {
+                    handleQuickStatus(draggedItemId, stageName);
+                    setDraggedItemId(null);
+                  }
+                }}
+                className={`flex w-72 shrink-0 flex-col rounded-xl border bg-slate-50/70 dark:bg-slate-900/60 transition-colors duration-150 sm:w-80 ${
+                  isDropTarget
+                    ? 'border-slate-400 bg-slate-100/80 dark:border-white/25 dark:bg-slate-800/80'
+                    : 'border-slate-200/80 dark:border-white/[0.08]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 dark:border-white/[0.08] px-3.5 py-3">
+                  {editingStage === stageName ? (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        handleRenameStage(stageName);
+                      }}
+                      className="flex min-w-0 flex-1 items-center"
+                    >
+                      <input
+                        type="text"
+                        value={editingStageDraft}
+                        onChange={(e) => setEditingStageDraft(e.target.value)}
+                        onBlur={() => handleRenameStage(stageName)}
+                        autoFocus
+                        aria-label="Edit discovery column name"
+                        className="w-full min-w-0 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:border-slate-900 focus:outline-none"
+                      />
+                    </form>
+                  ) : (
+                    <div className="flex min-w-0 items-center gap-2">
+                      <h2 className="truncate font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        {stageName}
+                      </h2>
+                      <span className="shrink-0 font-mono text-xs text-slate-400 dark:text-slate-500 tabular-nums">
+                        {stageItems.length}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleReorderStage(stageName, 'left')}
+                      disabled={stageIdx === 0}
+                      aria-label={`Move column ${stageName} left`}
+                      className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700 disabled:opacity-30"
+                    >
+                      <ArrowLeft className="h-4 w-4 shrink-0" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleReorderStage(stageName, 'right')}
+                      disabled={stageIdx === statuses.length - 1}
+                      aria-label={`Move column ${stageName} right`}
+                      className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700 disabled:opacity-30"
+                    >
+                      <ArrowRight className="h-4 w-4 shrink-0" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!onRequireEdit()) return;
+                        setEditingStage(stageName);
+                        setEditingStageDraft(stageName);
+                      }}
+                      aria-label={`Rename column ${stageName}`}
+                      className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700"
+                    >
+                      <Pencil className="h-4 w-4 shrink-0" />
+                    </button>
+                    {statuses.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteStage(stageName)}
+                        aria-label={`Delete column ${stageName}`}
+                        className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+                      >
+                        <Trash2 className="h-4 w-4 shrink-0" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-1 flex-col gap-2.5 p-3">
+                  {stageItems.length === 0 ? (
+                    <div className="rounded-lg border border-dashed border-slate-200 dark:border-slate-800 px-3 py-6 text-center text-xs text-slate-400 dark:text-slate-500">
+                      No items in {stageName}
+                    </div>
+                  ) : (
+                    stageItems.map((item) => (
+                      <article
+                        key={item.id}
+                        draggable={canEdit}
+                        onDragStart={(e) => {
+                          setDraggedItemId(item.id);
+                          e.dataTransfer.effectAllowed = 'move';
+                        }}
+                        onDragEnd={() => {
+                          setDraggedItemId(null);
+                          setDragOverStatus(null);
+                        }}
+                        className={`rounded-lg border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-slate-900 p-3.5 transition-colors duration-150 transition-shadow hover:border-slate-300 dark:hover:border-white/[0.16] ${
+                          draggedItemId === item.id ? 'opacity-60 shadow-sm' : ''
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="text-sm font-medium leading-snug text-slate-900 dark:text-slate-100">
+                            {item.problemOrOpportunity}
+                          </h3>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEdit(item)}
+                            className="rounded px-1.5 py-0.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:bg-slate-100 hover:text-slate-900 dark:hover:text-white shrink-0"
+                          >
+                            Edit
+                          </button>
+                        </div>
+
+                        {item.insightOrEvidence && (
+                          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                            {item.insightOrEvidence}
+                          </p>
+                        )}
+
+                        {item.nextStep && (
+                          <div className="mt-2 text-xs text-slate-700 dark:text-slate-300">
+                            <span className="text-slate-400 dark:text-slate-500">Next: </span>
+                            {item.nextStep}
+                          </div>
+                        )}
+
+                        {statuses.length > 1 && (
+                          <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-2.5">
+                            <label
+                              htmlFor={`discovery-board-status-${item.id}`}
+                              className="text-[11px] text-slate-400 dark:text-slate-500"
+                            >
+                              Move to
+                            </label>
+                            <select
+                              id={`discovery-board-status-${item.id}`}
+                              value={item.status}
+                              onChange={(e) =>
+                                handleQuickStatus(item.id, e.target.value)
+                              }
+                              className="max-w-[155px] rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/80 px-2 py-1 text-xs text-slate-700 dark:text-slate-300 focus:border-slate-900 focus:outline-none"
+                            >
+                              {statuses.map((st) => (
+                                <option key={st} value={st}>
+                                  {st}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        )}
+                      </article>
+                    ))
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenNew(stageName)}
+                    className="mt-0.5 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-transparent py-2 text-xs font-medium text-slate-500 dark:text-slate-400 transition-colors duration-150 hover:border-slate-200/80 hover:bg-white hover:text-slate-900 dark:hover:border-white/[0.08] dark:hover:bg-slate-900 dark:hover:text-white"
+                  >
+                    <Plus className="h-4 w-4 shrink-0" />
+                    <span>Add Item</span>
+                  </button>
+                </div>
+              </section>
+            );
+          })}
+        </div>
+        )
+      )}
+
+      {/* LIST VIEW */}
+      {viewMode === 'list' && (
+        <div className="mt-6">
+          {data.items.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-6 py-16 text-center">
+              <Compass className="mx-auto h-6 w-6 text-slate-400 dark:text-slate-500" />
+              <h2 className="mt-3 font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+                No discovery items yet
+              </h2>
+              <p className="mx-auto mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">
+                Log your first user problem or opportunity along with evidence,
+                validation status, and the next concrete step.
+              </p>
+              <div className="mt-5">
+                <button
+                  type="button"
+                  onClick={() => handleOpenNew()}
+                  className="inline-flex items-center gap-2 rounded-lg bg-slate-900 dark:bg-slate-100 px-4 py-2 text-sm font-medium text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white"
+                >
+                  <Plus className="h-4 w-4 shrink-0" />
+                  <span>Add First Discovery Item</span>
+                </button>
+              </div>
+            </div>
+          ) : filteredItems.length === 0 ? (
+            <FilteredEmptyState
+              message="No discovery items match your current filters."
+              onClearFilters={() => {
+                setSearchQuery('');
+                setStatusFilter('All');
+              }}
+            />
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {filteredItems.map((item) => (
+                <article
+                  key={item.id}
+                  className="flex flex-col justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 transition-colors hover:border-slate-300 dark:hover:border-slate-700"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-3">
+                      <span
+                        className={`text-xs ${statusTextColor(item.status)}`}
+                      >
+                        {item.status}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEdit(item)}
+                        className="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                      >
+                        Edit
+                      </button>
+                    </div>
+
+                    <h3 className="mt-2 font-display text-base font-semibold leading-snug text-slate-900 dark:text-slate-100">
+                      {item.problemOrOpportunity}
+                    </h3>
+
+                    {item.insightOrEvidence && (
+                      <div className="mt-3">
+                        <div className="text-xs font-medium text-slate-400 dark:text-slate-500">
+                          User Insight / Evidence
+                        </div>
+                        <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                          {item.insightOrEvidence}
+                        </p>
+                      </div>
+                    )}
+
+                    {item.nextStep && (
+                      <div className="mt-3">
+                        <div className="text-xs font-medium text-slate-400 dark:text-slate-500">
+                          Next Step
+                        </div>
+                        <p className="mt-0.5 text-sm text-slate-800 dark:text-slate-200">
+                          {item.nextStep}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-3">
+                    <label
+                      htmlFor={`discovery-status-${item.id}`}
+                      className="text-xs text-slate-400 dark:text-slate-500"
+                    >
+                      Update status
+                    </label>
+                    <select
+                      id={`discovery-status-${item.id}`}
+                      value={item.status}
+                      onChange={(e) =>
+                        handleQuickStatus(
+                          item.id,
+                          e.target.value as DiscoveryStatus
+                        )
+                      }
+                      className="rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/80 px-2.5 py-1 text-xs text-slate-700 dark:text-slate-300 focus:border-slate-900 focus:outline-none"
+                    >
+                      {statuses.map((st) => (
+                        <option key={st} value={st}>
+                          {st}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      <DiscoveryItemModal
+        open={modalOpen}
+        item={editingItem}
+        statuses={statuses}
+        defaultStatus={defaultModalStatus}
+        onClose={() => setModalOpen(false)}
+        onSave={handleSave}
+        onDelete={handleDelete}
+      />
+    </main>
+  );
+}

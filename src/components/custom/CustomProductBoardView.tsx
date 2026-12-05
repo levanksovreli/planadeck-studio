@@ -1,0 +1,870 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Download,
+  Layers,
+  Pencil,
+  Plus,
+  Search,
+  SlidersHorizontal,
+  Trash2,
+} from 'lucide-react';
+import {
+  CustomFieldDefinition,
+  CustomProductBoardData,
+  CustomProductItem,
+  CustomProductStage,
+  CustomProductWorkspace,
+} from '../../types/models';
+import { createId } from '../../storage/repository';
+import { reorderByIndex } from '../../utils/kanban';
+import {
+  generateCustomProductCsv,
+  triggerCsvDownload,
+} from '../../utils/csv';
+import { FilteredEmptyState } from '../BoardFilterBar';
+import { CustomProductConfigModal } from './CustomProductConfigModal';
+import { CustomProductItemModal } from './CustomProductItemModal';
+
+interface CustomProductBoardViewProps {
+  workspace: CustomProductWorkspace;
+  canEdit: boolean;
+  quickCreateSignal?: number;
+  onRequireEdit: () => boolean;
+  onUpdateData: (
+    updater: (data: CustomProductBoardData) => CustomProductBoardData
+  ) => void;
+  onRenameWorkspace: (name: string) => void;
+  onNotify?: (message: string) => void;
+}
+
+export function CustomProductBoardView({
+  workspace,
+  canEdit,
+  quickCreateSignal = 0,
+  onRequireEdit,
+  onUpdateData,
+  onRenameWorkspace,
+  onNotify,
+}: CustomProductBoardViewProps) {
+  const { data } = workspace;
+
+  // Workspace rename
+  const [renamingWs, setRenamingWs] = useState(false);
+  const [wsNameDraft, setWsNameDraft] = useState(workspace.name);
+
+  // Stage add/edit/delete
+  const [addingStage, setAddingStage] = useState(false);
+  const [newStageName, setNewStageName] = useState('');
+  const [stageError, setStageError] = useState('');
+  const [editingStageId, setEditingStageId] = useState<string | null>(null);
+  const [editingStageName, setEditingStageName] = useState('');
+  const [confirmDeleteStageId, setConfirmDeleteStageId] = useState<
+    string | null
+  >(null);
+
+  // Modals
+  const [configOpen, setConfigOpen] = useState(false);
+  const [itemModalOpen, setItemModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<CustomProductItem | null>(
+    null
+  );
+  const [defaultStageId, setDefaultStageId] = useState('');
+
+  // Filters
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterTag, setFilterTag] = useState<string>('all');
+
+  // Drag-and-drop
+  const [draggedItemId, setDraggedItemId] = useState<string | null>(null);
+  const [dragOverStageId, setDragOverStageId] = useState<string | null>(null);
+
+  const sortedStages = useMemo(
+    () => [...data.stages].sort((a, b) => a.order - b.order),
+    [data.stages]
+  );
+
+  useEffect(() => {
+    if (quickCreateSignal === 0) return;
+    if (!onRequireEdit()) return;
+    if (sortedStages.length === 0) {
+      setAddingStage(true);
+      setNewStageName('');
+      setStageError('');
+      return;
+    }
+    setEditingItem(null);
+    setDefaultStageId(sortedStages[0]?.id ?? '');
+    setItemModalOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quickCreateSignal]);
+
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return data.items.filter((item) => {
+      if (filterTag !== 'all' && !item.tags.includes(filterTag)) return false;
+      if (!q) return true;
+      const matchesBasic =
+        item.title.toLowerCase().includes(q) ||
+        item.description.toLowerCase().includes(q) ||
+        item.tags.some((t) => t.toLowerCase().includes(q));
+      if (matchesBasic) return true;
+      return Object.values(item.customValues).some((v) =>
+        v.toLowerCase().includes(q)
+      );
+    });
+  }, [data.items, filterTag, searchQuery]);
+
+  const handleOpenAddStage = () => {
+    if (!onRequireEdit()) return;
+    setAddingStage(true);
+    setNewStageName('');
+    setStageError('');
+  };
+
+  const handleCreateStage = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!onRequireEdit()) return;
+    const trimmed = newStageName.trim();
+    if (!trimmed) {
+      setStageError('Enter a stage name.');
+      return;
+    }
+    onUpdateData((prev) => ({
+      ...prev,
+      stages: [
+        ...prev.stages,
+        {
+          id: createId('stg'),
+          name: trimmed,
+          order: prev.stages.length,
+        },
+      ],
+    }));
+    setNewStageName('');
+    setStageError('');
+    setAddingStage(false);
+  };
+
+  const handleReorderStage = (stageId: string, dir: 'left' | 'right') => {
+    if (!onRequireEdit()) return;
+    onUpdateData((prev) => {
+      const sorted = [...prev.stages].sort((a, b) => a.order - b.order);
+      const idx = sorted.findIndex((s) => s.id === stageId);
+      if (idx === -1) return prev;
+      const targetIdx = dir === 'left' ? idx - 1 : idx + 1;
+      return {
+        ...prev,
+        stages: reorderByIndex(sorted, idx, targetIdx),
+      };
+    });
+  };
+
+  const handleSaveRenameStage = (stageId: string) => {
+    if (!onRequireEdit()) return;
+    const trimmed = editingStageName.trim();
+    if (trimmed) {
+      onUpdateData((prev) => ({
+        ...prev,
+        stages: prev.stages.map((s) =>
+          s.id === stageId ? { ...s, name: trimmed } : s
+        ),
+      }));
+    }
+    setEditingStageId(null);
+    setEditingStageName('');
+  };
+
+  const handleDeleteStage = (stageId: string) => {
+    if (!onRequireEdit()) return;
+    onUpdateData((prev) => ({
+      ...prev,
+      stages: prev.stages
+        .filter((s) => s.id !== stageId)
+        .sort((a, b) => a.order - b.order)
+        .map((s, idx) => ({ ...s, order: idx })),
+      items: prev.items.filter((i) => i.stageId !== stageId),
+    }));
+    setConfirmDeleteStageId(null);
+  };
+
+  const handleAddTag = (tag: string) => {
+    if (!onRequireEdit()) return;
+    onUpdateData((prev) => {
+      if (prev.tags.some((t) => t.toLowerCase() === tag.toLowerCase())) {
+        return prev;
+      }
+      return { ...prev, tags: [...prev.tags, tag] };
+    });
+  };
+
+  const handleRemoveTag = (tag: string) => {
+    if (!onRequireEdit()) return;
+    onUpdateData((prev) => ({
+      ...prev,
+      tags: prev.tags.filter((t) => t !== tag),
+      items: prev.items.map((item) => ({
+        ...item,
+        tags: item.tags.filter((t) => t !== tag),
+      })),
+    }));
+  };
+
+  const handleAddField = (field: CustomFieldDefinition) => {
+    if (!onRequireEdit()) return;
+    onUpdateData((prev) => ({
+      ...prev,
+      customFields: [...prev.customFields, field],
+    }));
+  };
+
+  const handleRemoveField = (fieldId: string) => {
+    if (!onRequireEdit()) return;
+    onUpdateData((prev) => ({
+      ...prev,
+      customFields: prev.customFields.filter((f) => f.id !== fieldId),
+      items: prev.items.map((item) => {
+        const nextValues = { ...item.customValues };
+        delete nextValues[fieldId];
+        return { ...item, customValues: nextValues };
+      }),
+    }));
+  };
+
+  const handleOpenNewItem = (stageId?: string) => {
+    if (!onRequireEdit()) return;
+    if (sortedStages.length === 0) {
+      setAddingStage(true);
+      return;
+    }
+    setEditingItem(null);
+    setDefaultStageId(stageId || sortedStages[0].id);
+    setItemModalOpen(true);
+  };
+
+  const handleOpenEditItem = (item: CustomProductItem) => {
+    if (!onRequireEdit()) return;
+    setEditingItem(item);
+    setDefaultStageId(item.stageId);
+    setItemModalOpen(true);
+  };
+
+  const handleSaveItem = (values: {
+    id?: string;
+    stageId: string;
+    title: string;
+    description: string;
+    tags: string[];
+    customValues: Record<string, string>;
+  }) => {
+    if (!onRequireEdit()) return;
+    const nowIso = new Date().toISOString();
+    onUpdateData((prev) => {
+      if (values.id) {
+        return {
+          ...prev,
+          items: prev.items.map((item) =>
+            item.id === values.id
+              ? {
+                  ...item,
+                  stageId: values.stageId,
+                  title: values.title,
+                  description: values.description,
+                  tags: values.tags,
+                  customValues: values.customValues,
+                  updatedAt: nowIso,
+                }
+              : item
+          ),
+        };
+      }
+      const stageCount = prev.items.filter(
+        (i) => i.stageId === values.stageId
+      ).length;
+      const created: CustomProductItem = {
+        id: createId('cpi'),
+        stageId: values.stageId,
+        title: values.title,
+        description: values.description,
+        tags: values.tags,
+        customValues: values.customValues,
+        order: stageCount,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      return {
+        ...prev,
+        items: [...prev.items, created],
+      };
+    });
+  };
+
+  const handleDeleteItem = (itemId: string) => {
+    if (!onRequireEdit()) return;
+    onUpdateData((prev) => ({
+      ...prev,
+      items: prev.items.filter((i) => i.id !== itemId),
+    }));
+  };
+
+  const handleMoveItem = (itemId: string, targetStageId: string) => {
+    if (!onRequireEdit()) return;
+    const nowIso = new Date().toISOString();
+    onUpdateData((prev) => ({
+      ...prev,
+      items: prev.items.map((item) =>
+        item.id === itemId
+          ? { ...item, stageId: targetStageId, updatedAt: nowIso }
+          : item
+      ),
+    }));
+  };
+
+  const handleExportCsv = () => {
+    const csv = generateCustomProductCsv(data);
+    const safeSlug = workspace.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+    triggerCsvDownload(`${safeSlug || 'product-board'}.csv`, csv);
+    onNotify?.('Product board CSV export downloaded.');
+  };
+
+  const handleCommitWorkspaceName = () => {
+    const trimmed = wsNameDraft.trim();
+    if (trimmed && trimmed !== workspace.name) {
+      onRenameWorkspace(trimmed);
+    } else {
+      setWsNameDraft(workspace.name);
+    }
+    setRenamingWs(false);
+  };
+
+  return (
+    <main className="mx-auto max-w-[1440px] overflow-x-hidden px-4 py-6 sm:px-6">
+      {/* Header */}
+      <div className="flex flex-col gap-4 border-b border-slate-200/80 dark:border-white/[0.08] pb-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0">
+          <div className="text-xs text-slate-500 dark:text-slate-400">
+            <span>Product Management</span>
+            <span className="mx-1.5" aria-hidden="true">
+              ·
+            </span>
+            <span>Custom Product Board</span>
+          </div>
+          <div className="mt-1 flex min-w-0 items-center gap-2">
+            {renamingWs ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleCommitWorkspaceName();
+                }}
+                className="flex min-w-0 flex-1 items-center gap-2"
+              >
+                <input
+                  type="text"
+                  value={wsNameDraft}
+                  onChange={(e) => setWsNameDraft(e.target.value)}
+                  onBlur={handleCommitWorkspaceName}
+                  autoFocus
+                  aria-label="Workspace name"
+                  className="w-full max-w-xs sm:max-w-md min-w-0 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 font-display text-xl font-bold text-slate-900 dark:text-slate-100 focus:border-slate-900 focus:outline-none"
+                />
+              </form>
+            ) : (
+              <>
+                <h1 className="truncate font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                  {workspace.name}
+                </h1>
+                {canEdit && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWsNameDraft(workspace.name);
+                      setRenamingWs(true);
+                    }}
+                    aria-label="Rename workspace"
+                    className="inline-flex shrink-0 items-center justify-center rounded-md p-1 text-slate-400 dark:text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                  >
+                    <Pencil className="h-4 w-4 shrink-0" />
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              if (!onRequireEdit()) return;
+              setConfigOpen(true);
+            }}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+          >
+            <SlidersHorizontal className="h-4 w-4 shrink-0" />
+            <span>Tags &amp; Fields</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+          >
+            <Download className="h-4 w-4 shrink-0" />
+            <span>Export CSV</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOpenAddStage}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+          >
+            <Plus className="h-4 w-4 shrink-0" />
+            <span>Add Stage</span>
+          </button>
+
+          {sortedStages.length > 0 && (
+            <button
+              type="button"
+              onClick={() => handleOpenNewItem()}
+              className="inline-flex items-center gap-2 rounded-lg bg-slate-900 dark:bg-slate-100 px-3.5 py-2 text-xs font-medium text-white dark:text-slate-900 whitespace-nowrap hover:bg-slate-800 dark:hover:bg-white"
+            >
+              <Plus className="h-4 w-4 shrink-0" />
+              <span>New Item</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Optional Filter Bar when stages exist */}
+      {sortedStages.length > 0 && (
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="relative min-w-0 w-full sm:w-auto sm:min-w-[200px] flex-1 sm:max-w-sm">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 shrink-0 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+            <input
+              id="board-search-input"
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Search product board items"
+              placeholder="Search items or custom fields... (press /)"
+              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400"
+            />
+          </div>
+
+          {data.tags.length > 0 && (
+            <select
+              value={filterTag}
+              onChange={(e) => setFilterTag(e.target.value)}
+              aria-label="Filter by tag"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:focus:border-slate-400"
+            >
+              <option value="all">All Tags</option>
+              {data.tags.map((tag) => (
+                <option key={tag} value={tag}>
+                  {tag}
+                </option>
+              ))}
+            </select>
+          )}
+
+          {(searchQuery || filterTag !== 'all') && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setFilterTag('all');
+              }}
+              className="text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Inline Add Stage Form */}
+      {addingStage && (
+        <form
+          onSubmit={handleCreateStage}
+          className="mt-5 flex flex-col gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:flex-row sm:items-end"
+        >
+          <div className="min-w-0 flex-1">
+            <label
+              htmlFor="new-custom-stage"
+              className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+            >
+              Stage Name
+            </label>
+            <input
+              id="new-custom-stage"
+              type="text"
+              value={newStageName}
+              onChange={(e) => {
+                setNewStageName(e.target.value);
+                if (stageError) setStageError('');
+              }}
+              placeholder="e.g., Ideas, Now, Next, Later, Shipped"
+              autoFocus
+              className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-slate-900 focus:outline-none"
+            />
+            {stageError && (
+              <p className="mt-1 text-xs font-medium text-rose-600" role="alert">
+                {stageError}
+              </p>
+            )}
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="submit"
+              className="rounded-lg bg-slate-900 dark:bg-slate-100 px-4 py-2 text-xs font-medium text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white whitespace-nowrap"
+            >
+              Save Stage
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAddingStage(false);
+                setStageError('');
+              }}
+              className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Board Area */}
+      <div className="mt-6">
+        {sortedStages.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-6 py-16 text-center">
+            <Layers className="mx-auto h-6 w-6 text-slate-400 dark:text-slate-500" />
+            <h2 className="mt-3 font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+              Design your custom product workflow
+            </h2>
+            <p className="mx-auto mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">
+              Add stages (such as Now, Next, Later, or Experimenting,
+              Validating, Launched) and configure custom tags and fields to
+              match how you work.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={handleOpenAddStage}
+                className="inline-flex items-center gap-2 rounded-lg bg-slate-900 dark:bg-slate-100 px-4 py-2 text-sm font-medium text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white"
+              >
+                <Plus className="h-4 w-4 shrink-0" />
+                <span>Add First Stage</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!onRequireEdit()) return;
+                  setConfigOpen(true);
+                }}
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+              >
+                <SlidersHorizontal className="h-4 w-4 shrink-0" />
+                <span>Configure Tags &amp; Fields</span>
+              </button>
+            </div>
+          </div>
+        ) : (Boolean(searchQuery.trim()) || filterTag !== 'all') &&
+          data.items.length > 0 &&
+          filteredItems.length === 0 ? (
+          <FilteredEmptyState
+            message="No items match your current filters."
+            onClearFilters={() => {
+              setSearchQuery('');
+              setFilterTag('all');
+            }}
+          />
+        ) : (
+          <div className="-mx-4 flex items-start gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 [-webkit-overflow-scrolling:touch]">
+            {sortedStages.map((stage, stageIdx) => {
+              const stageItems = filteredItems
+                .filter((i) => i.stageId === stage.id)
+                .sort((a, b) => a.order - b.order);
+              const totalStageItems = data.items.filter(
+                (i) => i.stageId === stage.id
+              ).length;
+              const isDropTarget = dragOverStageId === stage.id;
+
+              return (
+                <section
+                  key={stage.id}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragOverStageId(stage.id);
+                  }}
+                  onDragLeave={() => {
+                    if (dragOverStageId === stage.id) {
+                      setDragOverStageId(null);
+                    }
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragOverStageId(null);
+                    if (draggedItemId) {
+                      handleMoveItem(draggedItemId, stage.id);
+                      setDraggedItemId(null);
+                    }
+                  }}
+                  className={`flex w-72 shrink-0 flex-col rounded-xl border bg-slate-50/70 dark:bg-slate-900/60 transition-colors duration-150 sm:w-80 ${
+                    isDropTarget
+                      ? 'border-slate-400 bg-slate-100/80 dark:border-white/25 dark:bg-slate-800/80'
+                      : 'border-slate-200/80 dark:border-white/[0.08]'
+                  }`}
+                >
+                  {/* Stage Header */}
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 dark:border-white/[0.08] px-3.5 py-3">
+                    {editingStageId === stage.id ? (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          handleSaveRenameStage(stage.id);
+                        }}
+                        className="flex min-w-0 flex-1 items-center"
+                      >
+                        <input
+                          type="text"
+                          value={editingStageName}
+                          onChange={(e) => setEditingStageName(e.target.value)}
+                          onBlur={() => handleSaveRenameStage(stage.id)}
+                          autoFocus
+                          aria-label="Edit stage name"
+                          className="w-full min-w-0 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:border-slate-900 focus:outline-none"
+                        />
+                      </form>
+                    ) : (
+                      <div className="flex min-w-0 items-center gap-2">
+                        <h2 className="truncate font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          {stage.name}
+                        </h2>
+                        <span className="shrink-0 font-mono text-xs text-slate-400 dark:text-slate-500 tabular-nums">
+                          {stageItems.length}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="flex items-center gap-0.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleReorderStage(stage.id, 'left')}
+                        disabled={stageIdx === 0}
+                        aria-label={`Move stage ${stage.name} left`}
+                        className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700 disabled:opacity-30"
+                      >
+                        <ArrowLeft className="h-4 w-4 shrink-0" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleReorderStage(stage.id, 'right')}
+                        disabled={stageIdx === sortedStages.length - 1}
+                        aria-label={`Move stage ${stage.name} right`}
+                        className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700 disabled:opacity-30"
+                      >
+                        <ArrowRight className="h-4 w-4 shrink-0" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!onRequireEdit()) return;
+                          setEditingStageId(stage.id);
+                          setEditingStageName(stage.name);
+                        }}
+                        aria-label={`Rename stage ${stage.name}`}
+                        className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-white hover:text-slate-700"
+                      >
+                        <Pencil className="h-4 w-4 shrink-0" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!onRequireEdit()) return;
+                          if (totalStageItems === 0) {
+                            handleDeleteStage(stage.id);
+                          } else {
+                            setConfirmDeleteStageId(stage.id);
+                          }
+                        }}
+                        aria-label={`Delete stage ${stage.name}`}
+                        className="inline-flex items-center justify-center rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+                      >
+                        <Trash2 className="h-4 w-4 shrink-0" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {confirmDeleteStageId === stage.id && (
+                    <div className="border-b border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
+                      <p>
+                        Delete &ldquo;{stage.name}&rdquo; and its{' '}
+                        {totalStageItems}{' '}
+                        {totalStageItems === 1 ? 'item' : 'items'}?
+                      </p>
+                      <div className="mt-2 flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteStage(stage.id)}
+                          className="rounded bg-rose-600 px-2.5 py-1 font-medium text-white hover:bg-rose-700"
+                        >
+                          Delete
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteStageId(null)}
+                          className="rounded border border-rose-200 bg-white dark:bg-slate-900 px-2.5 py-1 font-medium text-rose-700 hover:bg-rose-50"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Stage Items */}
+                  <div className="flex flex-1 flex-col gap-2.5 p-3">
+                    {stageItems.length === 0 ? (
+                      <div className="rounded-lg border border-dashed border-slate-200 dark:border-slate-800 px-3 py-6 text-center text-xs text-slate-400 dark:text-slate-500">
+                        No items in {stage.name}
+                      </div>
+                    ) : (
+                      stageItems.map((item) => {
+                        const populatedFields = data.customFields.filter(
+                          (f) => Boolean(item.customValues[f.id]?.trim())
+                        );
+                        return (
+                          <article
+                            key={item.id}
+                            draggable={canEdit}
+                            onDragStart={(e) => {
+                              setDraggedItemId(item.id);
+                              e.dataTransfer.effectAllowed = 'move';
+                            }}
+                            onDragEnd={() => {
+                              setDraggedItemId(null);
+                              setDragOverStageId(null);
+                            }}
+                            className={`rounded-lg border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-slate-900 p-3.5 transition-colors duration-150 transition-shadow hover:border-slate-300 dark:hover:border-white/[0.16] ${
+                              draggedItemId === item.id
+                                ? 'opacity-60 shadow-sm'
+                                : ''
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <h3 className="text-sm font-medium leading-snug text-slate-900 dark:text-slate-100">
+                                {item.title}
+                              </h3>
+                              <button
+                                type="button"
+                                onClick={() => handleOpenEditItem(item)}
+                                aria-label={`Edit item ${item.title}`}
+                                className="rounded px-1.5 py-0.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:bg-slate-100 hover:text-slate-900 dark:hover:text-white shrink-0"
+                              >
+                                Edit
+                              </button>
+                            </div>
+
+                            {item.tags.length > 0 && (
+                              <div className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                                {item.tags.join(' · ')}
+                              </div>
+                            )}
+
+                            {item.description && (
+                              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                                {item.description}
+                              </p>
+                            )}
+
+                            {populatedFields.length > 0 && (
+                              <dl className="mt-2.5 space-y-1 border-t border-slate-100 dark:border-slate-800 pt-2 text-xs">
+                                {populatedFields.map((field) => (
+                                  <div
+                                    key={field.id}
+                                    className="flex items-baseline justify-between gap-2"
+                                  >
+                                    <dt className="text-slate-400 dark:text-slate-500 truncate">
+                                      {field.name}
+                                    </dt>
+                                    <dd className="font-medium text-slate-700 dark:text-slate-300 text-right tabular-nums">
+                                      {item.customValues[field.id]}
+                                    </dd>
+                                  </div>
+                                ))}
+                              </dl>
+                            )}
+
+                            {sortedStages.length > 1 && (
+                              <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-2.5">
+                                <label
+                                  htmlFor={`move-custom-${item.id}`}
+                                  className="text-[11px] text-slate-400 dark:text-slate-500"
+                                >
+                                  Stage
+                                </label>
+                                <select
+                                  id={`move-custom-${item.id}`}
+                                  value={item.stageId}
+                                  onChange={(e) =>
+                                    handleMoveItem(item.id, e.target.value)
+                                  }
+                                  className="max-w-[160px] rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/80 px-2 py-1 text-xs text-slate-700 dark:text-slate-300 focus:border-slate-900 focus:outline-none"
+                                >
+                                  {sortedStages.map((s) => (
+                                    <option key={s.id} value={s.id}>
+                                      {s.name}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                            )}
+                          </article>
+                        );
+                      })
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => handleOpenNewItem(stage.id)}
+                      className="mt-0.5 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-transparent py-2 text-xs font-medium text-slate-500 dark:text-slate-400 transition-colors duration-150 hover:border-slate-200/80 hover:bg-white hover:text-slate-900 dark:hover:border-white/[0.08] dark:hover:bg-slate-900 dark:hover:text-white"
+                    >
+                      <Plus className="h-4 w-4 shrink-0" />
+                      <span>Add Item</span>
+                    </button>
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <CustomProductConfigModal
+        open={configOpen}
+        board={data}
+        onClose={() => setConfigOpen(false)}
+        onAddTag={handleAddTag}
+        onRemoveTag={handleRemoveTag}
+        onAddField={handleAddField}
+        onRemoveField={handleRemoveField}
+      />
+
+      <CustomProductItemModal
+        open={itemModalOpen}
+        item={editingItem}
+        defaultStageId={defaultStageId}
+        stages={sortedStages}
+        availableTags={data.tags}
+        customFields={data.customFields}
+        onClose={() => setItemModalOpen(false)}
+        onSave={handleSaveItem}
+        onDelete={handleDeleteItem}
+      />
+    </main>
+  );
+}
