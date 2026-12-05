@@ -277,7 +277,11 @@ export function AuthLandingView({
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#FAFAFA] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <div className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-4 pt-6 pb-28 sm:px-6 sm:pb-20 lg:px-8">
+      <div className="fixed top-5 right-6 z-30">
+        <ThemeToggle className="shrink-0 min-w-[96px] justify-center" />
+      </div>
+
+      <div className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-4 pt-16 pb-28 sm:px-6 sm:pt-12 sm:pb-20 lg:px-8">
         <div className="mb-6 flex items-center justify-between lg:hidden">
           <div className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             PlanaDeck Studio
@@ -1010,40 +1014,37 @@ export function AuthLandingView({
             </a>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <nav aria-label="Legal" className="flex flex-wrap items-center gap-4">
-              {(
-                [
-                  { path: '/terms', label: 'Terms of Service' },
-                  { path: '/privacy', label: 'Privacy Policy' },
-                  { path: '/refunds', label: 'Refund Policy' },
-                ] as const
-              ).map((link) => (
-                <a
-                  key={link.path}
-                  href={link.path}
-                  onClick={(e) => {
-                    if (
-                      !onNavigateLegal ||
-                      e.metaKey ||
-                      e.ctrlKey ||
-                      e.shiftKey ||
-                      e.altKey ||
-                      e.button !== 0
-                    ) {
-                      return;
-                    }
-                    e.preventDefault();
-                    onNavigateLegal(link.path);
-                  }}
-                  className="underline hover:text-slate-900 dark:hover:text-white"
-                >
-                  {link.label}
-                </a>
-              ))}
-            </nav>
-            <ThemeToggle className="shrink-0 min-w-[96px] justify-center" />
-          </div>
+          <nav aria-label="Legal" className="flex flex-wrap items-center gap-4">
+            {(
+              [
+                { path: '/terms', label: 'Terms of Service' },
+                { path: '/privacy', label: 'Privacy Policy' },
+                { path: '/refunds', label: 'Refund Policy' },
+              ] as const
+            ).map((link) => (
+              <a
+                key={link.path}
+                href={link.path}
+                onClick={(e) => {
+                  if (
+                    !onNavigateLegal ||
+                    e.metaKey ||
+                    e.ctrlKey ||
+                    e.shiftKey ||
+                    e.altKey ||
+                    e.button !== 0
+                  ) {
+                    return;
+                  }
+                  e.preventDefault();
+                  onNavigateLegal(link.path);
+                }}
+                className="underline hover:text-slate-900 dark:hover:text-white"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
         </div>
       </footer>
 
