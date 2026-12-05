@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ArrowRight,
   Building2,
   Check,
   Eye,
   EyeOff,
   Lock,
+  Minus,
+  Plus,
   User,
+  Users,
 } from 'lucide-react';
 import {
   AccountType,
@@ -14,6 +16,7 @@ import {
   COMPANY_SIZE_OPTIONS,
   CompanySize,
 } from '../../types/auth';
+import { PLAN_TIERS, PlanTier, calculateAdvancePlan } from '../../types/models';
 import {
   AuthActionResult,
   DEFAULT_REGISTRATION_CLOSED_MESSAGE,
@@ -60,7 +63,7 @@ interface AuthLandingViewProps {
 const OVERVIEW_TABS: ReadonlyArray<{ id: OverviewTab; label: string }> = [
   { id: 'project', label: 'Project Management' },
   { id: 'product', label: 'Product Management' },
-  { id: 'pricing', label: 'Pricing & Terms' },
+  { id: 'pricing', label: 'Pricing & Calculator' },
 ];
 
 const LEGAL_LINKS: ReadonlyArray<{ path: LegalPath; label: string }> = [
@@ -83,6 +86,8 @@ export function AuthLandingView({
     suspendedMessage ? 'login' : defaultTab
   );
   const [overviewTab, setOverviewTab] = useState<OverviewTab>('project');
+  const [selectedPlan, setSelectedPlan] = useState<PlanTier>('solo');
+  const [advanceBlocks, setAdvanceBlocks] = useState<number>(1);
   const [accountType, setAccountType] = useState<AccountType>('individual');
   const [registrationEnabled, setRegistrationEnabled] = useState(true);
   const [registrationClosedMessage, setRegistrationClosedMessage] = useState(
@@ -118,23 +123,9 @@ export function AuthLandingView({
   const [resetFormError, setResetFormError] = useState('');
   const [resetSuccess, setResetSuccess] = useState(false);
 
-  const authCardRef = useRef<HTMLElement>(null);
   const signUpNameInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFocusAuthForm = () => {
-    setIsResetMode(false);
-    setActiveTab('signup');
-    setSignUpErrors({});
-    if (typeof window !== 'undefined') {
-      authCardRef.current?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'center',
-      });
-      window.setTimeout(() => {
-        signUpNameInputRef.current?.focus();
-      }, 180);
-    }
-  };
+  const advanceCalc = calculateAdvancePlan(advanceBlocks);
 
   const handleLegalLinkClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
@@ -304,9 +295,47 @@ export function AuthLandingView({
     }
   };
 
+  const planCards: Array<{
+    key: PlanTier;
+    group: string;
+    title: string;
+    price: string;
+    subtitle: string;
+    caption: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }> = [
+    {
+      key: 'solo',
+      group: 'Individual',
+      title: 'Solo',
+      price: `$${PLAN_TIERS.solo.priceUsd}`,
+      subtitle: '1 user',
+      caption: 'Personal workspace',
+      icon: User,
+    },
+    {
+      key: 'team',
+      group: 'Company',
+      title: 'Team',
+      price: `$${PLAN_TIERS.team.priceUsd}`,
+      subtitle: 'Up to 100 users',
+      caption: 'Growing teams',
+      icon: Users,
+    },
+    {
+      key: 'advance',
+      group: 'Company',
+      title: 'Advance',
+      price: `$${advanceCalc.priceUsd}`,
+      subtitle: `Up to ${advanceCalc.includedUsers} users`,
+      caption: '$149 + $49 / 50 users',
+      icon: Building2,
+    },
+  ];
+
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#FAFAFA] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <main className="mx-auto w-full max-w-4xl flex-1 space-y-12 px-6 py-12">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10 sm:py-12">
         {/* Top Bar */}
         <header className="flex items-center justify-between gap-4">
           <div className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
@@ -316,640 +345,947 @@ export function AuthLandingView({
           <ThemeToggle className="shrink-0 justify-center" />
         </header>
 
-        {/* Hero */}
-        <section className="space-y-6 text-center">
-          <div className="mx-auto max-w-2xl space-y-3">
-            <h1 className="font-display text-3xl font-bold leading-[1.15] tracking-tight text-slate-900 sm:text-4xl [text-wrap:balance] dark:text-white">
-              Calm project and product boards
-            </h1>
-            <p className="text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
-              A focused workspace built for beginner Project and Product
-              Managers without enterprise clutter.
-            </p>
-          </div>
-
-          <div className="flex justify-center">
-            <button
-              type="button"
-              onClick={handleFocusAuthForm}
-              className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white dark:focus-visible:outline-white"
-            >
-              <span>Sign In / Start 3-Day Trial</span>
-              <ArrowRight className="h-4 w-4 shrink-0" />
-            </button>
-          </div>
-
-          {/* Interactive Pill Buttons */}
-          <div className="space-y-4 pt-2">
-            <div
-              role="tablist"
-              aria-label="Explore PlanaDeck Studio"
-              className="flex flex-wrap items-center justify-center gap-2"
-            >
-              {OVERVIEW_TABS.map((tab) => {
-                const isSelected = overviewTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    id={`overview-tab-${tab.id}`}
-                    aria-selected={isSelected}
-                    aria-controls={`overview-panel-${tab.id}`}
-                    onClick={() => setOverviewTab(tab.id)}
-                    className={`rounded-full border px-4 py-1.5 text-xs font-medium transition-colors ${
-                      isSelected
-                        ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
-                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-white'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
+        {/* Two-Column Split Layout */}
+        <div className="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+          {/* Left Column: Headline, Summary & Interactive Tabs */}
+          <section className="space-y-8 lg:col-span-7">
+            <div className="space-y-3">
+              <h1 className="font-display text-3xl font-bold leading-[1.15] tracking-tight text-slate-900 sm:text-4xl [text-wrap:balance] dark:text-white">
+                Calm project and product boards
+              </h1>
+              <p className="max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
+                A focused workspace built for beginner Project and Product
+                Managers without enterprise clutter.
+              </p>
             </div>
 
-            {/* Active Pill Panel */}
-            <div
-              role="tabpanel"
-              id={`overview-panel-${overviewTab}`}
-              aria-labelledby={`overview-tab-${overviewTab}`}
-              className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 text-left dark:border-slate-800 dark:bg-slate-900"
-            >
-              {overviewTab === 'project' && (
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                  <div>
-                    <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-white">
-                      Kanban
-                    </h2>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                      Customizable columns, list and analytics views, and
-                      column-grouped CSV export.
-                    </p>
-                  </div>
-                  <div>
-                    <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-white">
-                      Scrum
-                    </h2>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                      Structured backlog management and sprint planning with
-                      clean completion summaries.
-                    </p>
-                  </div>
-                </div>
-              )}
+            {/* Interactive Pill Tabs */}
+            <div className="space-y-4">
+              <div
+                role="tablist"
+                aria-label="Explore PlanaDeck Studio"
+                className="flex flex-wrap items-center gap-2"
+              >
+                {OVERVIEW_TABS.map((tab) => {
+                  const isSelected = overviewTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      id={`overview-tab-${tab.id}`}
+                      aria-selected={isSelected}
+                      aria-controls={`overview-panel-${tab.id}`}
+                      onClick={() => setOverviewTab(tab.id)}
+                      className={`rounded-full border px-4 py-1.5 text-xs font-medium transition-colors ${
+                        isSelected
+                          ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
+                          : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-white'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
 
-              {overviewTab === 'product' && (
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                  <div>
-                    <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-white">
-                      Discovery
-                    </h2>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                      Capture user insights and organize product opportunities
-                      before committing to delivery.
-                    </p>
-                  </div>
-                  <div>
-                    <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-white">
-                      Custom Boards
-                    </h2>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                      User-created custom boards tailored to your team&apos;s
-                      product workflow.
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {overviewTab === 'pricing' && (
-                <div className="space-y-4">
-                  <div className="flex flex-col justify-between gap-2 border-b border-slate-200 pb-4 sm:flex-row sm:items-baseline dark:border-slate-800">
+              {/* Active Panel */}
+              <div
+                role="tabpanel"
+                id={`overview-panel-${overviewTab}`}
+                aria-labelledby={`overview-tab-${overviewTab}`}
+                className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+              >
+                {overviewTab === 'project' && (
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     <div>
                       <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-white">
-                        3-Day Free Trial, then $100 one-time
+                        Kanban
                       </h2>
-                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                        Lifetime license for up to 5 seats—no recurring
-                        subscription.
+                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                        Customizable columns, list and analytics views, and
+                        column-grouped CSV export.
                       </p>
                     </div>
-                    <div className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-                      $100
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col justify-between gap-3 text-xs text-slate-600 sm:flex-row sm:items-center dark:text-slate-300">
                     <div>
-                      Operated by{' '}
-                      <strong className="font-semibold text-slate-900 dark:text-white">
-                        Levan Ksovreli
-                      </strong>{' '}
-                      ·{' '}
-                      <a
-                        href="mailto:support@planadeck.studio"
-                        className="font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
-                      >
-                        support@planadeck.studio
-                      </a>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3">
-                      {LEGAL_LINKS.map((link) => (
-                        <a
-                          key={link.path}
-                          href={link.path}
-                          onClick={(e) => handleLegalLinkClick(e, link.path)}
-                          className="font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700 dark:text-slate-200 dark:hover:text-white"
-                        >
-                          {link.label}
-                        </a>
-                      ))}
+                      <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-white">
+                        Scrum
+                      </h2>
+                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                        Structured backlog management and sprint planning with
+                        clean completion summaries.
+                      </p>
                     </div>
                   </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
+                )}
 
-        {/* Auth Card */}
-        <section ref={authCardRef} aria-label="Account access">
-          <div className="mx-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 dark:border-slate-800 dark:bg-slate-900">
-            {isResetMode ? (
-              <div>
-                <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                  Reset Password
-                </h2>
-                <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
-                  Enter your email address and we&apos;ll send you a link to
-                  reset your password.
-                </p>
+                {overviewTab === 'product' && (
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div>
+                      <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-white">
+                        Discovery
+                      </h2>
+                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                        Capture user insights and organize product opportunities
+                        before committing to delivery.
+                      </p>
+                    </div>
+                    <div>
+                      <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-white">
+                        Custom Boards
+                      </h2>
+                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                        User-created custom boards tailored to your team&apos;s
+                        product workflow.
+                      </p>
+                    </div>
+                  </div>
+                )}
 
-                {resetSuccess ? (
-                  <div className="mt-6 space-y-5">
-                    <div
-                      role="status"
-                      className="flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm text-emerald-900"
-                    >
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                      <span>
-                        If an account exists for that email, we sent a password
-                        reset link.
+                {overviewTab === 'pricing' && (
+                  <div className="space-y-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-xs font-medium text-slate-700 dark:text-slate-200">
+                        7-Day Free Trial · One-time lifetime license
+                      </div>
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                        No recurring subscription
                       </span>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={exitResetMode}
-                      className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+                    {/* Individual & Company Plan Cards */}
+                    <div
+                      role="radiogroup"
+                      aria-label="Lifetime license plans"
+                      className="grid grid-cols-1 gap-3 sm:grid-cols-3"
                     >
-                      Back to Log In
-                    </button>
-                  </div>
-                ) : (
-                  <form
-                    onSubmit={handleResetSubmit}
-                    className="mt-6 space-y-4"
-                    noValidate
-                  >
-                    {resetFormError && (
-                      <div
-                        role="alert"
-                        className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800"
-                      >
-                        {resetFormError}
-                      </div>
-                    )}
+                      {planCards.map((plan) => {
+                        const isSelected = selectedPlan === plan.key;
+                        const Icon = plan.icon;
+                        return (
+                          <button
+                            key={plan.key}
+                            type="button"
+                            role="radio"
+                            aria-checked={isSelected}
+                            onClick={() => setSelectedPlan(plan.key)}
+                            className={`flex cursor-pointer flex-col justify-between rounded-xl border p-3.5 text-left transition-colors ${
+                              isSelected
+                                ? 'border-slate-900 bg-slate-50/70 dark:border-slate-200 dark:bg-slate-800/70'
+                                : 'border-slate-200/80 bg-white hover:border-slate-300 dark:border-white/[0.08] dark:bg-slate-900/50 dark:hover:border-white/[0.16]'
+                            }`}
+                          >
+                            <div>
+                              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                                {plan.group}
+                              </div>
+                              <div className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                                <Icon className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-slate-400" />
+                                <span>{plan.title}</span>
+                              </div>
+                              <div className="mt-0.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+                                {plan.subtitle}
+                              </div>
+                            </div>
 
-                    <div>
-                      <label
-                        htmlFor="reset-email"
-                        className="block text-sm font-medium text-slate-800 dark:text-slate-200"
-                      >
-                        Email Address
-                      </label>
-                      <input
-                        id="reset-email"
-                        type="email"
-                        autoComplete="email"
-                        value={resetEmail}
-                        onChange={(e) => {
-                          setResetEmail(e.target.value);
-                          if (resetErrors.email) {
-                            setResetErrors((prev) => ({ ...prev, email: '' }));
-                          }
-                          if (resetFormError) setResetFormError('');
-                        }}
-                        placeholder="you@example.com"
-                        className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
-                          resetErrors.email
-                            ? 'border-rose-400 focus:border-rose-500'
-                            : 'border-slate-200 focus:border-slate-900 dark:border-slate-700'
-                        }`}
-                      />
-                      {resetErrors.email && (
-                        <p
-                          className="mt-1 text-xs font-medium text-rose-600"
-                          role="alert"
-                        >
-                          {resetErrors.email}
-                        </p>
-                      )}
+                            <div className="mt-3">
+                              <div className="flex items-baseline gap-1">
+                                <span className="font-display text-2xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
+                                  {plan.price}
+                                </span>
+                                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                                  one-time
+                                </span>
+                              </div>
+                              <div className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">
+                                {plan.caption}
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
 
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="mt-2 w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
-                    >
-                      {isSubmitting ? 'Sending Reset Link...' : 'Send Reset Link'}
-                    </button>
+                    {/* +50 Users Seat Calculator */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-2.5 dark:border-white/[0.08] dark:bg-slate-800/50">
+                      <div>
+                        <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                          Advance seat calculator: up to{' '}
+                          {advanceCalc.includedUsers} users (${advanceCalc.priceUsd}
+                          )
+                        </div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                          $149 base (100 users) + {advanceBlocks} × $49 (+
+                          {advanceBlocks * 50} users)
+                        </div>
+                      </div>
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedPlan('advance');
+                            setAdvanceBlocks((b) => Math.max(1, b - 1));
+                          }}
+                          disabled={advanceBlocks <= 1}
+                          aria-label="Decrease 50-user block"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                        >
+                          <Minus className="h-3.5 w-3.5 shrink-0" />
+                        </button>
+                        <span className="min-w-[68px] text-center text-xs font-semibold text-slate-900 tabular-nums dark:text-slate-100">
+                          +{advanceBlocks * 50} users
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedPlan('advance');
+                            setAdvanceBlocks((b) => Math.min(20, b + 1));
+                          }}
+                          disabled={advanceBlocks >= 20}
+                          aria-label="Increase 50-user block"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                        >
+                          <Plus className="h-3.5 w-3.5 shrink-0" />
+                        </button>
+                      </div>
+                    </div>
 
-                    <p className="text-center text-xs text-slate-500 dark:text-slate-400">
+                    {/* Operator & Legal Links */}
+                    <div className="flex flex-col justify-between gap-2 border-t border-slate-200 pt-4 text-xs text-slate-600 sm:flex-row sm:items-center dark:border-slate-800 dark:text-slate-300">
+                      <div>
+                        Operated by{' '}
+                        <strong className="font-semibold text-slate-900 dark:text-white">
+                          Levan Ksovreli
+                        </strong>{' '}
+                        ·{' '}
+                        <a
+                          href="mailto:support@planadeck.studio"
+                          className="font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
+                        >
+                          support@planadeck.studio
+                        </a>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3">
+                        {LEGAL_LINKS.map((link) => (
+                          <a
+                            key={link.path}
+                            href={link.path}
+                            onClick={(e) => handleLegalLinkClick(e, link.path)}
+                            className="font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700 dark:text-slate-200 dark:hover:text-white"
+                          >
+                            {link.label}
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {/* Right Column: Sticky Auth Card */}
+          <section
+            aria-label="Account access"
+            className="lg:col-span-5 lg:sticky lg:top-8"
+          >
+            <div className="w-full rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 dark:border-slate-800 dark:bg-slate-900">
+              {isResetMode ? (
+                <div>
+                  <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                    Reset Password
+                  </h2>
+                  <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+                    Enter your email address and we&apos;ll send you a link to
+                    reset your password.
+                  </p>
+
+                  {resetSuccess ? (
+                    <div className="mt-6 space-y-5">
+                      <div
+                        role="status"
+                        className="flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm text-emerald-900"
+                      >
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                        <span>
+                          If an account exists for that email, we sent a
+                          password reset link.
+                        </span>
+                      </div>
+
                       <button
                         type="button"
                         onClick={exitResetMode}
-                        className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100"
+                        className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
                       >
                         Back to Log In
                       </button>
-                    </p>
-                  </form>
-                )}
-              </div>
-            ) : (
-              <>
-                {/* Log In / Sign Up Tabs */}
-                <div
-                  className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800"
-                  role="tablist"
-                  aria-label="Authentication mode"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === 'login'}
-                    onClick={() => {
-                      setActiveTab('login');
-                      setLoginFormError('');
-                      setLoginErrors({});
-                    }}
-                    className={`rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
-                      activeTab === 'login'
-                        ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                    }`}
-                  >
-                    Log In
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === 'signup'}
-                    onClick={() => {
-                      setActiveTab('signup');
-                      setSignUpErrors({});
-                    }}
-                    className={`rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
-                      activeTab === 'signup'
-                        ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                    }`}
-                  >
-                    Sign Up
-                  </button>
-                </div>
-
-                {/* SIGN UP FLOW */}
-                {activeTab === 'signup' && (
-                  <form
-                    onSubmit={handleSignUpSubmit}
-                    className="mt-6 space-y-4"
-                    noValidate
-                  >
-                    {!registrationEnabled && (
-                      <div
-                        role="alert"
-                        className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs font-medium text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-200"
-                      >
-                        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-                        <span>{registrationClosedMessage}</span>
-                      </div>
-                    )}
-
-                    {signUpFormError && (
-                      <div
-                        role="alert"
-                        className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-200"
-                      >
-                        {signUpFormError}
-                      </div>
-                    )}
-
-                    <fieldset
-                      disabled={!registrationEnabled}
-                      className="space-y-4 disabled:opacity-60"
+                    </div>
+                  ) : (
+                    <form
+                      onSubmit={handleResetSubmit}
+                      className="mt-6 space-y-4"
+                      noValidate
                     >
-                      <div>
-                        <span className="block text-xs font-medium text-slate-500 dark:text-slate-400">
-                          Account Type
-                        </span>
+                      {resetFormError && (
                         <div
-                          className="mt-1.5 grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800"
-                          role="radiogroup"
-                          aria-label="Account type"
+                          role="alert"
+                          className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800"
                         >
-                          <button
-                            type="button"
-                            role="radio"
-                            aria-checked={accountType === 'individual'}
-                            onClick={() => handleSwitchAccountType('individual')}
-                            className={`inline-flex items-center justify-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
-                              accountType === 'individual'
-                                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                            }`}
-                          >
-                            <User className="h-4 w-4 shrink-0" />
-                            <span>Individual</span>
-                          </button>
-                          <button
-                            type="button"
-                            role="radio"
-                            aria-checked={accountType === 'company'}
-                            onClick={() => handleSwitchAccountType('company')}
-                            className={`inline-flex items-center justify-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
-                              accountType === 'company'
-                                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                            }`}
-                          >
-                            <Building2 className="h-4 w-4 shrink-0" />
-                            <span>Company</span>
-                          </button>
+                          {resetFormError}
                         </div>
-                      </div>
+                      )}
 
-                      {/* Full Name */}
                       <div>
                         <label
-                          htmlFor="signup-fullname"
+                          htmlFor="reset-email"
                           className="block text-sm font-medium text-slate-800 dark:text-slate-200"
                         >
-                          {accountType === 'company'
-                            ? 'Full Name (Account Owner)'
-                            : 'Full Name'}
+                          Email Address
                         </label>
                         <input
-                          ref={signUpNameInputRef}
-                          id="signup-fullname"
-                          type="text"
-                          autoComplete="name"
-                          value={fullName}
-                          onChange={(e) => handleFullNameChange(e.target.value)}
-                          placeholder={
-                            accountType === 'company'
-                              ? 'e.g., Jordan Kim'
-                              : 'e.g., Alex Rivera'
-                          }
+                          id="reset-email"
+                          type="email"
+                          autoComplete="email"
+                          value={resetEmail}
+                          onChange={(e) => {
+                            setResetEmail(e.target.value);
+                            if (resetErrors.email) {
+                              setResetErrors((prev) => ({ ...prev, email: '' }));
+                            }
+                            if (resetFormError) setResetFormError('');
+                          }}
+                          placeholder="you@example.com"
                           className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
-                            signUpErrors.fullName
+                            resetErrors.email
                               ? 'border-rose-400 focus:border-rose-500'
                               : 'border-slate-200 focus:border-slate-900 dark:border-slate-700'
                           }`}
                         />
-                        {signUpErrors.fullName && (
+                        {resetErrors.email && (
                           <p
                             className="mt-1 text-xs font-medium text-rose-600"
                             role="alert"
                           >
-                            {signUpErrors.fullName}
+                            {resetErrors.email}
                           </p>
                         )}
                       </div>
 
-                      {/* Workspace Name / Company Name */}
-                      <div>
-                        <div className="flex items-center justify-between gap-2">
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="mt-2 w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+                      >
+                        {isSubmitting
+                          ? 'Sending Reset Link...'
+                          : 'Send Reset Link'}
+                      </button>
+
+                      <p className="text-center text-xs text-slate-500 dark:text-slate-400">
+                        <button
+                          type="button"
+                          onClick={exitResetMode}
+                          className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100"
+                        >
+                          Back to Log In
+                        </button>
+                      </p>
+                    </form>
+                  )}
+                </div>
+              ) : (
+                <>
+                  {/* Log In / Sign Up Tabs */}
+                  <div
+                    className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800"
+                    role="tablist"
+                    aria-label="Authentication mode"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={activeTab === 'login'}
+                      onClick={() => {
+                        setActiveTab('login');
+                        setLoginFormError('');
+                        setLoginErrors({});
+                      }}
+                      className={`rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
+                        activeTab === 'login'
+                          ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                      }`}
+                    >
+                      Log In
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={activeTab === 'signup'}
+                      onClick={() => {
+                        setActiveTab('signup');
+                        setSignUpErrors({});
+                      }}
+                      className={`rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
+                        activeTab === 'signup'
+                          ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                      }`}
+                    >
+                      Sign Up
+                    </button>
+                  </div>
+
+                  {/* SIGN UP FLOW */}
+                  {activeTab === 'signup' && (
+                    <form
+                      onSubmit={handleSignUpSubmit}
+                      className="mt-6 space-y-4"
+                      noValidate
+                    >
+                      {!registrationEnabled && (
+                        <div
+                          role="alert"
+                          className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs font-medium text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-200"
+                        >
+                          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                          <span>{registrationClosedMessage}</span>
+                        </div>
+                      )}
+
+                      {signUpFormError && (
+                        <div
+                          role="alert"
+                          className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-200"
+                        >
+                          {signUpFormError}
+                        </div>
+                      )}
+
+                      <fieldset
+                        disabled={!registrationEnabled}
+                        className="space-y-4 disabled:opacity-60"
+                      >
+                        <div>
+                          <span className="block text-xs font-medium text-slate-500 dark:text-slate-400">
+                            Account Type
+                          </span>
+                          <div
+                            className="mt-1.5 grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800"
+                            role="radiogroup"
+                            aria-label="Account type"
+                          >
+                            <button
+                              type="button"
+                              role="radio"
+                              aria-checked={accountType === 'individual'}
+                              onClick={() =>
+                                handleSwitchAccountType('individual')
+                              }
+                              className={`inline-flex items-center justify-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                                accountType === 'individual'
+                                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                              }`}
+                            >
+                              <User className="h-4 w-4 shrink-0" />
+                              <span>Individual</span>
+                            </button>
+                            <button
+                              type="button"
+                              role="radio"
+                              aria-checked={accountType === 'company'}
+                              onClick={() => handleSwitchAccountType('company')}
+                              className={`inline-flex items-center justify-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                                accountType === 'company'
+                                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                              }`}
+                            >
+                              <Building2 className="h-4 w-4 shrink-0" />
+                              <span>Company</span>
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Full Name */}
+                        <div>
                           <label
-                            htmlFor="signup-workspace"
+                            htmlFor="signup-fullname"
                             className="block text-sm font-medium text-slate-800 dark:text-slate-200"
                           >
                             {accountType === 'company'
-                              ? 'Company / Workspace Name'
-                              : 'Workspace Name'}
+                              ? 'Full Name (Account Owner)'
+                              : 'Full Name'}
                           </label>
-                          {accountType === 'individual' &&
-                            suggestedPersonalWorkspace &&
-                            workspaceName !== suggestedPersonalWorkspace && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setWorkspaceName(suggestedPersonalWorkspace);
-                                  setWorkspaceManuallyEdited(false);
-                                  if (signUpErrors.workspaceName) {
+                          <input
+                            ref={signUpNameInputRef}
+                            id="signup-fullname"
+                            type="text"
+                            autoComplete="name"
+                            value={fullName}
+                            onChange={(e) =>
+                              handleFullNameChange(e.target.value)
+                            }
+                            placeholder={
+                              accountType === 'company'
+                                ? 'e.g., Jordan Kim'
+                                : 'e.g., Alex Rivera'
+                            }
+                            className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
+                              signUpErrors.fullName
+                                ? 'border-rose-400 focus:border-rose-500'
+                                : 'border-slate-200 focus:border-slate-900 dark:border-slate-700'
+                            }`}
+                          />
+                          {signUpErrors.fullName && (
+                            <p
+                              className="mt-1 text-xs font-medium text-rose-600"
+                              role="alert"
+                            >
+                              {signUpErrors.fullName}
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Workspace Name / Company Name */}
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <label
+                              htmlFor="signup-workspace"
+                              className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+                            >
+                              {accountType === 'company'
+                                ? 'Company / Workspace Name'
+                                : 'Workspace Name'}
+                            </label>
+                            {accountType === 'individual' &&
+                              suggestedPersonalWorkspace &&
+                              workspaceName !== suggestedPersonalWorkspace && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setWorkspaceName(
+                                      suggestedPersonalWorkspace
+                                    );
+                                    setWorkspaceManuallyEdited(false);
+                                    if (signUpErrors.workspaceName) {
+                                      setSignUpErrors((prev) => ({
+                                        ...prev,
+                                        workspaceName: '',
+                                      }));
+                                    }
+                                  }}
+                                  className="text-xs font-medium text-slate-500 underline hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                                >
+                                  Use &ldquo;{suggestedPersonalWorkspace}&rdquo;
+                                </button>
+                              )}
+                          </div>
+                          <input
+                            id="signup-workspace"
+                            type="text"
+                            value={workspaceName}
+                            onChange={(e) => {
+                              setWorkspaceName(e.target.value);
+                              setWorkspaceManuallyEdited(true);
+                              if (signUpErrors.workspaceName) {
+                                setSignUpErrors((prev) => ({
+                                  ...prev,
+                                  workspaceName: '',
+                                }));
+                              }
+                            }}
+                            placeholder={
+                              accountType === 'company'
+                                ? 'e.g., Northstar Labs'
+                                : suggestedPersonalWorkspace ||
+                                  "e.g., Alex's Workspace"
+                            }
+                            className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
+                              signUpErrors.workspaceName
+                                ? 'border-rose-400 focus:border-rose-500'
+                                : 'border-slate-200 focus:border-slate-900 dark:border-slate-700'
+                            }`}
+                          />
+                          {signUpErrors.workspaceName && (
+                            <p
+                              className="mt-1 text-xs font-medium text-rose-600"
+                              role="alert"
+                            >
+                              {signUpErrors.workspaceName}
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Company-only fields: Company Size & Role / Title */}
+                        {accountType === 'company' && (
+                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                              <label
+                                htmlFor="signup-company-size"
+                                className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+                              >
+                                Company Size
+                              </label>
+                              <select
+                                id="signup-company-size"
+                                value={companySize}
+                                onChange={(e) => {
+                                  setCompanySize(e.target.value as CompanySize);
+                                  if (signUpErrors.companySize) {
                                     setSignUpErrors((prev) => ({
                                       ...prev,
-                                      workspaceName: '',
+                                      companySize: '',
                                     }));
                                   }
                                 }}
-                                className="text-xs font-medium text-slate-500 underline hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                                className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 ${
+                                  signUpErrors.companySize
+                                    ? 'border-rose-400 focus:border-rose-500'
+                                    : 'border-slate-200 focus:border-slate-900 dark:border-slate-700'
+                                }`}
                               >
-                                Use &ldquo;{suggestedPersonalWorkspace}&rdquo;
-                              </button>
-                            )}
-                        </div>
-                        <input
-                          id="signup-workspace"
-                          type="text"
-                          value={workspaceName}
-                          onChange={(e) => {
-                            setWorkspaceName(e.target.value);
-                            setWorkspaceManuallyEdited(true);
-                            if (signUpErrors.workspaceName) {
-                              setSignUpErrors((prev) => ({
-                                ...prev,
-                                workspaceName: '',
-                              }));
-                            }
-                          }}
-                          placeholder={
-                            accountType === 'company'
-                              ? 'e.g., Northstar Labs'
-                              : suggestedPersonalWorkspace ||
-                                "e.g., Alex's Workspace"
-                          }
-                          className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
-                            signUpErrors.workspaceName
-                              ? 'border-rose-400 focus:border-rose-500'
-                              : 'border-slate-200 focus:border-slate-900 dark:border-slate-700'
-                          }`}
-                        />
-                        {signUpErrors.workspaceName && (
-                          <p
-                            className="mt-1 text-xs font-medium text-rose-600"
-                            role="alert"
-                          >
-                            {signUpErrors.workspaceName}
-                          </p>
-                        )}
-                      </div>
+                                {COMPANY_SIZE_OPTIONS.map((size) => (
+                                  <option key={size} value={size}>
+                                    {size}
+                                  </option>
+                                ))}
+                              </select>
+                              {signUpErrors.companySize && (
+                                <p
+                                  className="mt-1 text-xs font-medium text-rose-600"
+                                  role="alert"
+                                >
+                                  {signUpErrors.companySize}
+                                </p>
+                              )}
+                            </div>
 
-                      {/* Company-only fields: Company Size & Role / Title */}
-                      {accountType === 'company' && (
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                          <div>
-                            <label
-                              htmlFor="signup-company-size"
-                              className="block text-sm font-medium text-slate-800 dark:text-slate-200"
-                            >
-                              Company Size
-                            </label>
-                            <select
-                              id="signup-company-size"
-                              value={companySize}
-                              onChange={(e) => {
-                                setCompanySize(e.target.value as CompanySize);
-                                if (signUpErrors.companySize) {
-                                  setSignUpErrors((prev) => ({
-                                    ...prev,
-                                    companySize: '',
-                                  }));
-                                }
-                              }}
-                              className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 ${
-                                signUpErrors.companySize
-                                  ? 'border-rose-400 focus:border-rose-500'
-                                  : 'border-slate-200 focus:border-slate-900 dark:border-slate-700'
-                              }`}
-                            >
-                              {COMPANY_SIZE_OPTIONS.map((size) => (
-                                <option key={size} value={size}>
-                                  {size}
-                                </option>
-                              ))}
-                            </select>
-                            {signUpErrors.companySize && (
-                              <p
-                                className="mt-1 text-xs font-medium text-rose-600"
-                                role="alert"
+                            <div>
+                              <label
+                                htmlFor="signup-role"
+                                className="block text-sm font-medium text-slate-800 dark:text-slate-200"
                               >
-                                {signUpErrors.companySize}
-                              </p>
-                            )}
+                                Role / Title
+                              </label>
+                              <input
+                                id="signup-role"
+                                type="text"
+                                value={role}
+                                onChange={(e) => {
+                                  setRole(e.target.value);
+                                  if (signUpErrors.role) {
+                                    setSignUpErrors((prev) => ({
+                                      ...prev,
+                                      role: '',
+                                    }));
+                                  }
+                                }}
+                                placeholder="e.g., Product Manager"
+                                className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
+                                  signUpErrors.role
+                                    ? 'border-rose-400 focus:border-rose-500'
+                                    : 'border-slate-200 focus:border-slate-900 dark:border-slate-700'
+                                }`}
+                              />
+                              {signUpErrors.role && (
+                                <p
+                                  className="mt-1 text-xs font-medium text-rose-600"
+                                  role="alert"
+                                >
+                                  {signUpErrors.role}
+                                </p>
+                              )}
+                            </div>
                           </div>
+                        )}
 
-                          <div>
-                            <label
-                              htmlFor="signup-role"
-                              className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+                        {/* Email */}
+                        <div>
+                          <label
+                            htmlFor="signup-email"
+                            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+                          >
+                            {accountType === 'company'
+                              ? 'Work Email Address'
+                              : 'Email Address'}
+                          </label>
+                          <input
+                            id="signup-email"
+                            type="email"
+                            autoComplete="email"
+                            value={signUpEmail}
+                            onChange={(e) => {
+                              setSignUpEmail(e.target.value);
+                              if (signUpErrors.email) {
+                                setSignUpErrors((prev) => ({
+                                  ...prev,
+                                  email: '',
+                                }));
+                              }
+                            }}
+                            placeholder={
+                              accountType === 'company'
+                                ? 'jordan@company.com'
+                                : 'alex@example.com'
+                            }
+                            className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
+                              signUpErrors.email
+                                ? 'border-rose-400 focus:border-rose-500'
+                                : 'border-slate-200 focus:border-slate-900 dark:border-slate-700'
+                            }`}
+                          />
+                          {signUpErrors.email && (
+                            <p
+                              className="mt-1 text-xs font-medium text-rose-600"
+                              role="alert"
                             >
-                              Role / Title
-                            </label>
+                              {signUpErrors.email}
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Password */}
+                        <div>
+                          <label
+                            htmlFor="signup-password"
+                            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+                          >
+                            Password
+                          </label>
+                          <div className="relative mt-1.5">
                             <input
-                              id="signup-role"
-                              type="text"
-                              value={role}
+                              id="signup-password"
+                              type={showSignUpPassword ? 'text' : 'password'}
+                              autoComplete="new-password"
+                              value={signUpPassword}
                               onChange={(e) => {
-                                setRole(e.target.value);
-                                if (signUpErrors.role) {
+                                setSignUpPassword(e.target.value);
+                                if (signUpErrors.password) {
                                   setSignUpErrors((prev) => ({
                                     ...prev,
-                                    role: '',
+                                    password: '',
                                   }));
                                 }
                               }}
-                              placeholder="e.g., Product Manager"
-                              className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
-                                signUpErrors.role
+                              placeholder="At least 6 characters"
+                              className={`w-full rounded-lg border bg-white py-2 pl-3 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
+                                signUpErrors.password
                                   ? 'border-rose-400 focus:border-rose-500'
                                   : 'border-slate-200 focus:border-slate-900 dark:border-slate-700'
                               }`}
                             />
-                            {signUpErrors.role && (
-                              <p
-                                className="mt-1 text-xs font-medium text-rose-600"
-                                role="alert"
-                              >
-                                {signUpErrors.role}
-                              </p>
-                            )}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setShowSignUpPassword((prev) => !prev)
+                              }
+                              aria-label={
+                                showSignUpPassword
+                                  ? 'Hide password'
+                                  : 'Show password'
+                              }
+                              className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center justify-center rounded p-1 text-slate-400 hover:text-slate-700 dark:text-slate-500"
+                            >
+                              {showSignUpPassword ? (
+                                <EyeOff className="h-4 w-4 shrink-0" />
+                              ) : (
+                                <Eye className="h-4 w-4 shrink-0" />
+                              )}
+                            </button>
                           </div>
+                          {signUpErrors.password && (
+                            <p
+                              className="mt-1 text-xs font-medium text-rose-600"
+                              role="alert"
+                            >
+                              {signUpErrors.password}
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Mandatory Terms of Service & Privacy Policy Agreement */}
+                        <div>
+                          <div
+                            className={`rounded-lg border px-3 py-2.5 transition-colors ${
+                              signUpErrors.acceptedLegal
+                                ? 'border-rose-400 bg-rose-50/50 dark:border-rose-500/70 dark:bg-rose-950/25'
+                                : 'border-slate-200 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-900/60'
+                            }`}
+                          >
+                            <label
+                              htmlFor="signup-accept-legal"
+                              className="flex cursor-pointer items-center gap-2.5 text-xs leading-5 text-slate-600 dark:text-slate-300"
+                            >
+                              <input
+                                id="signup-accept-legal"
+                                type="checkbox"
+                                checked={acceptedLegal}
+                                aria-required="true"
+                                aria-invalid={Boolean(
+                                  signUpErrors.acceptedLegal
+                                )}
+                                onChange={(e) => {
+                                  setAcceptedLegal(e.target.checked);
+                                  if (signUpErrors.acceptedLegal) {
+                                    setSignUpErrors((prev) => ({
+                                      ...prev,
+                                      acceptedLegal: '',
+                                    }));
+                                  }
+                                }}
+                                className="h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/25 focus-visible:ring-offset-0 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus-visible:ring-slate-400/35"
+                              />
+                              <span className="min-w-0">
+                                I agree to the{' '}
+                                <a
+                                  href="/terms"
+                                  onClick={(e) =>
+                                    handleLegalLinkClick(e, '/terms')
+                                  }
+                                  className="whitespace-nowrap font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
+                                >
+                                  Terms of Service
+                                </a>{' '}
+                                and{' '}
+                                <a
+                                  href="/privacy"
+                                  onClick={(e) =>
+                                    handleLegalLinkClick(e, '/privacy')
+                                  }
+                                  className="whitespace-nowrap font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
+                                >
+                                  Privacy Policy
+                                </a>
+                              </span>
+                            </label>
+                          </div>
+                          {signUpErrors.acceptedLegal && (
+                            <p
+                              className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400"
+                              role="alert"
+                            >
+                              {signUpErrors.acceptedLegal}
+                            </p>
+                          )}
+                        </div>
+
+                        <button
+                          type="submit"
+                          disabled={isSubmitting || !registrationEnabled}
+                          className="mt-2 w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+                        >
+                          {isSubmitting
+                            ? 'Starting Free Trial...'
+                            : 'Start 7-Day Free Trial'}
+                        </button>
+                      </fieldset>
+
+                      <p className="text-center text-xs text-slate-500 dark:text-slate-400">
+                        Already have an account?{' '}
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('login')}
+                          className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100"
+                        >
+                          Log In
+                        </button>
+                      </p>
+                    </form>
+                  )}
+
+                  {/* LOG IN FLOW */}
+                  {activeTab === 'login' && (
+                    <form
+                      onSubmit={handleLoginSubmit}
+                      className="mt-6 space-y-4"
+                      noValidate
+                    >
+                      {(suspendedMessage || loginFormError) && (
+                        <div
+                          role="alert"
+                          className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-200"
+                        >
+                          {suspendedMessage || loginFormError}
                         </div>
                       )}
 
-                      {/* Email */}
                       <div>
                         <label
-                          htmlFor="signup-email"
+                          htmlFor="login-email"
                           className="block text-sm font-medium text-slate-800 dark:text-slate-200"
                         >
-                          {accountType === 'company'
-                            ? 'Work Email Address'
-                            : 'Email Address'}
+                          Email Address
                         </label>
                         <input
-                          id="signup-email"
+                          id="login-email"
                           type="email"
                           autoComplete="email"
-                          value={signUpEmail}
+                          value={loginEmail}
                           onChange={(e) => {
-                            setSignUpEmail(e.target.value);
-                            if (signUpErrors.email) {
-                              setSignUpErrors((prev) => ({
+                            setLoginEmail(e.target.value);
+                            if (loginErrors.email) {
+                              setLoginErrors((prev) => ({
                                 ...prev,
                                 email: '',
                               }));
                             }
+                            if (loginFormError) setLoginFormError('');
                           }}
-                          placeholder={
-                            accountType === 'company'
-                              ? 'jordan@company.com'
-                              : 'alex@example.com'
-                          }
+                          placeholder="you@example.com"
                           className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
-                            signUpErrors.email
+                            loginErrors.email
                               ? 'border-rose-400 focus:border-rose-500'
                               : 'border-slate-200 focus:border-slate-900 dark:border-slate-700'
                           }`}
                         />
-                        {signUpErrors.email && (
+                        {loginErrors.email && (
                           <p
                             className="mt-1 text-xs font-medium text-rose-600"
                             role="alert"
                           >
-                            {signUpErrors.email}
+                            {loginErrors.email}
                           </p>
                         )}
                       </div>
 
-                      {/* Password */}
                       <div>
-                        <label
-                          htmlFor="signup-password"
-                          className="block text-sm font-medium text-slate-800 dark:text-slate-200"
-                        >
-                          Password
-                        </label>
+                        <div className="flex items-center justify-between gap-2">
+                          <label
+                            htmlFor="login-password"
+                            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+                          >
+                            Password
+                          </label>
+                          <button
+                            type="button"
+                            onClick={openResetMode}
+                            className="text-xs font-medium text-slate-600 underline hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                          >
+                            Forgot password?
+                          </button>
+                        </div>
                         <div className="relative mt-1.5">
                           <input
-                            id="signup-password"
-                            type={showSignUpPassword ? 'text' : 'password'}
-                            autoComplete="new-password"
-                            value={signUpPassword}
+                            id="login-password"
+                            type={showLoginPassword ? 'text' : 'password'}
+                            autoComplete="current-password"
+                            value={loginPassword}
                             onChange={(e) => {
-                              setSignUpPassword(e.target.value);
-                              if (signUpErrors.password) {
-                                setSignUpErrors((prev) => ({
+                              setLoginPassword(e.target.value);
+                              if (loginErrors.password) {
+                                setLoginErrors((prev) => ({
                                   ...prev,
                                   password: '',
                                 }));
                               }
+                              if (loginFormError) setLoginFormError('');
                             }}
-                            placeholder="At least 6 characters"
+                            placeholder="Enter your password"
                             className={`w-full rounded-lg border bg-white py-2 pl-3 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
-                              signUpErrors.password
+                              loginErrors.password
                                 ? 'border-rose-400 focus:border-rose-500'
                                 : 'border-slate-200 focus:border-slate-900 dark:border-slate-700'
                             }`}
@@ -957,287 +1293,87 @@ export function AuthLandingView({
                           <button
                             type="button"
                             onClick={() =>
-                              setShowSignUpPassword((prev) => !prev)
+                              setShowLoginPassword((prev) => !prev)
                             }
                             aria-label={
-                              showSignUpPassword
+                              showLoginPassword
                                 ? 'Hide password'
                                 : 'Show password'
                             }
                             className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center justify-center rounded p-1 text-slate-400 hover:text-slate-700 dark:text-slate-500"
                           >
-                            {showSignUpPassword ? (
+                            {showLoginPassword ? (
                               <EyeOff className="h-4 w-4 shrink-0" />
                             ) : (
                               <Eye className="h-4 w-4 shrink-0" />
                             )}
                           </button>
                         </div>
-                        {signUpErrors.password && (
+                        {loginErrors.password && (
                           <p
                             className="mt-1 text-xs font-medium text-rose-600"
                             role="alert"
                           >
-                            {signUpErrors.password}
+                            {loginErrors.password}
                           </p>
                         )}
                       </div>
 
-                      {/* Mandatory Terms of Service & Privacy Policy Agreement */}
-                      <div>
-                        <div
-                          className={`rounded-lg border px-3 py-2.5 transition-colors ${
-                            signUpErrors.acceptedLegal
-                              ? 'border-rose-400 bg-rose-50/50 dark:border-rose-500/70 dark:bg-rose-950/25'
-                              : 'border-slate-200 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-900/60'
-                          }`}
+                      {/* Remember me */}
+                      <div className="flex items-center">
+                        <label
+                          htmlFor="login-remember-me"
+                          className="flex cursor-pointer items-center gap-2.5 text-xs leading-5 text-slate-600 dark:text-slate-300"
                         >
-                          <label
-                            htmlFor="signup-accept-legal"
-                            className="flex cursor-pointer items-center gap-2.5 text-xs leading-5 text-slate-600 dark:text-slate-300"
-                          >
-                            <input
-                              id="signup-accept-legal"
-                              type="checkbox"
-                              checked={acceptedLegal}
-                              aria-required="true"
-                              aria-invalid={Boolean(signUpErrors.acceptedLegal)}
-                              onChange={(e) => {
-                                setAcceptedLegal(e.target.checked);
-                                if (signUpErrors.acceptedLegal) {
-                                  setSignUpErrors((prev) => ({
-                                    ...prev,
-                                    acceptedLegal: '',
-                                  }));
-                                }
-                              }}
-                              className="h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/25 focus-visible:ring-offset-0 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus-visible:ring-slate-400/35"
-                            />
-                            <span className="min-w-0 sm:whitespace-nowrap">
-                              I agree to the{' '}
-                              <a
-                                href="/terms"
-                                onClick={(e) =>
-                                  handleLegalLinkClick(e, '/terms')
-                                }
-                                className="whitespace-nowrap font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
-                              >
-                                Terms of Service
-                              </a>{' '}
-                              and{' '}
-                              <a
-                                href="/privacy"
-                                onClick={(e) =>
-                                  handleLegalLinkClick(e, '/privacy')
-                                }
-                                className="whitespace-nowrap font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
-                              >
-                                Privacy Policy
-                              </a>
-                            </span>
-                          </label>
-                        </div>
-                        {signUpErrors.acceptedLegal && (
-                          <p
-                            className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400"
-                            role="alert"
-                          >
-                            {signUpErrors.acceptedLegal}
-                          </p>
-                        )}
+                          <input
+                            id="login-remember-me"
+                            type="checkbox"
+                            checked={rememberMe}
+                            onChange={(e) => setRememberMe(e.target.checked)}
+                            className="h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/25 focus-visible:ring-offset-0 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus-visible:ring-slate-400/35"
+                          />
+                          <span className="whitespace-nowrap">Remember me</span>
+                        </label>
                       </div>
 
                       <button
                         type="submit"
-                        disabled={isSubmitting || !registrationEnabled}
-                        className="mt-2 w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+                        disabled={isSubmitting}
+                        className="mt-2 w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
                       >
-                        {isSubmitting
-                          ? 'Starting Free Trial...'
-                          : 'Start 3-Day Free Trial'}
+                        {isSubmitting ? 'Logging In...' : 'Log In'}
                       </button>
-                    </fieldset>
 
-                    <p className="text-center text-xs text-slate-500 dark:text-slate-400">
-                      Already have an account?{' '}
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab('login')}
-                        className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100"
-                      >
-                        Log In
-                      </button>
-                    </p>
-                  </form>
-                )}
-
-                {/* LOG IN FLOW */}
-                {activeTab === 'login' && (
-                  <form
-                    onSubmit={handleLoginSubmit}
-                    className="mt-6 space-y-4"
-                    noValidate
-                  >
-                    {(suspendedMessage || loginFormError) && (
-                      <div
-                        role="alert"
-                        className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-200"
-                      >
-                        {suspendedMessage || loginFormError}
-                      </div>
-                    )}
-
-                    <div>
-                      <label
-                        htmlFor="login-email"
-                        className="block text-sm font-medium text-slate-800 dark:text-slate-200"
-                      >
-                        Email Address
-                      </label>
-                      <input
-                        id="login-email"
-                        type="email"
-                        autoComplete="email"
-                        value={loginEmail}
-                        onChange={(e) => {
-                          setLoginEmail(e.target.value);
-                          if (loginErrors.email) {
-                            setLoginErrors((prev) => ({ ...prev, email: '' }));
-                          }
-                          if (loginFormError) setLoginFormError('');
-                        }}
-                        placeholder="you@example.com"
-                        className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
-                          loginErrors.email
-                            ? 'border-rose-400 focus:border-rose-500'
-                            : 'border-slate-200 focus:border-slate-900 dark:border-slate-700'
-                        }`}
-                      />
-                      {loginErrors.email && (
-                        <p
-                          className="mt-1 text-xs font-medium text-rose-600"
-                          role="alert"
-                        >
-                          {loginErrors.email}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <label
-                          htmlFor="login-password"
-                          className="block text-sm font-medium text-slate-800 dark:text-slate-200"
-                        >
-                          Password
-                        </label>
+                      <p className="text-center text-xs text-slate-500 dark:text-slate-400">
+                        New to PlanaDeck Studio?{' '}
                         <button
                           type="button"
-                          onClick={openResetMode}
-                          className="text-xs font-medium text-slate-600 underline hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                          onClick={() => setActiveTab('signup')}
+                          className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100"
                         >
-                          Forgot password?
+                          Start 7-day free trial
                         </button>
-                      </div>
-                      <div className="relative mt-1.5">
-                        <input
-                          id="login-password"
-                          type={showLoginPassword ? 'text' : 'password'}
-                          autoComplete="current-password"
-                          value={loginPassword}
-                          onChange={(e) => {
-                            setLoginPassword(e.target.value);
-                            if (loginErrors.password) {
-                              setLoginErrors((prev) => ({
-                                ...prev,
-                                password: '',
-                              }));
-                            }
-                            if (loginFormError) setLoginFormError('');
-                          }}
-                          placeholder="Enter your password"
-                          className={`w-full rounded-lg border bg-white py-2 pl-3 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
-                            loginErrors.password
-                              ? 'border-rose-400 focus:border-rose-500'
-                              : 'border-slate-200 focus:border-slate-900 dark:border-slate-700'
-                          }`}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowLoginPassword((prev) => !prev)}
-                          aria-label={
-                            showLoginPassword ? 'Hide password' : 'Show password'
-                          }
-                          className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center justify-center rounded p-1 text-slate-400 hover:text-slate-700 dark:text-slate-500"
-                        >
-                          {showLoginPassword ? (
-                            <EyeOff className="h-4 w-4 shrink-0" />
-                          ) : (
-                            <Eye className="h-4 w-4 shrink-0" />
-                          )}
-                        </button>
-                      </div>
-                      {loginErrors.password && (
-                        <p
-                          className="mt-1 text-xs font-medium text-rose-600"
-                          role="alert"
-                        >
-                          {loginErrors.password}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Remember me */}
-                    <div className="flex items-center">
-                      <label
-                        htmlFor="login-remember-me"
-                        className="flex cursor-pointer items-center gap-2.5 text-xs leading-5 text-slate-600 dark:text-slate-300"
-                      >
-                        <input
-                          id="login-remember-me"
-                          type="checkbox"
-                          checked={rememberMe}
-                          onChange={(e) => setRememberMe(e.target.checked)}
-                          className="h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/25 focus-visible:ring-offset-0 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus-visible:ring-slate-400/35"
-                        />
-                        <span className="whitespace-nowrap">Remember me</span>
-                      </label>
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="mt-2 w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
-                    >
-                      {isSubmitting ? 'Logging In...' : 'Log In'}
-                    </button>
-
-                    <p className="text-center text-xs text-slate-500 dark:text-slate-400">
-                      New to PlanaDeck Studio?{' '}
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab('signup')}
-                        className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100"
-                      >
-                        Start 3-day free trial
-                      </button>
-                    </p>
-                  </form>
-                )}
-              </>
-            )}
-          </div>
-        </section>
+                      </p>
+                    </form>
+                  )}
+                </>
+              )}
+            </div>
+          </section>
+        </div>
       </main>
 
       {/* Minimal Footer */}
       <footer className="border-t border-slate-200 dark:border-slate-800">
-        <div className="mx-auto flex w-full max-w-4xl flex-col items-start justify-between gap-3 px-6 py-6 text-xs text-slate-500 sm:flex-row sm:items-center dark:text-slate-400">
+        <div className="mx-auto flex w-full max-w-5xl flex-col items-start justify-between gap-3 px-6 py-6 text-xs text-slate-500 sm:flex-row sm:items-center dark:text-slate-400">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="font-medium text-slate-700 dark:text-slate-200">
               © 2026 PlanaDeck Studio
             </span>
-            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+            <span
+              aria-hidden="true"
+              className="text-slate-300 dark:text-slate-700"
+            >
               ·
             </span>
             <a
