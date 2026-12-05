@@ -1690,6 +1690,9 @@ export function ScrumBoardView({
           <BoardAnalyticsView
             boardTitle={workspace.name}
             payload={{ kind: 'scrum', data }}
+            onUpdateLayout={(analyticsLayout) =>
+              onUpdateData((prev) => ({ ...prev, analyticsLayout }))
+            }
           />
         </div>
       )}

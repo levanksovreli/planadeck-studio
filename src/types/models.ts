@@ -134,12 +134,31 @@ export interface KanbanTicket {
   updatedAt: string;
 }
 
+export type AnalyticsChartId =
+  | 'status_distribution'
+  | 'priority_breakdown'
+  | 'sprint_burndown'
+  | 'stage_funnel'
+  | 'impact_effort'
+  | 'collaborator_workload'
+  | 'due_date_breakdown'
+  | 'tag_distribution'
+  | 'completion_throughput'
+  | 'status_by_priority';
+
+export interface AnalyticsCardConfig {
+  id: AnalyticsChartId;
+  /** 1 = 1-column width, 2 = 2-column full-width on desktop */
+  span: 1 | 2;
+}
+
 export interface KanbanBoardData {
   columns: KanbanColumn[];
   tickets: KanbanTicket[];
   /** Built-in types plus any user-added custom ticket types */
   ticketTypes: string[];
   nextTicketNumber: number;
+  analyticsLayout?: AnalyticsCardConfig[];
 }
 
 // ============================================================================
@@ -210,6 +229,7 @@ export interface ScrumBoardData {
   /** Optional WIP limits keyed by status name */
   statusWipLimits?: Record<string, number | null>;
   nextItemNumber: number;
+  analyticsLayout?: AnalyticsCardConfig[];
 }
 
 // ============================================================================
@@ -251,6 +271,7 @@ export interface DiscoveryBoardData {
   statuses?: string[];
   /** Optional WIP limits keyed by status name */
   statusWipLimits?: Record<string, number | null>;
+  analyticsLayout?: AnalyticsCardConfig[];
 }
 
 // ============================================================================
@@ -301,6 +322,7 @@ export interface CustomProductBoardData {
   tags: string[];
   customFields: CustomFieldDefinition[];
   items: CustomProductItem[];
+  analyticsLayout?: AnalyticsCardConfig[];
 }
 
 // ============================================================================

@@ -1062,6 +1062,9 @@ export function DiscoveryBoardView({
           <BoardAnalyticsView
             boardTitle={workspace.name}
             payload={{ kind: 'discovery', data }}
+            onUpdateLayout={(analyticsLayout) =>
+              onUpdateData((prev) => ({ ...prev, analyticsLayout }))
+            }
           />
         </div>
       )}

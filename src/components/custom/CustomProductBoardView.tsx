@@ -1042,6 +1042,9 @@ export function CustomProductBoardView({
           <BoardAnalyticsView
             boardTitle={workspace.name}
             payload={{ kind: 'custom_product', data }}
+            onUpdateLayout={(analyticsLayout) =>
+              onUpdateData((prev) => ({ ...prev, analyticsLayout }))
+            }
           />
         </div>
       )}

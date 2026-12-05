@@ -1227,6 +1227,9 @@ export function KanbanBoardView({
           <BoardAnalyticsView
             boardTitle={workspace.name}
             payload={{ kind: 'kanban', data }}
+            onUpdateLayout={(analyticsLayout) =>
+              onUpdateData((prev) => ({ ...prev, analyticsLayout }))
+            }
           />
         </div>
       )}
