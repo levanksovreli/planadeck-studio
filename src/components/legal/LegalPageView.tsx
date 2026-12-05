@@ -140,7 +140,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   <strong>Tbilisi, Georgia</strong>. You can reach us at{' '}
                   <a
                     href="mailto:support@planadeck.studio"
-                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
+                    className="font-medium text-slate-900 hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     support@planadeck.studio
                   </a>
@@ -153,7 +153,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   <a
                     href="/privacy"
                     onClick={(e) => handleLinkClick(e, '/privacy')}
-                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
+                    className="font-medium text-slate-900 hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     Privacy Policy
                   </a>
@@ -238,7 +238,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   <a
                     href="/refund-policy"
                     onClick={(e) => handleLinkClick(e, '/refund-policy')}
-                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
+                    className="font-medium text-slate-900 hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     14-Day Refund Policy
                   </a>
@@ -246,7 +246,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   your purchase date by emailing{' '}
                   <a
                     href="mailto:support@planadeck.studio"
-                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
+                    className="font-medium text-slate-900 hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     support@planadeck.studio
                   </a>
@@ -372,7 +372,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   contacting us at{' '}
                   <a
                     href="mailto:support@planadeck.studio"
-                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
+                    className="font-medium text-slate-900 hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     support@planadeck.studio
                   </a>
@@ -413,7 +413,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   access/export inquiries, or deletion requests, contact{' '}
                   <a
                     href="mailto:support@planadeck.studio"
-                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
+                    className="font-medium text-slate-900 hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     support@planadeck.studio
                   </a>
@@ -576,7 +576,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   submit a privacy, export, or deletion request by emailing{' '}
                   <a
                     href="mailto:support@planadeck.studio"
-                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
+                    className="font-medium text-slate-900 hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     support@planadeck.studio
                   </a>{' '}
@@ -624,7 +624,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   To request a refund, email{' '}
                   <a
                     href="mailto:support@planadeck.studio"
-                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
+                    className="font-medium text-slate-900 hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     support@planadeck.studio
                   </a>{' '}
@@ -671,7 +671,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   anytime at{' '}
                   <a
                     href="mailto:support@planadeck.studio"
-                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
+                    className="font-medium text-slate-900 hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     support@planadeck.studio
                   </a>

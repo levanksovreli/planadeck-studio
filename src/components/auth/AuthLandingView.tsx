@@ -539,33 +539,44 @@ export function AuthLandingView({
                     </div>
 
                     {/* Contact & Legal Links */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-300">
-                      <div className="lg:whitespace-nowrap">
-                        <a
-                          href="mailto:support@planadeck.studio"
-                          className="font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
-                        >
-                          support@planadeck.studio
-                        </a>
-                      </div>
-                      <div className="flex items-center gap-3 whitespace-nowrap">
-                        {(
-                          [
-                            { path: '/terms', label: 'Terms' },
-                            { path: '/privacy', label: 'Privacy' },
-                            { path: '/refund-policy', label: 'Refund Policy' },
-                          ] as const
-                        ).map((link) => (
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-slate-200 pt-4 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-300">
+                      {(
+                        [
+                          { path: '/terms', label: 'Terms' },
+                          { path: '/privacy', label: 'Privacy' },
+                          { path: '/refund-policy', label: 'Refund Policy' },
+                        ] as const
+                      ).map((link, idx) => (
+                        <React.Fragment key={link.path}>
+                          {idx > 0 && (
+                            <span
+                              aria-hidden="true"
+                              className="text-slate-300 dark:text-slate-700"
+                            >
+                              |
+                            </span>
+                          )}
                           <a
-                            key={link.path}
                             href={link.path}
                             onClick={(e) => handleLegalLinkClick(e, link.path)}
-                            className="font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700 dark:text-slate-200 dark:hover:text-white"
+                            className="font-medium text-slate-900 transition-colors hover:text-slate-600 dark:text-slate-200 dark:hover:text-white"
                           >
                             {link.label}
                           </a>
-                        ))}
-                      </div>
+                        </React.Fragment>
+                      ))}
+                      <span
+                        aria-hidden="true"
+                        className="text-slate-300 dark:text-slate-700"
+                      >
+                        |
+                      </span>
+                      <a
+                        href="mailto:support@planadeck.studio"
+                        className="font-medium text-slate-900 transition-colors hover:text-slate-600 dark:text-white dark:hover:text-slate-200"
+                      >
+                        support@planadeck.studio
+                      </a>
                     </div>
                   </div>
                 )}
@@ -1131,7 +1142,7 @@ export function AuthLandingView({
                                   onClick={(e) =>
                                     handleLegalLinkClick(e, '/terms')
                                   }
-                                  className="whitespace-nowrap font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
+                                  className="whitespace-nowrap font-medium text-slate-900 hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
                                 >
                                   Terms of Service
                                 </a>{' '}
@@ -1141,7 +1152,7 @@ export function AuthLandingView({
                                   onClick={(e) =>
                                     handleLegalLinkClick(e, '/privacy')
                                   }
-                                  className="whitespace-nowrap font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
+                                  className="whitespace-nowrap font-medium text-slate-900 hover:text-slate-700 dark:text-white dark:hover:text-slate-200"
                                 >
                                   Privacy Policy
                                 </a>
@@ -1353,35 +1364,45 @@ export function AuthLandingView({
       {/* Minimal Footer */}
       <footer className="border-t border-slate-200 dark:border-slate-800">
         <div className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-3 px-6 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-8 dark:text-slate-400">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="font-medium text-slate-700 dark:text-slate-200">
-              © 2026 PlanaDeck Studio
-            </span>
+          <span className="font-medium text-slate-700 dark:text-slate-200">
+            © 2026 PlanaDeck Studio
+          </span>
+
+          <nav
+            aria-label="Legal and support"
+            className="flex flex-wrap items-center gap-2.5"
+          >
+            {LEGAL_LINKS.map((link, idx) => (
+              <React.Fragment key={link.path}>
+                {idx > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="text-slate-300 dark:text-slate-700"
+                  >
+                    |
+                  </span>
+                )}
+                <a
+                  href={link.path}
+                  onClick={(e) => handleLegalLinkClick(e, link.path)}
+                  className="transition-colors hover:text-slate-900 dark:hover:text-white"
+                >
+                  {link.label}
+                </a>
+              </React.Fragment>
+            ))}
             <span
               aria-hidden="true"
               className="text-slate-300 dark:text-slate-700"
             >
-              ·
+              |
             </span>
             <a
               href="mailto:support@planadeck.studio"
-              className="underline underline-offset-2 hover:text-slate-900 dark:hover:text-white"
+              className="transition-colors hover:text-slate-900 dark:hover:text-white"
             >
               support@planadeck.studio
             </a>
-          </div>
-
-          <nav aria-label="Legal" className="flex flex-wrap items-center gap-4">
-            {LEGAL_LINKS.map((link) => (
-              <a
-                key={link.path}
-                href={link.path}
-                onClick={(e) => handleLegalLinkClick(e, link.path)}
-                className="underline underline-offset-2 hover:text-slate-900 dark:hover:text-white"
-              >
-                {link.label}
-              </a>
-            ))}
           </nav>
         </div>
       </footer>
