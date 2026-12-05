@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Building2,
   Check,
+  ChevronDown,
   Eye,
   EyeOff,
   HelpCircle,
@@ -142,9 +143,13 @@ export function AuthLandingView({
 
   // How It Works & FAQ modal
   const [isHowItWorksOpen, setIsHowItWorksOpen] = useState(false);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!isHowItWorksOpen) return;
+    if (!isHowItWorksOpen) {
+      setOpenFaqIndex(null);
+      return;
+    }
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setIsHowItWorksOpen(false);
@@ -1058,10 +1063,11 @@ export function AuthLandingView({
           aria-labelledby="how-it-works-modal-title"
         >
           <div
-            className="relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8 dark:border-slate-800 dark:bg-slate-900"
+            className="relative flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4 dark:border-slate-800">
+            {/* Sticky Modal Header */}
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-200 px-6 py-5 sm:px-8 dark:border-slate-800">
               <div>
                 <h2
                   id="how-it-works-modal-title"
@@ -1078,61 +1084,94 @@ export function AuthLandingView({
                 type="button"
                 onClick={() => setIsHowItWorksOpen(false)}
                 aria-label="Close modal"
-                className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                className="shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* 3-Step How It Works */}
-            <section aria-label="How it works" className="mt-5">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                3-Step Guide
-              </div>
-              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {HOW_IT_WORKS.map((item) => (
-                  <div
-                    key={item.step}
-                    className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-950/60"
-                  >
-                    <div className="font-mono text-xs font-semibold text-slate-400 dark:text-slate-500">
-                      {item.step}
+            {/* Scrollable Modal Body */}
+            <div className="overflow-y-auto px-6 py-5 sm:px-8 sm:py-6">
+              {/* 3-Step How It Works */}
+              <section aria-label="How it works">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  3-Step Guide
+                </div>
+                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  {HOW_IT_WORKS.map((item) => (
+                    <div
+                      key={item.step}
+                      className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-950/60"
+                    >
+                      <div className="font-mono text-xs font-semibold text-slate-400 dark:text-slate-500">
+                        {item.step}
+                      </div>
+                      <div className="mt-1 font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        {item.title}
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                        {item.description}
+                      </p>
                     </div>
-                    <div className="mt-1 font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
-                      {item.title}
-                    </div>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                      {item.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
+                  ))}
+                </div>
+              </section>
 
-            {/* 3 FAQs */}
-            <section
-              aria-label="Frequently asked questions"
-              className="mt-6 border-t border-slate-200 pt-5 dark:border-slate-800"
-            >
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Frequently Asked Questions
-              </div>
-              <div className="mt-3 space-y-3">
-                {FAQS.map((faq) => (
-                  <div
-                    key={faq.question}
-                    className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950/40"
-                  >
-                    <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
-                      {faq.question}
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                      {faq.answer}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
+              {/* 3 Collapsible FAQ Accordions */}
+              <section
+                aria-label="Frequently asked questions"
+                className="mt-6 border-t border-slate-200 pt-5 dark:border-slate-800"
+              >
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Frequently Asked Questions
+                </div>
+                <div className="mt-3 space-y-2.5">
+                  {FAQS.map((faq, index) => {
+                    const isOpen = openFaqIndex === index;
+                    const panelId = `faq-panel-${index}`;
+                    return (
+                      <div
+                        key={faq.question}
+                        className="rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950/40"
+                      >
+                        <button
+                          type="button"
+                          aria-expanded={isOpen}
+                          aria-controls={panelId}
+                          onClick={() =>
+                            setOpenFaqIndex((prev) =>
+                              prev === index ? null : index
+                            )
+                          }
+                          className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+                        >
+                          <span className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+                            {faq.question}
+                          </span>
+                          <ChevronDown
+                            className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 dark:text-slate-500 ${
+                              isOpen ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </button>
+                        <div
+                          id={panelId}
+                          className={`grid transition-[grid-template-rows] duration-200 ease-out ${
+                            isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                          }`}
+                        >
+                          <div className="overflow-hidden">
+                            <p className="border-t border-slate-100 px-4 pt-2.5 pb-3.5 text-xs leading-relaxed text-slate-600 dark:border-slate-800/80 dark:text-slate-400">
+                              {faq.answer}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            </div>
           </div>
         </div>
       )}
