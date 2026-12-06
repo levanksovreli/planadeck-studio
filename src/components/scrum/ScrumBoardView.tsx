@@ -1674,14 +1674,9 @@ export function ScrumBoardView({
                                 }`}
                               >
                                 <div className="flex items-start justify-between gap-2">
-                                  <div className="min-w-0 flex-1">
-                                    <div className="font-mono text-[11px] font-medium text-slate-400 tabular-nums dark:text-slate-500">
-                                      {item.itemKey}
-                                    </div>
-                                    <h4 className="mt-0.5 text-sm font-medium leading-snug text-slate-900 dark:text-slate-100">
-                                      {item.title}
-                                    </h4>
-                                  </div>
+                                  <h4 className="min-w-0 flex-1 text-sm font-medium leading-snug text-slate-900 dark:text-slate-100">
+                                    {item.title}
+                                  </h4>
                                   {canEdit && (
                                     <InlineDeleteButton
                                       revealOnGroupHover
@@ -1699,23 +1694,29 @@ export function ScrumBoardView({
                                 </div>
 
                                 <div className="mt-2.5 flex items-center justify-between gap-2">
-                                  <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                                    <span
-                                      className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`}
-                                      aria-hidden="true"
-                                    />
-                                    <span className={priorityColorClass(item.priority)}>
-                                      {item.priority}
-                                    </span>
+                                  <div className="flex min-w-0 items-center gap-2">
+                                    <div className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                      <span
+                                        className={`h-2 w-2 shrink-0 rounded-full ${dotClass}`}
+                                        aria-hidden="true"
+                                      />
+                                      <span className={priorityColorClass(item.priority)}>
+                                        {item.priority}
+                                      </span>
+                                    </div>
+
+                                    {primaryTag ? (
+                                      <span className="max-w-[120px] truncate rounded-md border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-white/[0.08] dark:bg-slate-800 dark:text-slate-300">
+                                        {primaryTag}
+                                      </span>
+                                    ) : item.dueDate ? (
+                                      <DueDateBadge dueDate={item.dueDate} />
+                                    ) : null}
                                   </div>
 
-                                  {primaryTag ? (
-                                    <span className="max-w-[140px] truncate rounded-md border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-white/[0.08] dark:bg-slate-800 dark:text-slate-300">
-                                      {primaryTag}
-                                    </span>
-                                  ) : item.dueDate ? (
-                                    <DueDateBadge dueDate={item.dueDate} />
-                                  ) : null}
+                                  <span className="shrink-0 font-mono text-[11px] font-medium text-slate-500 tabular-nums dark:text-slate-400">
+                                    {item.itemKey}
+                                  </span>
                                 </div>
                               </article>
                             );
