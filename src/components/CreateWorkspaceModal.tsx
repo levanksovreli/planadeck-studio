@@ -131,7 +131,7 @@ export function CreateWorkspaceModal({
     event.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) {
-      setError('Please enter a board name.');
+      setError('Please enter a studio name.');
       return;
     }
     const cleanKey =
@@ -149,8 +149,8 @@ export function CreateWorkspaceModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="New Board"
-      description="Pick a track, name your board, and start building."
+      title="Create Studio"
+      description="Pick a track, name your studio, and start building."
       maxWidthClass="max-w-lg"
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -189,14 +189,14 @@ export function CreateWorkspaceModal({
           })}
         </div>
 
-        {/* 2. Board Name & Inline Ticket Key */}
+        {/* 2. Studio Name & Inline Ticket Key */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
           <div className="sm:col-span-8">
             <label
               htmlFor="workspace-name-input"
               className="block text-xs font-medium text-slate-700 dark:text-slate-200"
             >
-              Board Name
+              Studio Name
             </label>
             <input
               id="workspace-name-input"
@@ -258,7 +258,7 @@ export function CreateWorkspaceModal({
 
           <div
             role="radiogroup"
-            aria-label="Board starter templates"
+            aria-label="Studio starter templates"
             className="flex flex-wrap gap-1.5"
           >
             <button
@@ -315,7 +315,7 @@ export function CreateWorkspaceModal({
             type="submit"
             className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
           >
-            Create Board
+            Create Studio
           </button>
         </div>
       </form>
