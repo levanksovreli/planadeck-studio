@@ -27,6 +27,11 @@ import {
 } from '../../utils/kanban';
 import { generateKanbanCsv, triggerCsvDownload } from '../../utils/csv';
 import { isTicketOverdue } from '../../utils/dueDate';
+import { getUserInitials } from '../../utils/auth';
+import {
+  collectWorkspaceMembers,
+  matchesAssigneeFilter,
+} from '../../utils/people';
 import {
   DEFAULT_PRIORITY,
   priorityColorClass,
@@ -108,7 +113,13 @@ export function KanbanBoardView({
   const [filterColumnId, setFilterColumnId] = useState<string>('all');
   const [filterPriority, setFilterPriority] = useState<'all' | Priority>('all');
   const [filterType, setFilterType] = useState<string>('all');
+  const [filterAssignee, setFilterAssignee] = useState<string>('all');
   const [overdueOnly, setOverdueOnly] = useState(false);
+
+  const memberOptions = useMemo(
+    () => collectWorkspaceMembers(currentUser.name, data.tickets),
+    [currentUser.name, data.tickets]
+  );
 
   const sortedColumns = useMemo(
     () => [...data.columns].sort((a, b) => a.order - b.order),
@@ -141,6 +152,7 @@ export function KanbanBoardView({
     filterColumnId !== 'all' ||
     filterPriority !== 'all' ||
     filterType !== 'all' ||
+    filterAssignee !== 'all' ||
     overdueOnly;
 
   const clearAllFilters = () => {
@@ -148,6 +160,7 @@ export function KanbanBoardView({
     setFilterColumnId('all');
     setFilterPriority('all');
     setFilterType('all');
+    setFilterAssignee('all');
     setOverdueOnly(false);
   };
 
@@ -163,6 +176,9 @@ export function KanbanBoardView({
       if (filterType !== 'all' && ticket.ticketType !== filterType) {
         continue;
       }
+      if (!matchesAssigneeFilter(ticket.assignee, filterAssignee)) {
+        continue;
+      }
       if (overdueOnly && !isTicketOverdue(ticket.dueDate)) {
         continue;
       }
@@ -170,7 +186,9 @@ export function KanbanBoardView({
         query &&
         !ticket.title.toLowerCase().includes(query) &&
         !ticket.ticketKey.toLowerCase().includes(query) &&
-        !ticket.description.toLowerCase().includes(query)
+        !ticket.description.toLowerCase().includes(query) &&
+        !(ticket.assignee ?? '').toLowerCase().includes(query) &&
+        !(ticket.reporter ?? '').toLowerCase().includes(query)
       ) {
         continue;
       }
@@ -188,7 +206,14 @@ export function KanbanBoardView({
     }
 
     return { filteredTicketsByColumn: byCol, totalFilteredBoardTickets: total };
-  }, [data.tickets, filterPriority, filterType, overdueOnly, listSearch]);
+  }, [
+    data.tickets,
+    filterPriority,
+    filterType,
+    filterAssignee,
+    overdueOnly,
+    listSearch,
+  ]);
 
   const filteredListTickets = useMemo(() => {
     const tickets =
@@ -306,6 +331,8 @@ export function KanbanBoardView({
     description: string;
     ticketType: string;
     priority: Priority;
+    assignee: string;
+    reporter: string;
     dueDate: string | null;
     notes: string;
     tags: string[];
@@ -327,6 +354,8 @@ export function KanbanBoardView({
                   description: values.description,
                   ticketType: values.ticketType,
                   priority: values.priority,
+                  assignee: values.assignee,
+                  reporter: values.reporter,
                   dueDate: values.dueDate,
                   notes: values.notes,
                   tags: values.tags,
@@ -350,6 +379,8 @@ export function KanbanBoardView({
         description: values.description,
         ticketType: values.ticketType,
         priority: values.priority,
+        assignee: values.assignee,
+        reporter: values.reporter,
         dueDate: values.dueDate,
         notes: values.notes,
         tags: values.tags,
@@ -385,6 +416,8 @@ export function KanbanBoardView({
         description: '',
         ticketType: prev.ticketTypes[0] ?? 'Task',
         priority: DEFAULT_PRIORITY,
+        assignee: '',
+        reporter: currentUser.name,
         dueDate: null,
         notes: '',
         tags: [],
@@ -712,6 +745,9 @@ export function KanbanBoardView({
             onTypeChange={setFilterType}
             typeOptions={data.ticketTypes}
             typeLabel="All types"
+            assigneeFilter={filterAssignee}
+            onAssigneeChange={setFilterAssignee}
+            assigneeOptions={memberOptions}
             overdueOnly={overdueOnly}
             onOverdueToggle={() => setOverdueOnly((prev) => !prev)}
             extraAction={
@@ -1066,9 +1102,19 @@ export function KanbanBoardView({
                                   ) : null}
                                 </div>
 
-                                <span className="shrink-0 font-mono text-[11px] font-medium text-slate-500 tabular-nums dark:text-slate-400">
-                                  {ticket.ticketKey}
-                                </span>
+                                <div className="flex shrink-0 items-center gap-1.5">
+                                  {ticket.assignee?.trim() && (
+                                    <span
+                                      title={`Assignee: ${ticket.assignee}`}
+                                      className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-[9px] font-semibold text-slate-700 ring-1 ring-slate-200/80 dark:bg-slate-800 dark:text-slate-200 dark:ring-white/10"
+                                    >
+                                      {getUserInitials(ticket.assignee)}
+                                    </span>
+                                  )}
+                                  <span className="font-mono text-[11px] font-medium text-slate-500 tabular-nums dark:text-slate-400">
+                                    {ticket.ticketKey}
+                                  </span>
+                                </div>
                               </div>
                             </article>
                           );
@@ -1216,6 +1262,8 @@ export function KanbanBoardView({
                     <th className="px-4 py-3 whitespace-nowrap">Column</th>
                     <th className="px-4 py-3 whitespace-nowrap">Type</th>
                     <th className="px-4 py-3 whitespace-nowrap">Priority</th>
+                    <th className="px-4 py-3 whitespace-nowrap">Assignee</th>
+                    <th className="px-4 py-3 whitespace-nowrap">Reporter</th>
                     <th className="px-4 py-3 whitespace-nowrap">Due Date</th>
                     {customFields.map((field) => (
                       <th
@@ -1272,6 +1320,28 @@ export function KanbanBoardView({
                         <span className={priorityColorClass(ticket.priority)}>
                           {ticket.priority}
                         </span>
+                      </td>
+                      <td className="px-4 py-3 text-xs whitespace-nowrap">
+                        {ticket.assignee?.trim() ? (
+                          <span className="font-medium text-slate-700 dark:text-slate-200">
+                            {ticket.assignee}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400 dark:text-slate-500">
+                            Unassigned
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-xs whitespace-nowrap">
+                        {ticket.reporter?.trim() ? (
+                          <span className="text-slate-600 dark:text-slate-300">
+                            {ticket.reporter}
+                          </span>
+                        ) : (
+                          <span className="text-slate-300 dark:text-slate-600">
+                            —
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-3 text-xs whitespace-nowrap">
                         {ticket.dueDate ? (
@@ -1351,6 +1421,8 @@ export function KanbanBoardView({
         defaultColumnId={defaultColumnId}
         columns={sortedColumns}
         ticketTypes={data.ticketTypes}
+        currentUserName={currentUser.name}
+        memberOptions={memberOptions}
         canEdit={canEdit}
         onRequireEdit={onRequireEdit}
         onClose={() => setTicketModalOpen(false)}

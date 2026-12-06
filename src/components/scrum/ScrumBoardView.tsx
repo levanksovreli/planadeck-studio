@@ -37,6 +37,11 @@ import {
   getScrumStatuses,
 } from '../../utils/scrum';
 import { isTicketOverdue } from '../../utils/dueDate';
+import { getUserInitials } from '../../utils/auth';
+import {
+  collectWorkspaceMembers,
+  matchesAssigneeFilter,
+} from '../../utils/people';
 import { BoardFilterBar, FilteredEmptyState } from '../BoardFilterBar';
 import { InlineDeleteButton } from '../InlineDeleteButton';
 import { ColumnActionsMenu } from '../ColumnActionsMenu';
@@ -118,7 +123,13 @@ export function ScrumBoardView({
   const [searchQuery, setSearchQuery] = useState('');
   const [filterPriority, setFilterPriority] = useState<'all' | Priority>('all');
   const [filterType, setFilterType] = useState<string>('all');
+  const [filterAssignee, setFilterAssignee] = useState<string>('all');
   const [overdueOnly, setOverdueOnly] = useState(false);
+
+  const memberOptions = useMemo(
+    () => collectWorkspaceMembers(currentUser.name, data.items),
+    [currentUser.name, data.items]
+  );
 
   const statuses = useMemo(() => getScrumStatuses(data), [data]);
   const doneStatus = useMemo(() => getScrumDoneStatus(statuses), [statuses]);
@@ -143,12 +154,14 @@ export function ScrumBoardView({
     Boolean(searchQuery.trim()) ||
     filterPriority !== 'all' ||
     filterType !== 'all' ||
+    filterAssignee !== 'all' ||
     overdueOnly;
 
   const clearAllFilters = () => {
     setSearchQuery('');
     setFilterPriority('all');
     setFilterType('all');
+    setFilterAssignee('all');
     setOverdueOnly(false);
   };
 
@@ -177,6 +190,9 @@ export function ScrumBoardView({
       if (filterType !== 'all' && item.itemType !== filterType) {
         continue;
       }
+      if (!matchesAssigneeFilter(item.assignee, filterAssignee)) {
+        continue;
+      }
       if (overdueOnly && !isTicketOverdue(item.dueDate)) {
         continue;
       }
@@ -184,7 +200,10 @@ export function ScrumBoardView({
         q &&
         !item.title.toLowerCase().includes(q) &&
         !item.itemKey.toLowerCase().includes(q) &&
-        !item.notes.toLowerCase().includes(q)
+        !(item.description ?? '').toLowerCase().includes(q) &&
+        !item.notes.toLowerCase().includes(q) &&
+        !(item.assignee ?? '').toLowerCase().includes(q) &&
+        !(item.reporter ?? '').toLowerCase().includes(q)
       ) {
         continue;
       }
@@ -205,7 +224,14 @@ export function ScrumBoardView({
       filteredItemsBySprintId: filteredBySprint,
       filteredBacklogItems: filteredBacklog,
     };
-  }, [data.items, filterPriority, filterType, overdueOnly, searchQuery]);
+  }, [
+    data.items,
+    filterPriority,
+    filterType,
+    filterAssignee,
+    overdueOnly,
+    searchQuery,
+  ]);
 
   const activeSprintBoard = useMemo(() => {
     if (!activeSprint) {
@@ -382,6 +408,8 @@ export function ScrumBoardView({
     itemType: string;
     storyPoints: number;
     priority: Priority;
+    assignee: string;
+    reporter: string;
     dueDate: string | null;
     notes: string;
     tags: string[];
@@ -405,6 +433,8 @@ export function ScrumBoardView({
                   itemType: values.itemType,
                   storyPoints: values.storyPoints,
                   priority: values.priority,
+                  assignee: values.assignee,
+                  reporter: values.reporter,
                   dueDate: values.dueDate,
                   notes: values.notes,
                   tags: values.tags,
@@ -427,6 +457,8 @@ export function ScrumBoardView({
         itemType: values.itemType,
         storyPoints: values.storyPoints,
         priority: values.priority,
+        assignee: values.assignee,
+        reporter: values.reporter,
         dueDate: values.dueDate,
         notes: values.notes,
         tags: values.tags,
@@ -463,6 +495,8 @@ export function ScrumBoardView({
         itemType: prev.itemTypes[0] ?? 'Story',
         storyPoints: 1,
         priority: DEFAULT_PRIORITY,
+        assignee: '',
+        reporter: currentUser.name,
         dueDate: null,
         notes: '',
         tags: [],
@@ -1096,6 +1130,9 @@ export function ScrumBoardView({
                 onTypeChange={setFilterType}
                 typeOptions={data.itemTypes}
                 typeLabel="All types"
+                assigneeFilter={filterAssignee}
+                onAssigneeChange={setFilterAssignee}
+                assigneeOptions={memberOptions}
                 overdueOnly={overdueOnly}
                 onOverdueToggle={() => setOverdueOnly((prev) => !prev)}
                 onClearFilters={clearAllFilters}
@@ -1477,6 +1514,9 @@ export function ScrumBoardView({
                 onTypeChange={setFilterType}
                 typeOptions={data.itemTypes}
                 typeLabel="All types"
+                assigneeFilter={filterAssignee}
+                onAssigneeChange={setFilterAssignee}
+                assigneeOptions={memberOptions}
                 overdueOnly={overdueOnly}
                 onOverdueToggle={() => setOverdueOnly((prev) => !prev)}
                 onClearFilters={clearAllFilters}
@@ -1714,9 +1754,19 @@ export function ScrumBoardView({
                                     ) : null}
                                   </div>
 
-                                  <span className="shrink-0 font-mono text-[11px] font-medium text-slate-500 tabular-nums dark:text-slate-400">
-                                    {item.itemKey}
-                                  </span>
+                                  <div className="flex shrink-0 items-center gap-1.5">
+                                    {item.assignee?.trim() && (
+                                      <span
+                                        title={`Assignee: ${item.assignee}`}
+                                        className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-[9px] font-semibold text-slate-700 ring-1 ring-slate-200/80 dark:bg-slate-800 dark:text-slate-200 dark:ring-white/10"
+                                      >
+                                        {getUserInitials(item.assignee)}
+                                      </span>
+                                    )}
+                                    <span className="font-mono text-[11px] font-medium text-slate-500 tabular-nums dark:text-slate-400">
+                                      {item.itemKey}
+                                    </span>
+                                  </div>
                                 </div>
                               </article>
                             );
@@ -1905,6 +1955,8 @@ export function ScrumBoardView({
         sprints={data.sprints}
         itemTypes={data.itemTypes}
         statuses={statuses}
+        currentUserName={currentUser.name}
+        memberOptions={memberOptions}
         canEdit={canEdit}
         onRequireEdit={onRequireEdit}
         onClose={() => setItemModalOpen(false)}

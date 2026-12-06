@@ -199,17 +199,17 @@ test('Kanban CSV export groups by column order and escapes commas and quotes', (
   const lines = csv.split('\r\n');
   assert.equal(
     lines[0],
-    'Column Order,Column Name,Ticket ID,Title,Type,Priority,Due Date,Description,Attachments'
+    'Column Order,Column Name,Ticket ID,Title,Type,Priority,Assignee,Reporter,Due Date,Description,Attachments'
   );
   // Column order 1 is 'To Do' (order: 0)
   assert.equal(
     lines[1],
-    '1,To Do,KAN-1,Write onboarding,Task,Medium,,Simple text,'
+    '1,To Do,KAN-1,Write onboarding,Task,Medium,,,,Simple text,'
   );
   // Column order 2 is 'Done' (order: 1), with escaped quotes/newline
   assert.equal(
     lines.slice(2).join('\r\n'),
-    '2,Done,KAN-2,"Ship ""MVP"", v1",Feature,High,2026-12-10,"Line 1\nLine 2",'
+    '2,Done,KAN-2,"Ship ""MVP"", v1",Feature,High,,,2026-12-10,"Line 1\nLine 2",'
   );
 });
 
@@ -478,11 +478,11 @@ test('CSV export includes Attachments summary for Kanban and Scrum items while s
   const kanbanLines = kanbanCsv.split('\r\n');
   assert.equal(
     kanbanLines[1],
-    '1,To Do,KAN-1,Spec review,Task,High,,Check attached files,wireframe.png; PRD Doc (https://docs.example.com/prd)'
+    '1,To Do,KAN-1,Spec review,Task,High,,,,Check attached files,wireframe.png; PRD Doc (https://docs.example.com/prd)'
   );
   assert.equal(
     kanbanLines[2],
-    '1,To Do,KAN-2,Legacy ticket without attachments,Task,Low,,,'
+    '1,To Do,KAN-2,Legacy ticket without attachments,Task,Low,,,,,'
   );
 
   const scrumWs = createEmptyWorkspace('Sprint Space', 'scrum');

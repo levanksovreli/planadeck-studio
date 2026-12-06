@@ -12,6 +12,9 @@ export interface BoardFilterBarProps {
   onTypeChange?: (value: string) => void;
   typeOptions?: string[];
   typeLabel?: string;
+  assigneeFilter?: string;
+  onAssigneeChange?: (value: string) => void;
+  assigneeOptions?: string[];
   overdueOnly?: boolean;
   onOverdueToggle?: () => void;
   extraAction?: React.ReactNode;
@@ -29,6 +32,9 @@ export function BoardFilterBar({
   onTypeChange,
   typeOptions,
   typeLabel = 'All types',
+  assigneeFilter,
+  onAssigneeChange,
+  assigneeOptions,
   overdueOnly,
   onOverdueToggle,
   extraAction,
@@ -87,6 +93,23 @@ export function BoardFilterBar({
           {typeOptions.map((option) => (
             <option key={option} value={option}>
               {option}
+            </option>
+          ))}
+        </select>
+      )}
+
+      {onAssigneeChange && assigneeFilter !== undefined && (
+        <select
+          value={assigneeFilter}
+          onChange={(e) => onAssigneeChange(e.target.value)}
+          aria-label="Filter by assignee"
+          className="rounded-lg border border-slate-200/80 bg-white py-1.5 pl-2.5 pr-7 text-xs font-medium text-slate-700 transition-colors duration-150 focus:border-slate-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15 dark:border-white/[0.08] dark:bg-slate-800/80 dark:text-slate-200 dark:focus:border-white/20 dark:focus-visible:ring-white/20"
+        >
+          <option value="all">All assignees</option>
+          <option value="unassigned">Unassigned</option>
+          {(assigneeOptions ?? []).map((member) => (
+            <option key={member} value={member}>
+              {member}
             </option>
           ))}
         </select>

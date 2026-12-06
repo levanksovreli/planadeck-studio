@@ -188,6 +188,7 @@ export function TicketDetailView({
 
   const priorityValue: Priority = normalizePriority(item.priority);
   const assigneeValue = item.assignee ?? '';
+  const reporterValue = item.reporter ?? '';
   const dueDateValue = item.dueDate ?? '';
   const tagsValue = item.tags ?? [];
   const checklistValue = item.checklist ?? [];
@@ -244,6 +245,7 @@ export function TicketDetailView({
   const updateCommonFields = (patch: {
     priority?: Priority;
     assignee?: string;
+    reporter?: string;
     dueDate?: string | null;
     tags?: string[];
     checklist?: ChecklistItem[];
@@ -1204,6 +1206,40 @@ export function TicketDetailView({
                     updateCommonFields({ assignee: e.target.value })
                   }
                   placeholder="Unassigned"
+                  className={`mt-1 ${INPUT_CLASS}`}
+                />
+              </div>
+
+              {/* Reporter */}
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="detail-reporter-input"
+                    className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                  >
+                    Reporter
+                  </label>
+                  {canEdit && reporterValue !== currentUser.name && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateCommonFields({ reporter: currentUser.name })
+                      }
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 underline hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                    >
+                      <span>Set to me</span>
+                    </button>
+                  )}
+                </div>
+                <input
+                  id="detail-reporter-input"
+                  type="text"
+                  disabled={!canEdit}
+                  value={reporterValue}
+                  onChange={(e) =>
+                    updateCommonFields({ reporter: e.target.value })
+                  }
+                  placeholder={currentUser.name || 'Reporter'}
                   className={`mt-1 ${INPUT_CLASS}`}
                 />
               </div>

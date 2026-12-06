@@ -36,6 +36,8 @@ import { DueDateBadge } from '../DueDateBadge';
 import { ManageColumnsModal } from '../ManageColumnsModal';
 import { CurrentUserInfo, TicketDetailView } from '../TicketDetailView';
 import { BoardAnalyticsView } from '../analytics/BoardAnalyticsView';
+import { getUserInitials } from '../../utils/auth';
+import { collectWorkspaceMembers } from '../../utils/people';
 import { CustomProductConfigModal } from './CustomProductConfigModal';
 import { CustomProductItemModal } from './CustomProductItemModal';
 
@@ -124,6 +126,11 @@ export function CustomProductBoardView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quickCreateSignal]);
 
+  const memberOptions = useMemo(
+    () => collectWorkspaceMembers(currentUser.name, data.items),
+    [currentUser.name, data.items]
+  );
+
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return data.items.filter((item) => {
@@ -132,7 +139,9 @@ export function CustomProductBoardView({
       const matchesBasic =
         item.title.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q) ||
-        item.tags.some((t) => t.toLowerCase().includes(q));
+        item.tags.some((t) => t.toLowerCase().includes(q)) ||
+        (item.assignee ?? '').toLowerCase().includes(q) ||
+        (item.reporter ?? '').toLowerCase().includes(q);
       if (matchesBasic) return true;
       return Object.values(item.customValues).some((v) =>
         v.toLowerCase().includes(q)
@@ -301,6 +310,8 @@ export function CustomProductBoardView({
     title: string;
     description: string;
     priority: Priority;
+    assignee: string;
+    reporter: string;
     dueDate: string | null;
     tags: string[];
     checklist: ChecklistItem[];
@@ -322,6 +333,8 @@ export function CustomProductBoardView({
                   title: values.title,
                   description: values.description,
                   priority: values.priority,
+                  assignee: values.assignee,
+                  reporter: values.reporter,
                   dueDate: values.dueDate,
                   tags: values.tags,
                   checklist: values.checklist,
@@ -343,6 +356,8 @@ export function CustomProductBoardView({
         title: values.title,
         description: values.description,
         priority: values.priority,
+        assignee: values.assignee,
+        reporter: values.reporter,
         dueDate: values.dueDate,
         tags: values.tags,
         checklist: values.checklist,
@@ -373,6 +388,8 @@ export function CustomProductBoardView({
         title: trimmed,
         description: '',
         priority: DEFAULT_PRIORITY,
+        assignee: '',
+        reporter: currentUser.name,
         dueDate: null,
         tags: [],
         checklist: [],
@@ -970,13 +987,23 @@ export function CustomProductBoardView({
                                 <span>{priority}</span>
                               </div>
 
-                              {primaryTag ? (
-                                <span className="max-w-[140px] truncate rounded-md border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-white/[0.08] dark:bg-slate-800 dark:text-slate-300">
-                                  {primaryTag}
-                                </span>
-                              ) : item.dueDate ? (
-                                <DueDateBadge dueDate={item.dueDate} />
-                              ) : null}
+                              <div className="flex shrink-0 items-center gap-1.5">
+                                {item.assignee?.trim() && (
+                                  <span
+                                    title={`Assignee: ${item.assignee}`}
+                                    className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-[9px] font-semibold text-slate-700 ring-1 ring-slate-200/80 dark:bg-slate-800 dark:text-slate-200 dark:ring-white/10"
+                                  >
+                                    {getUserInitials(item.assignee)}
+                                  </span>
+                                )}
+                                {primaryTag ? (
+                                  <span className="max-w-[140px] truncate rounded-md border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-white/[0.08] dark:bg-slate-800 dark:text-slate-300">
+                                    {primaryTag}
+                                  </span>
+                                ) : item.dueDate ? (
+                                  <DueDateBadge dueDate={item.dueDate} />
+                                ) : null}
+                              </div>
                             </div>
                           </article>
                         );
@@ -1077,6 +1104,8 @@ export function CustomProductBoardView({
         stages={sortedStages}
         availableTags={data.tags}
         customFields={data.customFields}
+        currentUserName={currentUser.name}
+        memberOptions={memberOptions}
         onClose={() => setItemModalOpen(false)}
         onSave={handleSaveItem}
         onDelete={handleDeleteItem}

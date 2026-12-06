@@ -7,6 +7,7 @@ import {
   CustomProductStage,
   Priority,
 } from '../../types/models';
+import { AssigneeReporterFields } from '../AssigneeReporterFields';
 import { ChecklistEditor } from '../ChecklistEditor';
 import { Drawer } from '../Drawer';
 import {
@@ -22,6 +23,8 @@ interface CustomProductItemModalProps {
   stages: CustomProductStage[];
   availableTags: string[];
   customFields: CustomFieldDefinition[];
+  currentUserName: string;
+  memberOptions?: string[];
   onClose: () => void;
   onSave: (values: {
     id?: string;
@@ -29,6 +32,8 @@ interface CustomProductItemModalProps {
     title: string;
     description: string;
     priority: Priority;
+    assignee: string;
+    reporter: string;
     dueDate: string | null;
     tags: string[];
     checklist: ChecklistItem[];
@@ -46,6 +51,8 @@ export function CustomProductItemModal({
   stages,
   availableTags,
   customFields,
+  currentUserName,
+  memberOptions = [],
   onClose,
   onSave,
   onDelete,
@@ -54,6 +61,8 @@ export function CustomProductItemModal({
   const [description, setDescription] = useState('');
   const [stageId, setStageId] = useState(defaultStageId);
   const [priority, setPriority] = useState<Priority>(DEFAULT_PRIORITY);
+  const [assignee, setAssignee] = useState('');
+  const [reporter, setReporter] = useState(currentUserName);
   const [dueDate, setDueDate] = useState('');
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [checklist, setChecklist] = useState<ChecklistItem[]>([]);
@@ -71,6 +80,8 @@ export function CustomProductItemModal({
       setDescription(item.description);
       setStageId(item.stageId);
       setPriority(normalizePriority(item.priority));
+      setAssignee(item.assignee ?? '');
+      setReporter(item.reporter ?? currentUserName);
       setDueDate(item.dueDate ?? '');
       setSelectedTags(item.tags);
       setChecklist(item.checklist ?? []);
@@ -82,6 +93,8 @@ export function CustomProductItemModal({
       setDescription('');
       setStageId(defaultStageId || sortedStages[0]?.id || '');
       setPriority(DEFAULT_PRIORITY);
+      setAssignee('');
+      setReporter(currentUserName);
       setDueDate('');
       setSelectedTags([]);
       setChecklist([]);
@@ -116,6 +129,8 @@ export function CustomProductItemModal({
       title: trimmed,
       description: description.trim(),
       priority,
+      assignee: assignee.trim(),
+      reporter: reporter.trim() || currentUserName,
       dueDate: dueDate || null,
       tags: selectedTags,
       checklist,
@@ -207,6 +222,15 @@ export function CustomProductItemModal({
             </select>
           </div>
         </div>
+
+        <AssigneeReporterFields
+          assignee={assignee}
+          reporter={reporter}
+          currentUserName={currentUserName}
+          memberOptions={memberOptions}
+          onAssigneeChange={setAssignee}
+          onReporterChange={setReporter}
+        />
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>

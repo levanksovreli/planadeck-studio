@@ -166,6 +166,7 @@ export interface KanbanTicket {
   ticketType: string;
   priority: Priority;
   assignee?: string;
+  reporter?: string;
   dueDate?: string | null;
   notes: string;
   tags?: string[];
@@ -186,6 +187,7 @@ export type AnalyticsChartId =
   | 'stage_funnel'
   | 'impact_effort'
   | 'collaborator_workload'
+  | 'reporter_breakdown'
   | 'due_date_breakdown'
   | 'tag_distribution'
   | 'completion_throughput'
@@ -234,6 +236,7 @@ export interface ScrumItem {
   storyPoints: number;
   priority: Priority;
   assignee?: string;
+  reporter?: string;
   dueDate?: string | null;
   notes: string;
   tags?: string[];
@@ -306,6 +309,7 @@ export interface DiscoveryItem {
   nextStep: string;
   priority?: Priority;
   assignee?: string;
+  reporter?: string;
   dueDate?: string | null;
   tags?: string[];
   checklist?: ChecklistItem[];
@@ -348,6 +352,7 @@ export interface CustomProductItem {
   description: string;
   priority?: Priority;
   assignee?: string;
+  reporter?: string;
   dueDate?: string | null;
   tags: string[];
   checklist?: ChecklistItem[];

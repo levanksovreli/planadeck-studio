@@ -1034,7 +1034,10 @@ export default function App() {
         ) : activeWorkspace.kind === 'kanban' ? (
           <KanbanBoardView
             workspace={activeWorkspace}
-            currentUser={{ id: session.user.id, name: session.user.fullName }}
+            currentUser={{
+              id: session.user.id,
+              name: session.user.fullName?.trim() || session.user.email,
+            }}
             canEdit={trialStatus.canEdit}
             onRequireEdit={requireActivePlan}
             onUpdateData={(updater) =>
@@ -1048,7 +1051,10 @@ export default function App() {
         ) : activeWorkspace.kind === 'scrum' ? (
           <ScrumBoardView
             workspace={activeWorkspace}
-            currentUser={{ id: session.user.id, name: session.user.fullName }}
+            currentUser={{
+              id: session.user.id,
+              name: session.user.fullName?.trim() || session.user.email,
+            }}
             canEdit={trialStatus.canEdit}
             onRequireEdit={requireActivePlan}
             onUpdateData={(updater) =>
@@ -1061,7 +1067,10 @@ export default function App() {
         ) : activeWorkspace.kind === 'discovery' ? (
           <DiscoveryBoardView
             workspace={activeWorkspace}
-            currentUser={{ id: session.user.id, name: session.user.fullName }}
+            currentUser={{
+              id: session.user.id,
+              name: session.user.fullName?.trim() || session.user.email,
+            }}
             canEdit={trialStatus.canEdit}
             onRequireEdit={requireActivePlan}
             onUpdateData={(updater) =>
@@ -1075,7 +1084,10 @@ export default function App() {
         ) : (
           <CustomProductBoardView
             workspace={activeWorkspace}
-            currentUser={{ id: session.user.id, name: session.user.fullName }}
+            currentUser={{
+              id: session.user.id,
+              name: session.user.fullName?.trim() || session.user.email,
+            }}
             canEdit={trialStatus.canEdit}
             onRequireEdit={requireActivePlan}
             onUpdateData={(updater) =>

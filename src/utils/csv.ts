@@ -47,6 +47,8 @@ export function generateKanbanCsv(board: KanbanBoardData): string {
     'Title',
     'Type',
     'Priority',
+    'Assignee',
+    'Reporter',
     'Due Date',
     'Description',
     'Attachments',
@@ -71,6 +73,8 @@ export function generateKanbanCsv(board: KanbanBoardData): string {
           ticket.title,
           ticket.ticketType,
           ticket.priority,
+          ticket.assignee ?? '',
+          ticket.reporter ?? '',
           ticket.dueDate ?? '',
           ticket.description,
           formatAttachmentsSummary(ticket.attachments),
@@ -90,6 +94,8 @@ export function generateDiscoveryCsv(board: DiscoveryBoardData): string {
     'User Insight / Evidence',
     'Status',
     'Next Step',
+    'Assignee',
+    'Reporter',
     ...customFields.map((f) => f.name),
   ];
   const rows: string[] = [toCsvRow(headers)];
@@ -100,6 +106,8 @@ export function generateDiscoveryCsv(board: DiscoveryBoardData): string {
         item.insightOrEvidence,
         item.status,
         item.nextStep,
+        item.assignee ?? '',
+        item.reporter ?? '',
         ...customFields.map((f) => item.customValues?.[f.id] ?? ''),
       ])
     );
@@ -116,6 +124,8 @@ export function generateCustomProductCsv(
     'Stage Name',
     'Title',
     'Description',
+    'Assignee',
+    'Reporter',
     'Tags',
     ...board.customFields.map((f) => f.name),
   ];
@@ -133,6 +143,8 @@ export function generateCustomProductCsv(
           stage.name,
           item.title,
           item.description,
+          item.assignee ?? '',
+          item.reporter ?? '',
           item.tags.join('; '),
           ...board.customFields.map((f) => item.customValues[f.id] ?? ''),
         ])

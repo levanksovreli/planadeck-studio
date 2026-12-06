@@ -7,6 +7,7 @@ import {
   Priority,
   TicketAttachment,
 } from '../../types/models';
+import { AssigneeReporterFields } from '../AssigneeReporterFields';
 import { AttachmentsSection } from '../AttachmentsSection';
 import { ChecklistEditor } from '../ChecklistEditor';
 import { Drawer } from '../Drawer';
@@ -22,6 +23,8 @@ interface KanbanTicketModalProps {
   defaultColumnId: string;
   columns: KanbanColumn[];
   ticketTypes: string[];
+  currentUserName: string;
+  memberOptions?: string[];
   canEdit?: boolean;
   onRequireEdit?: () => boolean;
   onClose: () => void;
@@ -33,6 +36,8 @@ interface KanbanTicketModalProps {
     description: string;
     ticketType: string;
     priority: Priority;
+    assignee: string;
+    reporter: string;
     dueDate: string | null;
     notes: string;
     tags: string[];
@@ -48,6 +53,8 @@ export function KanbanTicketModal({
   defaultColumnId,
   columns,
   ticketTypes,
+  currentUserName,
+  memberOptions = [],
   canEdit = true,
   onRequireEdit,
   onClose,
@@ -60,6 +67,8 @@ export function KanbanTicketModal({
   const [columnId, setColumnId] = useState(defaultColumnId);
   const [ticketType, setTicketType] = useState(ticketTypes[0] ?? 'Task');
   const [priority, setPriority] = useState<Priority>(DEFAULT_PRIORITY);
+  const [assignee, setAssignee] = useState('');
+  const [reporter, setReporter] = useState(currentUserName);
   const [dueDate, setDueDate] = useState('');
   const [tagsInput, setTagsInput] = useState('');
   const [checklist, setChecklist] = useState<ChecklistItem[]>([]);
@@ -76,6 +85,8 @@ export function KanbanTicketModal({
       setColumnId(ticket.columnId);
       setTicketType(ticket.ticketType);
       setPriority(normalizePriority(ticket.priority));
+      setAssignee(ticket.assignee ?? '');
+      setReporter(ticket.reporter ?? currentUserName);
       setDueDate(ticket.dueDate ?? '');
       setTagsInput((ticket.tags ?? []).join(', '));
       setChecklist(ticket.checklist ?? []);
@@ -86,6 +97,8 @@ export function KanbanTicketModal({
       setColumnId(defaultColumnId || columns[0]?.id || '');
       setTicketType(ticketTypes[0] ?? 'Task');
       setPriority(DEFAULT_PRIORITY);
+      setAssignee('');
+      setReporter(currentUserName);
       setDueDate('');
       setTagsInput('');
       setChecklist([]);
@@ -133,6 +146,8 @@ export function KanbanTicketModal({
       description: description.trim(),
       ticketType,
       priority,
+      assignee: assignee.trim(),
+      reporter: reporter.trim() || currentUserName,
       dueDate: dueDate || null,
       notes: ticket?.notes ?? '',
       tags: parsedTags,
@@ -286,6 +301,16 @@ export function KanbanTicketModal({
               />
             </div>
           </div>
+
+          <AssigneeReporterFields
+            assignee={assignee}
+            reporter={reporter}
+            currentUserName={currentUserName}
+            memberOptions={memberOptions}
+            onAssigneeChange={setAssignee}
+            onReporterChange={setReporter}
+            disabled={!canEdit}
+          />
         </div>
 
         {showCustomType && (

@@ -9,6 +9,7 @@ import {
   ScrumStatus,
   TicketAttachment,
 } from '../../types/models';
+import { AssigneeReporterFields } from '../AssigneeReporterFields';
 import { AttachmentsSection } from '../AttachmentsSection';
 import { ChecklistEditor } from '../ChecklistEditor';
 import { Drawer } from '../Drawer';
@@ -25,6 +26,8 @@ interface ScrumItemModalProps {
   sprints: ScrumSprint[];
   itemTypes: string[];
   statuses: string[];
+  currentUserName: string;
+  memberOptions?: string[];
   canEdit?: boolean;
   onRequireEdit?: () => boolean;
   onClose: () => void;
@@ -36,6 +39,8 @@ interface ScrumItemModalProps {
     itemType: string;
     storyPoints: number;
     priority: Priority;
+    assignee: string;
+    reporter: string;
     dueDate: string | null;
     notes: string;
     tags: string[];
@@ -56,6 +61,8 @@ export function ScrumItemModal({
   sprints,
   itemTypes,
   statuses,
+  currentUserName,
+  memberOptions = [],
   canEdit = true,
   onRequireEdit,
   onClose,
@@ -68,6 +75,8 @@ export function ScrumItemModal({
   const [itemType, setItemType] = useState(itemTypes[0] ?? 'Story');
   const [storyPoints, setStoryPoints] = useState<string>('3');
   const [priority, setPriority] = useState<Priority>(DEFAULT_PRIORITY);
+  const [assignee, setAssignee] = useState('');
+  const [reporter, setReporter] = useState(currentUserName);
   const [dueDate, setDueDate] = useState('');
   const [sprintId, setSprintId] = useState<string>('backlog');
   const [status, setStatus] = useState<ScrumStatus>('To Do');
@@ -88,6 +97,8 @@ export function ScrumItemModal({
       setItemType(item.itemType);
       setStoryPoints(String(item.storyPoints));
       setPriority(normalizePriority(item.priority));
+      setAssignee(item.assignee ?? '');
+      setReporter(item.reporter ?? currentUserName);
       setDueDate(item.dueDate ?? '');
       setSprintId(item.sprintId ?? 'backlog');
       setStatus(item.status);
@@ -100,6 +111,8 @@ export function ScrumItemModal({
       setItemType(itemTypes[0] ?? 'Story');
       setStoryPoints('3');
       setPriority(DEFAULT_PRIORITY);
+      setAssignee('');
+      setReporter(currentUserName);
       setDueDate('');
       setSprintId(defaultSprintId ?? 'backlog');
       setStatus(statuses[0] ?? SCRUM_STATUSES[0]);
@@ -150,6 +163,8 @@ export function ScrumItemModal({
       itemType,
       storyPoints: parsedPoints,
       priority,
+      assignee: assignee.trim(),
+      reporter: reporter.trim() || currentUserName,
       dueDate: dueDate || null,
       notes: item?.notes ?? '',
       tags: parsedTags,
@@ -347,6 +362,16 @@ export function ScrumItemModal({
             />
           </div>
         </div>
+
+        <AssigneeReporterFields
+          assignee={assignee}
+          reporter={reporter}
+          currentUserName={currentUserName}
+          memberOptions={memberOptions}
+          onAssigneeChange={setAssignee}
+          onReporterChange={setReporter}
+          disabled={!canEdit}
+        />
 
         {/* Assignment & Status */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

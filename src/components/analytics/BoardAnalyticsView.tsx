@@ -53,6 +53,7 @@ interface NormalizedTicket {
   priority: Priority;
   ticketType: string;
   assignee: string;
+  reporter: string;
   dueDate: string | null;
   tags: string[];
   isCompleted: boolean;
@@ -164,8 +165,16 @@ const CHART_CATALOG: ChartCatalogEntry[] = [
   },
   {
     id: 'collaborator_workload',
-    title: 'Assignee Workload',
-    subtitle: 'Open vs. completed tickets per assignee',
+    title: 'Tickets by Assignee',
+    subtitle: 'Active vs. completed tickets per assignee (including Unassigned)',
+    category: 'Team & Scope',
+    defaultSpan: 1,
+    kinds: ['kanban', 'scrum', 'discovery', 'custom_product'],
+  },
+  {
+    id: 'reporter_breakdown',
+    title: 'Tickets by Reporter',
+    subtitle: 'Ticket creation volume per reporter',
     category: 'Team & Scope',
     defaultSpan: 1,
     kinds: ['kanban', 'scrum', 'discovery', 'custom_product'],
@@ -204,17 +213,23 @@ export function getDefaultAnalyticsLayout(
       { id: 'status_distribution', span: 1 },
       { id: 'priority_breakdown', span: 1 },
       { id: 'sprint_burndown', span: 1 },
+      { id: 'collaborator_workload', span: 1 },
+      { id: 'reporter_breakdown', span: 1 },
     ];
   }
   if (kind === 'discovery' || kind === 'custom_product') {
     return [
       { id: 'stage_funnel', span: 1 },
       { id: 'impact_effort', span: 1 },
+      { id: 'collaborator_workload', span: 1 },
+      { id: 'reporter_breakdown', span: 1 },
     ];
   }
   return [
     { id: 'status_distribution', span: 1 },
     { id: 'priority_breakdown', span: 1 },
+    { id: 'collaborator_workload', span: 1 },
+    { id: 'reporter_breakdown', span: 1 },
   ];
 }
 
@@ -482,6 +497,7 @@ export function BoardAnalyticsView({
         priority: normalizePriority(t.priority),
         ticketType: t.ticketType?.trim() || 'Task',
         assignee: t.assignee?.trim() || 'Unassigned',
+        reporter: t.reporter?.trim() || 'Unspecified',
         dueDate: t.dueDate ?? null,
         tags: t.tags ?? [],
         isCompleted: Boolean(doneCol && t.columnId === doneCol.id),
@@ -522,6 +538,7 @@ export function BoardAnalyticsView({
         priority: normalizePriority(i.priority),
         ticketType: i.itemType?.trim() || 'Story',
         assignee: i.assignee?.trim() || 'Unassigned',
+        reporter: i.reporter?.trim() || 'Unspecified',
         dueDate: i.dueDate ?? null,
         tags: i.tags ?? [],
         isCompleted: i.status === doneStatus,
@@ -561,6 +578,7 @@ export function BoardAnalyticsView({
         priority: normalizePriority(i.priority),
         ticketType: 'Discovery',
         assignee: i.assignee?.trim() || 'Unassigned',
+        reporter: i.reporter?.trim() || 'Unspecified',
         dueDate: i.dueDate ?? null,
         tags: i.tags ?? [],
         isCompleted: i.status === validatedStatus,
@@ -596,6 +614,7 @@ export function BoardAnalyticsView({
       priority: normalizePriority(i.priority),
       ticketType: 'Product Item',
       assignee: i.assignee?.trim() || 'Unassigned',
+      reporter: i.reporter?.trim() || 'Unspecified',
       dueDate: i.dueDate ?? null,
       tags: i.tags ?? [],
       isCompleted: Boolean(lastStage && i.stageId === lastStage.id),
@@ -696,6 +715,32 @@ export function BoardAnalyticsView({
         completed: stats.completed,
         total: stats.total,
         points: stats.points,
+      }));
+
+    // Tickets by Reporter
+    const reporterMap = new Map<
+      string,
+      { open: number; completed: number; total: number }
+    >();
+    items.forEach((i) => {
+      const prev = reporterMap.get(i.reporter) ?? {
+        open: 0,
+        completed: 0,
+        total: 0,
+      };
+      if (i.isCompleted) prev.completed += 1;
+      else prev.open += 1;
+      prev.total += 1;
+      reporterMap.set(i.reporter, prev);
+    });
+    const reporterBuckets = Array.from(reporterMap.entries())
+      .sort((a, b) => b[1].total - a[1].total)
+      .slice(0, 5)
+      .map(([label, stats]) => ({
+        label,
+        open: stats.open,
+        completed: stats.completed,
+        total: stats.total,
       }));
 
     // Deadline & Overdue Risk (Overdue, Due Soon <= 3 days, Upcoming > 3 days, No Due Date)
@@ -887,6 +932,7 @@ export function BoardAnalyticsView({
       wipLoadBuckets,
       priorityBuckets,
       workloadBuckets,
+      reporterBuckets,
       dueDateBuckets,
       ticketTypeBuckets,
       tagBuckets,
@@ -1649,6 +1695,91 @@ export function BoardAnalyticsView({
                     fill={textMuted}
                   >
                     {bucket.open} open · {bucket.completed} done{ptsText}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        );
+      }
+
+      case 'reporter_breakdown': {
+        const maxCount = Math.max(
+          1,
+          ...metrics.reporterBuckets.map((b) => b.total)
+        );
+        const openCol = isDark ? '#60A5FA' : '#2563EB';
+        const doneCol = isDark ? '#34D399' : '#059669';
+        const barMaxW = 220;
+        return (
+          <svg
+            ref={(el) => setSvgRef(card.id, el)}
+            viewBox="0 0 540 220"
+            className="h-full w-full"
+            role="img"
+            aria-label="Tickets by Reporter Chart"
+          >
+            <circle cx={380} cy={12} r={4} fill={openCol} />
+            <text x={390} y={16} fontSize="10" fill={textMuted}>
+              Open
+            </text>
+            <circle cx={434} cy={12} r={4} fill={doneCol} />
+            <text x={444} y={16} fontSize="10" fill={textMuted}>
+              Completed
+            </text>
+
+            {metrics.reporterBuckets.map((bucket, idx) => {
+              const y = 32 + idx * 35;
+              const openW = Math.round((bucket.open / maxCount) * barMaxW);
+              const doneW = Math.round((bucket.completed / maxCount) * barMaxW);
+              return (
+                <g key={bucket.label}>
+                  <text
+                    x={124}
+                    y={y + 15}
+                    textAnchor="end"
+                    fontSize="11"
+                    fontWeight="500"
+                    fill={textPrimary}
+                  >
+                    {bucket.label.slice(0, 15)}
+                  </text>
+                  <rect
+                    x={136}
+                    y={y + 4}
+                    width={barMaxW}
+                    height={14}
+                    rx={4}
+                    fill={trackBg}
+                  />
+                  {openW > 0 && (
+                    <rect
+                      x={136}
+                      y={y + 4}
+                      width={openW}
+                      height={14}
+                      rx={2}
+                      fill={openCol}
+                    />
+                  )}
+                  {doneW > 0 && (
+                    <rect
+                      x={136 + openW}
+                      y={y + 4}
+                      width={doneW}
+                      height={14}
+                      rx={2}
+                      fill={doneCol}
+                    />
+                  )}
+                  <text
+                    x={368}
+                    y={y + 15}
+                    fontSize="10.5"
+                    fontWeight="600"
+                    fill={textMuted}
+                  >
+                    {bucket.total} {bucket.total === 1 ? 'ticket' : 'tickets'} ({bucket.open} open)
                   </text>
                 </g>
               );

@@ -35,6 +35,8 @@ import { CustomFieldsModal } from '../CustomFieldsModal';
 import { ManageColumnsModal } from '../ManageColumnsModal';
 import { CurrentUserInfo, TicketDetailView } from '../TicketDetailView';
 import { BoardAnalyticsView } from '../analytics/BoardAnalyticsView';
+import { getUserInitials } from '../../utils/auth';
+import { collectWorkspaceMembers } from '../../utils/people';
 import { DiscoveryItemModal } from './DiscoveryItemModal';
 
 type DiscoveryViewMode = 'board' | 'list' | 'analytics';
@@ -133,6 +135,11 @@ export function DiscoveryBoardView({
     return counts;
   }, [data.items, statuses]);
 
+  const memberOptions = useMemo(
+    () => collectWorkspaceMembers(currentUser.name, data.items),
+    [currentUser.name, data.items]
+  );
+
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return data.items.filter((item) => {
@@ -147,7 +154,9 @@ export function DiscoveryBoardView({
       return (
         item.problemOrOpportunity.toLowerCase().includes(q) ||
         item.insightOrEvidence.toLowerCase().includes(q) ||
-        item.nextStep.toLowerCase().includes(q)
+        item.nextStep.toLowerCase().includes(q) ||
+        (item.assignee ?? '').toLowerCase().includes(q) ||
+        (item.reporter ?? '').toLowerCase().includes(q)
       );
     });
   }, [data.items, statusFilter, searchQuery, viewMode]);
@@ -185,6 +194,8 @@ export function DiscoveryBoardView({
     status: DiscoveryStatus;
     nextStep: string;
     priority: Priority;
+    assignee: string;
+    reporter: string;
     tags: string[];
     checklist: ChecklistItem[];
     impact: number;
@@ -205,6 +216,8 @@ export function DiscoveryBoardView({
                   status: values.status,
                   nextStep: values.nextStep,
                   priority: values.priority,
+                  assignee: values.assignee,
+                  reporter: values.reporter,
                   tags: values.tags,
                   checklist: values.checklist,
                   impact: values.impact,
@@ -222,6 +235,8 @@ export function DiscoveryBoardView({
         status: values.status,
         nextStep: values.nextStep,
         priority: values.priority,
+        assignee: values.assignee,
+        reporter: values.reporter,
         tags: values.tags,
         checklist: values.checklist,
         impact: values.impact,
@@ -249,6 +264,8 @@ export function DiscoveryBoardView({
         status: stageName,
         nextStep: '',
         priority: DEFAULT_PRIORITY,
+        assignee: '',
+        reporter: currentUser.name,
         tags: [],
         checklist: [],
         impact: 3,
@@ -943,11 +960,21 @@ export function DiscoveryBoardView({
                               <span>{priority}</span>
                             </div>
 
-                            {primaryTag && (
-                              <span className="max-w-[140px] truncate rounded-md border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-white/[0.08] dark:bg-slate-800 dark:text-slate-300">
-                                {primaryTag}
-                              </span>
-                            )}
+                            <div className="flex shrink-0 items-center gap-1.5">
+                              {item.assignee?.trim() && (
+                                <span
+                                  title={`Assignee: ${item.assignee}`}
+                                  className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-[9px] font-semibold text-slate-700 ring-1 ring-slate-200/80 dark:bg-slate-800 dark:text-slate-200 dark:ring-white/10"
+                                >
+                                  {getUserInitials(item.assignee)}
+                                </span>
+                              )}
+                              {primaryTag && (
+                                <span className="max-w-[140px] truncate rounded-md border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-white/[0.08] dark:bg-slate-800 dark:text-slate-300">
+                                  {primaryTag}
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </article>
                       );
@@ -1113,6 +1140,23 @@ export function DiscoveryBoardView({
                       </div>
                     )}
 
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                      <span>
+                        Assignee:{' '}
+                        <span className="font-medium text-slate-700 dark:text-slate-200">
+                          {item.assignee?.trim() || 'Unassigned'}
+                        </span>
+                      </span>
+                      {item.reporter?.trim() && (
+                        <span>
+                          Reporter:{' '}
+                          <span className="font-medium text-slate-700 dark:text-slate-200">
+                            {item.reporter}
+                          </span>
+                        </span>
+                      )}
+                    </div>
+
                     {customFields.length > 0 && (
                       <div className="mt-3 space-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
                         {customFields.map((field) => (
@@ -1191,6 +1235,8 @@ export function DiscoveryBoardView({
         item={editingItem}
         statuses={statuses}
         defaultStatus={defaultModalStatus}
+        currentUserName={currentUser.name}
+        memberOptions={memberOptions}
         onClose={() => setModalOpen(false)}
         onSave={handleSave}
         onDelete={handleDelete}

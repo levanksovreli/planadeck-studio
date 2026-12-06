@@ -7,6 +7,7 @@ import {
   DiscoveryStatus,
   Priority,
 } from '../../types/models';
+import { AssigneeReporterFields } from '../AssigneeReporterFields';
 import { ChecklistEditor } from '../ChecklistEditor';
 import { Drawer } from '../Drawer';
 import {
@@ -20,6 +21,8 @@ interface DiscoveryItemModalProps {
   item: DiscoveryItem | null;
   statuses: string[];
   defaultStatus?: string;
+  currentUserName: string;
+  memberOptions?: string[];
   onClose: () => void;
   onSave: (values: {
     id?: string;
@@ -28,6 +31,8 @@ interface DiscoveryItemModalProps {
     status: DiscoveryStatus;
     nextStep: string;
     priority: Priority;
+    assignee: string;
+    reporter: string;
     tags: string[];
     checklist: ChecklistItem[];
     impact: number;
@@ -41,6 +46,8 @@ export function DiscoveryItemModal({
   item,
   statuses,
   defaultStatus,
+  currentUserName,
+  memberOptions = [],
   onClose,
   onSave,
   onDelete,
@@ -55,6 +62,8 @@ export function DiscoveryItemModal({
   );
   const [nextStep, setNextStep] = useState('');
   const [priority, setPriority] = useState<Priority>(DEFAULT_PRIORITY);
+  const [assignee, setAssignee] = useState('');
+  const [reporter, setReporter] = useState(currentUserName);
   const [tagsInput, setTagsInput] = useState('');
   const [checklist, setChecklist] = useState<ChecklistItem[]>([]);
   const [impact, setImpact] = useState<number>(3);
@@ -69,6 +78,8 @@ export function DiscoveryItemModal({
       setStatus(item.status);
       setNextStep(item.nextStep);
       setPriority(normalizePriority(item.priority));
+      setAssignee(item.assignee ?? '');
+      setReporter(item.reporter ?? currentUserName);
       setTagsInput((item.tags ?? []).join(', '));
       setChecklist(item.checklist ?? []);
       setImpact(item.impact ?? 3);
@@ -79,6 +90,8 @@ export function DiscoveryItemModal({
       setStatus(defaultStatus || availableStatuses[0] || 'New');
       setNextStep('');
       setPriority(DEFAULT_PRIORITY);
+      setAssignee('');
+      setReporter(currentUserName);
       setTagsInput('');
       setChecklist([]);
       setImpact(3);
@@ -107,6 +120,8 @@ export function DiscoveryItemModal({
       status,
       nextStep: nextStep.trim(),
       priority,
+      assignee: assignee.trim(),
+      reporter: reporter.trim() || currentUserName,
       tags: parsedTags,
       checklist,
       impact,
@@ -213,6 +228,15 @@ export function DiscoveryItemModal({
             </select>
           </div>
         </div>
+
+        <AssigneeReporterFields
+          assignee={assignee}
+          reporter={reporter}
+          currentUserName={currentUserName}
+          memberOptions={memberOptions}
+          onAssigneeChange={setAssignee}
+          onReporterChange={setReporter}
+        />
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
