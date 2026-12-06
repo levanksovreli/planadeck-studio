@@ -336,8 +336,8 @@ export function AuthLandingView({
   return (
     <div className="flex min-h-screen flex-col justify-between overflow-x-hidden bg-[#FAFAFA] py-4 text-slate-900 sm:py-5 dark:bg-slate-950 dark:text-slate-100">
       {/* Top Bar */}
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 sm:px-8">
-        <div className="flex items-center gap-4">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-8">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <div className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             <BrandMark size={26} />
             <span>PlanaDeck Studio</span>
@@ -358,18 +358,17 @@ export function AuthLandingView({
                 e.preventDefault();
                 onNavigateHome();
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+              className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
             >
               <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
               <span>Back to Overview</span>
             </a>
           )}
         </div>
-        <ThemeToggle className="shrink-0 justify-center" />
       </header>
 
       <main className="flex flex-1 items-center py-6">
-        <div className="mx-auto w-full max-w-6xl px-6 sm:px-8">
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-8">
           {/* Two-Column Split Layout */}
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left Column: Headline, Summary & Interactive Tabs */}
@@ -760,7 +759,7 @@ export function AuthLandingView({
                         <button
                           type="button"
                           onClick={exitResetMode}
-                          className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100"
+                          className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-white"
                         >
                           Back to Log In
                         </button>
@@ -1166,7 +1165,7 @@ export function AuthLandingView({
                                   ? 'Hide password'
                                   : 'Show password'
                               }
-                              className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center justify-center rounded p-1 text-slate-400 hover:text-slate-700 dark:text-slate-500"
+                              className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center justify-center rounded p-1 text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200"
                             >
                               {showSignUpPassword ? (
                                 <EyeOff className="h-4 w-4 shrink-0" />
@@ -1270,7 +1269,7 @@ export function AuthLandingView({
                         <button
                           type="button"
                           onClick={() => setActiveTab('login')}
-                          className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100"
+                          className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-white"
                         >
                           Log In
                         </button>
@@ -1382,7 +1381,7 @@ export function AuthLandingView({
                                 ? 'Hide password'
                                 : 'Show password'
                             }
-                            className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center justify-center rounded p-1 text-slate-400 hover:text-slate-700 dark:text-slate-500"
+                            className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center justify-center rounded p-1 text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200"
                           >
                             {showLoginPassword ? (
                               <EyeOff className="h-4 w-4 shrink-0" />
@@ -1431,7 +1430,7 @@ export function AuthLandingView({
                         <button
                           type="button"
                           onClick={() => setActiveTab('signup')}
-                          className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100"
+                          className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-white"
                         >
                           Start 7-day free trial
                         </button>
@@ -1446,10 +1445,10 @@ export function AuthLandingView({
         </div>
       </main>
 
-      {/* Minimal Footer */}
-      <footer className="mx-auto w-full max-w-6xl px-6 sm:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-3 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
-          <nav aria-label="Legal" className="flex flex-wrap items-center gap-2.5">
+      {/* Minimal Footer with Theme Switcher */}
+      <footer className="mx-auto w-full max-w-6xl px-4 sm:px-8">
+        <div className="flex flex-col items-start justify-between gap-3 border-t border-slate-200 pt-3 text-xs text-slate-500 sm:flex-row sm:items-center dark:border-white/10 dark:text-slate-400">
+          <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
             {LEGAL_LINKS.map((link, idx) => (
               <React.Fragment key={link.path}>
                 {idx > 0 && (
@@ -1463,7 +1462,7 @@ export function AuthLandingView({
                 <a
                   href={link.path}
                   onClick={(e) => handleLegalLinkClick(e, link.path)}
-                  className="transition-colors hover:text-slate-900 dark:hover:text-white"
+                  className="py-1 transition-colors hover:text-slate-900 dark:hover:text-white"
                 >
                   {link.label}
                 </a>
@@ -1471,12 +1470,15 @@ export function AuthLandingView({
             ))}
           </nav>
 
-          <a
-            href="mailto:support@planadeckstudio.com"
-            className="transition-colors hover:text-slate-900 dark:hover:text-white"
-          >
-            support@planadeckstudio.com
-          </a>
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href="mailto:support@planadeckstudio.com"
+              className="py-1 transition-colors hover:text-slate-900 dark:hover:text-white"
+            >
+              support@planadeckstudio.com
+            </a>
+            <ThemeToggle compact />
+          </div>
         </div>
       </footer>
     </div>
@@ -1590,7 +1592,7 @@ export function PasswordRecoveryView({
                   aria-label={
                     showNewPassword ? 'Hide password' : 'Show password'
                   }
-                  className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center justify-center rounded p-1 text-slate-400 hover:text-slate-700 dark:text-slate-500"
+                  className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center justify-center rounded p-1 text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200"
                 >
                   {showNewPassword ? (
                     <EyeOff className="h-4 w-4 shrink-0" />
@@ -1642,7 +1644,7 @@ export function PasswordRecoveryView({
                   aria-label={
                     showConfirmPassword ? 'Hide password' : 'Show password'
                   }
-                  className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center justify-center rounded p-1 text-slate-400 hover:text-slate-700 dark:text-slate-500"
+                  className="absolute right-2.5 top-1/2 inline-flex -translate-y-1/2 items-center justify-center rounded p-1 text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200"
                 >
                   {showConfirmPassword ? (
                     <EyeOff className="h-4 w-4 shrink-0" />
@@ -1674,7 +1676,7 @@ export function PasswordRecoveryView({
                 <button
                   type="button"
                   onClick={onCancel}
-                  className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100"
+                  className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-white"
                 >
                   Cancel and return to Log In
                 </button>

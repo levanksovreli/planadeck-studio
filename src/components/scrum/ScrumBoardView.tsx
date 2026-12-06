@@ -947,7 +947,7 @@ export function ScrumBoardView({
                       setRenamingWs(true);
                     }}
                     aria-label="Rename studio"
-                    className="inline-flex shrink-0 items-center justify-center rounded-md p-1 text-slate-400 dark:text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                    className="inline-flex shrink-0 items-center justify-center rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                   >
                     <Pencil className="h-4 w-4 shrink-0" />
                   </button>

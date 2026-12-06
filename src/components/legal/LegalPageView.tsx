@@ -54,66 +54,64 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
     <div className="min-h-screen overflow-x-hidden bg-[#FAFAFA] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {/* Top Bar */}
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-xs dark:border-white/[0.08] dark:bg-slate-950/95">
-        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-3 px-6">
+        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
           <a
             href="/"
             onClick={(e) => handleLinkClick(e, '/')}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap dark:border-white/[0.08] dark:bg-slate-900 dark:text-slate-200 dark:hover:border-white/[0.16] dark:hover:bg-slate-800 dark:hover:text-white"
+            className="inline-flex min-h-[38px] shrink-0 items-center gap-2 rounded-lg border border-slate-200/80 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap sm:px-3 dark:border-white/[0.08] dark:bg-slate-900 dark:text-slate-200 dark:hover:border-white/[0.16] dark:hover:bg-slate-800 dark:hover:text-white"
           >
             <ArrowLeft className="h-4 w-4 shrink-0" />
             <BrandMark size={18} />
-            <span>Back to PlanaDeck Studio</span>
+            <span className="hidden sm:inline">Back to PlanaDeck Studio</span>
+            <span className="sm:hidden">Back</span>
           </a>
 
-          <div className="flex items-center gap-2">
-            <nav
-              aria-label="Legal documents"
-              className="flex items-center gap-1 overflow-x-auto rounded-lg bg-slate-100 p-1 text-xs dark:bg-slate-800"
+          <nav
+            aria-label="Legal documents"
+            className="flex min-w-0 items-center gap-1 overflow-x-auto rounded-lg bg-slate-100 p-1 text-xs dark:bg-slate-800"
+          >
+            <a
+              href="/terms"
+              onClick={(e) => handleLinkClick(e, '/terms')}
+              aria-current={route === 'terms' ? 'page' : undefined}
+              className={`min-h-[32px] inline-flex items-center rounded-md px-2.5 py-1 font-medium whitespace-nowrap transition-colors ${
+                route === 'terms'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700/60 dark:hover:text-white'
+              }`}
             >
-              <a
-                href="/terms"
-                onClick={(e) => handleLinkClick(e, '/terms')}
-                aria-current={route === 'terms' ? 'page' : undefined}
-                className={`rounded-md px-2.5 py-1 font-medium whitespace-nowrap transition-colors ${
-                  route === 'terms'
-                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                Terms
-              </a>
-              <a
-                href="/privacy"
-                onClick={(e) => handleLinkClick(e, '/privacy')}
-                aria-current={route === 'privacy' ? 'page' : undefined}
-                className={`rounded-md px-2.5 py-1 font-medium whitespace-nowrap transition-colors ${
-                  route === 'privacy'
-                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                Privacy
-              </a>
-              <a
-                href="/refund"
-                onClick={(e) => handleLinkClick(e, '/refund')}
-                aria-current={route === 'refund' ? 'page' : undefined}
-                className={`rounded-md px-2.5 py-1 font-medium whitespace-nowrap transition-colors ${
-                  route === 'refund'
-                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                Refunds
-              </a>
-            </nav>
-            <ThemeToggle compact />
-          </div>
+              Terms
+            </a>
+            <a
+              href="/privacy"
+              onClick={(e) => handleLinkClick(e, '/privacy')}
+              aria-current={route === 'privacy' ? 'page' : undefined}
+              className={`min-h-[32px] inline-flex items-center rounded-md px-2.5 py-1 font-medium whitespace-nowrap transition-colors ${
+                route === 'privacy'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700/60 dark:hover:text-white'
+              }`}
+            >
+              Privacy
+            </a>
+            <a
+              href="/refund"
+              onClick={(e) => handleLinkClick(e, '/refund')}
+              aria-current={route === 'refund' ? 'page' : undefined}
+              className={`min-h-[32px] inline-flex items-center rounded-md px-2.5 py-1 font-medium whitespace-nowrap transition-colors ${
+                route === 'refund'
+                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700/60 dark:hover:text-white'
+              }`}
+            >
+              Refunds
+            </a>
+          </nav>
         </div>
       </header>
 
       {/* Main Document Content */}
-      <main className="mx-auto max-w-4xl px-6 py-12">
+      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
         <article className="rounded-xl border border-slate-200/80 bg-white p-6 sm:p-10 dark:border-white/[0.08] dark:bg-slate-900 [&_h1]:dark:text-white [&_h2]:dark:text-slate-100 [&_h3]:dark:text-slate-100 [&_li]:dark:text-slate-300 [&_strong]:dark:text-slate-100 [&_a]:dark:text-slate-200 [&_a]:dark:hover:text-white">
           {route === 'terms' && (
             <div className="space-y-6 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
@@ -620,10 +618,11 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 <Mail className="h-4 w-4 shrink-0" />
                 <span>support@planadeckstudio.com</span>
               </a>
+              <ThemeToggle compact />
               <a
                 href="/"
                 onClick={(e) => handleLinkClick(e, '/')}
-                className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3 py-1.5 font-medium text-white transition-colors duration-150 hover:bg-slate-800 dark:bg-slate-100 dark:!text-slate-900 dark:hover:bg-white dark:hover:!text-slate-950"
+                className="inline-flex min-h-[36px] items-center gap-2 rounded-lg bg-slate-900 px-3 py-1.5 font-medium text-white transition-colors duration-150 hover:bg-slate-800 hover:text-white dark:bg-slate-100 dark:!text-slate-900 dark:hover:bg-white dark:hover:!text-slate-950"
               >
                 <ArrowLeft className="h-4 w-4 shrink-0" />
                 <span>Back to PlanaDeck Studio</span>
