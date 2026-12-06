@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, Check, FolderKanban, Lock, Sparkles } from 'lucide-react';
 import { BrandMark } from '../BrandMark';
+import { ThemeToggle } from '../ThemeToggle';
 
 type PublicPath = '/login' | '/signup' | '/terms' | '/privacy' | '/refund';
 type WelcomeTab = 'overview' | 'what_it_does' | 'pricing';
@@ -326,12 +327,15 @@ export function WelcomeLandingView({ onNavigate }: WelcomeLandingViewProps) {
             ))}
           </nav>
 
-          <a
-            href="mailto:support@planadeckstudio.com"
-            className="py-1 transition-colors hover:text-slate-900 dark:hover:text-white"
-          >
-            support@planadeckstudio.com
-          </a>
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href="mailto:support@planadeckstudio.com"
+              className="py-1 transition-colors hover:text-slate-900 dark:hover:text-white"
+            >
+              support@planadeckstudio.com
+            </a>
+            <ThemeToggle />
+          </div>
         </div>
       </footer>
     </div>
