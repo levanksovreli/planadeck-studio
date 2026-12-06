@@ -1041,10 +1041,10 @@ export function BoardAnalyticsView({
     );
   }
 
-  const textPrimary = isDark ? '#F1F5F9' : '#0F172A';
-  const textMuted = isDark ? '#94A3B8' : '#64748B';
-  const trackBg = isDark ? '#1E293B' : '#F1F5F9';
-  const gridLine = isDark ? '#334155' : '#E2E8F0';
+  const textPrimary = isDark ? '#F4F4F5' : '#0F172A';
+  const textMuted = isDark ? '#A1A1AA' : '#64748B';
+  const trackBg = isDark ? '#171717' : '#F1F5F9';
+  const gridLine = isDark ? '#262626' : '#E2E8F0';
 
   const availableVisuals = CHART_CATALOG.filter((c) => {
     if (!c.kinds.includes(payload.kind)) return false;
@@ -1336,7 +1336,7 @@ export function BoardAnalyticsView({
                 cy={toY(v)}
                 r={4}
                 fill={isDark ? '#60A5FA' : '#2563EB'}
-                stroke={isDark ? '#0F172A' : '#FFFFFF'}
+                stroke={isDark ? '#0A0A0A' : '#FFFFFF'}
                 strokeWidth="1.5"
               />
             ))}
@@ -1597,7 +1597,7 @@ export function BoardAnalyticsView({
                     cy={py}
                     r={6.5}
                     fill={palette[i % palette.length]}
-                    stroke={isDark ? '#0F172A' : '#FFFFFF'}
+                    stroke={isDark ? '#0A0A0A' : '#FFFFFF'}
                     strokeWidth="1.5"
                   />
                   <text

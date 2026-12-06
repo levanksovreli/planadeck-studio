@@ -72,11 +72,11 @@ export function buildPresentationFrameSvg({
   const frameW = chartW + padX * 2;
   const frameH = padTop + headerH + chartH + footerH + padBottom;
 
-  const bg = isDark ? '#0F172A' : '#FFFFFF';
-  const border = isDark ? '#1E293B' : '#E2E8F0';
-  const titleColor = isDark ? '#F8FAFC' : '#0F172A';
-  const mutedColor = isDark ? '#94A3B8' : '#64748B';
-  const dividerColor = isDark ? '#1E293B' : '#F1F5F9';
+  const bg = isDark ? '#0A0A0A' : '#FFFFFF';
+  const border = isDark ? '#262626' : '#E2E8F0';
+  const titleColor = isDark ? '#FFFFFF' : '#0F172A';
+  const mutedColor = isDark ? '#A1A1AA' : '#64748B';
+  const dividerColor = isDark ? '#262626' : '#F1F5F9';
 
   const dateLabel = formatCurrentDate();
 
@@ -154,11 +154,11 @@ export function buildBatchPresentationSvg(
   });
 
   const frameH = currentY - cardGap + footerH + pad;
-  const bg = isDark ? '#020617' : '#FAFAFA';
-  const cardBg = isDark ? '#0F172A' : '#FFFFFF';
-  const border = isDark ? '#1E293B' : '#E2E8F0';
-  const titleColor = isDark ? '#F8FAFC' : '#0F172A';
-  const mutedColor = isDark ? '#94A3B8' : '#64748B';
+  const bg = isDark ? '#000000' : '#FAFAFA';
+  const cardBg = isDark ? '#0A0A0A' : '#FFFFFF';
+  const border = isDark ? '#262626' : '#E2E8F0';
+  const titleColor = isDark ? '#FFFFFF' : '#0F172A';
+  const mutedColor = isDark ? '#A1A1AA' : '#64748B';
   const dateLabel = formatCurrentDate();
 
   const cardsMarkup = cardBlocks
