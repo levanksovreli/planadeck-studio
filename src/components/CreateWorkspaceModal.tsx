@@ -109,19 +109,6 @@ export function CreateWorkspaceModal({
     }
   };
 
-  const handleProjectWorkflowChange = (kind: 'kanban' | 'scrum') => {
-    setSelectedKind(kind);
-    const matchingTemplate = BOARD_TEMPLATES.find(
-      (t) => t.id === selectedTemplate
-    );
-    if (matchingTemplate && matchingTemplate.kind !== kind) {
-      setSelectedTemplate('blank');
-    }
-    if (!ticketKeyEdited && !name.trim()) {
-      setTicketKey(kind === 'scrum' ? 'SCR' : 'KAN');
-    }
-  };
-
   const handleNameChange = (value: string) => {
     setName(value);
     if (error) setError('');
@@ -167,84 +154,39 @@ export function CreateWorkspaceModal({
       maxWidthClass="max-w-lg"
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        {/* 1. 2-Track Selection */}
-        <div className="space-y-2.5">
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {TRACK_CARDS.map((card) => {
-              const Icon = card.icon;
-              const isSelected = selectedTrack === card.track;
-              return (
-                <button
-                  key={card.track}
-                  type="button"
-                  onClick={() => handleTrackSwitch(card.track)}
-                  aria-pressed={isSelected}
-                  className={`flex flex-col items-start rounded-xl border p-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-slate-900 dark:focus-visible:outline-slate-200 ${
-                    isSelected
-                      ? 'border-slate-900 bg-slate-50/90 dark:border-slate-200 dark:bg-slate-800/80'
-                      : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-slate-600'
-                  }`}
-                >
-                  <div className="flex w-full items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-2 font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
-                      <Icon
-                        className={`h-4 w-4 shrink-0 ${
-                          isSelected
-                            ? 'text-slate-900 dark:text-white'
-                            : 'text-slate-400 dark:text-slate-500'
-                        }`}
-                      />
-                      <span>{card.title}</span>
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                    {card.subtitle}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Workflow style toggle revealed only for Project Management */}
-          {selectedTrack === 'project_management' && (
-            <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/60 px-3 py-2 dark:border-slate-800 dark:bg-slate-900/60">
-              <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                Workflow style
-              </span>
-              <div
-                role="radiogroup"
-                aria-label="Project workflow style"
-                className="inline-flex rounded-lg bg-slate-200/70 p-0.5 dark:bg-slate-800"
+        {/* 1. Two Big Primary Track Buttons Only */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {TRACK_CARDS.map((card) => {
+            const Icon = card.icon;
+            const isSelected = selectedTrack === card.track;
+            return (
+              <button
+                key={card.track}
+                type="button"
+                onClick={() => handleTrackSwitch(card.track)}
+                aria-pressed={isSelected}
+                className={`flex flex-col items-start rounded-xl border-2 p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-slate-900 dark:focus-visible:outline-slate-200 ${
+                  isSelected
+                    ? 'border-slate-900 bg-slate-50 dark:border-slate-100 dark:bg-slate-800/90'
+                    : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-slate-600'
+                }`}
               >
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={selectedKind === 'kanban'}
-                  onClick={() => handleProjectWorkflowChange('kanban')}
-                  className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                    selectedKind === 'kanban'
-                      ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                  }`}
-                >
-                  Kanban
-                </button>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={selectedKind === 'scrum'}
-                  onClick={() => handleProjectWorkflowChange('scrum')}
-                  className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                    selectedKind === 'scrum'
-                      ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                  }`}
-                >
-                  Scrum
-                </button>
-              </div>
-            </div>
-          )}
+                <span className="inline-flex items-center gap-2 font-display text-sm font-semibold text-slate-900 dark:text-white">
+                  <Icon
+                    className={`h-4 w-4 shrink-0 ${
+                      isSelected
+                        ? 'text-slate-900 dark:text-white'
+                        : 'text-slate-400 dark:text-slate-500'
+                    }`}
+                  />
+                  <span>{card.title}</span>
+                </span>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  {card.subtitle}
+                </p>
+              </button>
+            );
+          })}
         </div>
 
         {/* 2. Board Name & Inline Ticket Key */}
