@@ -450,6 +450,13 @@ export default function App() {
     [state.workspaces, state.activeWorkspaceId]
   );
 
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.title = activeWorkspace
+      ? `${activeWorkspace.name} · PlanaDeck Studio`
+      : 'PlanaDeck Studio';
+  }, [activeWorkspace?.name]);
+
   const isLifetimeUnlocked = trialStatus.phase === 'lifetime';
   const isTrialExpired = trialStatus.phase === 'expired';
 
@@ -661,11 +668,13 @@ export default function App() {
 
   const handleRenameWorkspace = (id: string, name: string) => {
     if (!requireActivePlan()) return;
+    const trimmed = name.trim();
+    if (!trimmed) return;
     const nowIso = new Date().toISOString();
     setState((prev) => ({
       ...prev,
       workspaces: prev.workspaces.map((w) =>
-        w.id === id ? { ...w, name, updatedAt: nowIso } : w
+        w.id === id ? { ...w, name: trimmed, updatedAt: nowIso } : w
       ),
     }));
   };
@@ -856,6 +865,7 @@ export default function App() {
           setState((prev) => ({ ...prev, activeWorkspaceId: id }));
         }}
         onOpenCreateWorkspace={() => handleOpenCreateWorkspace()}
+        onRenameWorkspace={handleRenameWorkspace}
         onDeleteWorkspace={handleDeleteWorkspace}
         onOpenAccountSettings={() => {
           setAccountSettingsInitialSection('profile');

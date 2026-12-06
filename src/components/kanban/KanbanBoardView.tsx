@@ -580,6 +580,13 @@ export function KanbanBoardView({
                   type="text"
                   value={wsNameDraft}
                   onChange={(e) => setWsNameDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      e.preventDefault();
+                      setWsNameDraft(workspace.name);
+                      setRenamingWs(false);
+                    }
+                  }}
                   onBlur={handleCommitWorkspaceName}
                   autoFocus
                   aria-label="Studio name"
