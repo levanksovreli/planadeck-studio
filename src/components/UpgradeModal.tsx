@@ -24,13 +24,13 @@ interface UpgradeModalProps {
     advanceExtraBlocks?: number
   ) => Promise<string | void> | string | void;
   onDownloadMyData?: () => void;
-  onNavigateLegal?: (path: '/terms' | '/privacy') => void;
+  onNavigateLegal?: (path: '/terms' | '/privacy' | '/refund') => void;
 }
 
 const INCLUDED_FEATURES = [
   'All Kanban, Scrum & Product boards',
   'Analytics, custom fields & CSV/chart exports',
-  'One-time payment — no monthly or annual fees',
+  'One-time payment — no recurring subscription fees',
 ];
 
 export function UpgradeModal({
@@ -100,7 +100,7 @@ export function UpgradeModal({
 
   const handleLegalClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
-    path: '/terms' | '/privacy'
+    path: '/terms' | '/privacy' | '/refund'
   ) => {
     if (
       !onNavigateLegal ||
@@ -156,7 +156,7 @@ export function UpgradeModal({
           {/* Subtitle + Subtle Inline Trial Pill */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Pay once. No monthly subscriptions.
+              Pay once. No recurring subscriptions.
             </p>
             {trialStatus.phase === 'active_trial' && (
               <span className="inline-flex items-center rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 tabular-nums dark:border-white/[0.08] dark:bg-slate-800/80 dark:text-slate-300">
@@ -344,6 +344,14 @@ export function UpgradeModal({
                 className="hover:text-slate-900 hover:underline dark:hover:text-slate-200"
               >
                 Privacy Policy
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href="/refund"
+                onClick={(e) => handleLegalClick(e, '/refund')}
+                className="hover:text-slate-900 hover:underline dark:hover:text-slate-200"
+              >
+                Refund &amp; Cancellation
               </a>
             </div>
           </div>

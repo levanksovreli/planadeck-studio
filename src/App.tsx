@@ -161,7 +161,7 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const navigateTo = (path: '/' | '/terms' | '/privacy') => {
+  const navigateTo = (path: '/' | '/terms' | '/privacy' | '/refund') => {
     if (typeof window !== 'undefined' && window.location.pathname !== path) {
       window.history.pushState({}, '', path);
     }
@@ -575,7 +575,7 @@ export default function App() {
 
   /**
    * Gate for all mutating operations.
-   * When 168-hour (7-day) trial has passed and is_paid is false, opens the $99 Lifetime Upgrade Modal.
+   * When 168-hour (7-day) trial has passed and is_paid is false, opens the $49 Lifetime Upgrade Modal.
    */
   const requireActivePlan = (): boolean => {
     if (isTrialExpired && !isLifetimeUnlocked) {
@@ -1116,6 +1116,28 @@ export default function App() {
               className="transition-colors hover:text-slate-800 dark:hover:text-slate-200"
             >
               Privacy Policy
+            </a>
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+              |
+            </span>
+            <a
+              href="/refund"
+              onClick={(e) => {
+                if (
+                  e.metaKey ||
+                  e.ctrlKey ||
+                  e.shiftKey ||
+                  e.altKey ||
+                  e.button !== 0
+                ) {
+                  return;
+                }
+                e.preventDefault();
+                navigateTo('/refund');
+              }}
+              className="transition-colors hover:text-slate-800 dark:hover:text-slate-200"
+            >
+              Refund &amp; Cancellation
             </a>
           </nav>
           <a

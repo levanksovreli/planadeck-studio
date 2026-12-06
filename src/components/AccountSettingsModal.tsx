@@ -33,7 +33,7 @@ interface AccountSettingsModalProps {
   onUpdatePassword: (newPassword: string) => Promise<AuthActionResult>;
   onOpenUpgradeModal: (initialPlan?: PlanTier) => void;
   onDownloadMyData: () => void;
-  onNavigateLegal: (path: '/terms' | '/privacy') => void;
+  onNavigateLegal: (path: '/terms' | '/privacy' | '/refund') => void;
   onResetLocalAndLogOut: () => Promise<void> | void;
   onDeleteAccount: () => Promise<AuthActionResult>;
 }

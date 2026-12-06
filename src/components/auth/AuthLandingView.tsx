@@ -32,7 +32,7 @@ import { ThemeToggle } from '../ThemeToggle';
 
 type AuthTab = 'login' | 'signup';
 type OverviewTab = 'project' | 'product' | 'pricing';
-type LegalPath = '/terms' | '/privacy';
+type LegalPath = '/terms' | '/privacy' | '/refund';
 
 interface AuthLandingViewProps {
   defaultTab: AuthTab;
@@ -67,8 +67,9 @@ const OVERVIEW_TABS: ReadonlyArray<{ id: OverviewTab; label: string }> = [
 ];
 
 const LEGAL_LINKS: ReadonlyArray<{ path: LegalPath; label: string }> = [
-  { path: '/terms', label: 'Terms' },
-  { path: '/privacy', label: 'Privacy' },
+  { path: '/terms', label: 'Terms of Service' },
+  { path: '/privacy', label: 'Privacy Policy' },
+  { path: '/refund', label: 'Refund & Cancellation' },
 ];
 
 export function AuthLandingView({
@@ -510,6 +511,31 @@ export function AuthLandingView({
                       })}
                     </div>
 
+                    {/* Included in Solo */}
+                    <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-3 dark:border-white/[0.08] dark:bg-slate-800/40">
+                      <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        Included in Solo ($49 lifetime after 7-day free trial)
+                      </div>
+                      <ul className="mt-2 grid grid-cols-1 gap-1.5 text-[11px] text-slate-600 sm:grid-cols-2 dark:text-slate-300">
+                        <li className="flex items-center gap-1.5">
+                          <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                          <span>Kanban, Scrum, Discovery &amp; Custom boards</span>
+                        </li>
+                        <li className="flex items-center gap-1.5">
+                          <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                          <span>Sprint planning, analytics &amp; CSV export</span>
+                        </li>
+                        <li className="flex items-center gap-1.5">
+                          <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                          <span>Cloud sync &amp; all future Solo updates</span>
+                        </li>
+                        <li className="flex items-center gap-1.5">
+                          <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                          <span>7-day free trial — no card required</span>
+                        </li>
+                      </ul>
+                    </div>
+
                     {/* Team Seat Calculator (Coming Soon) */}
                     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-2.5 opacity-75 dark:border-white/[0.08] dark:bg-slate-800/40">
                       <div>
@@ -583,6 +609,28 @@ export function AuthLandingView({
                   </div>
                 )}
               </div>
+
+              {/* Always-visible Solo Pricing & Trial Summary */}
+              {overviewTab !== 'pricing' && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white px-4 py-2.5 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+                  <div>
+                    <span className="font-semibold text-slate-900 dark:text-white">
+                      Solo: $49 lifetime access
+                    </span>{' '}
+                    after a 7-day free trial · Team &amp; Company plans{' '}
+                    <span className="font-medium text-slate-800 dark:text-slate-200">
+                      Coming Soon
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setOverviewTab('pricing')}
+                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-white"
+                  >
+                    See plan details
+                  </button>
+                </div>
+              )}
             </div>
           </section>
 
