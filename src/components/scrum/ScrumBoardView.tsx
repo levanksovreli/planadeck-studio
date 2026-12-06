@@ -64,7 +64,7 @@ interface ScrumBoardViewProps {
 
 export function ScrumBoardView({
   workspace,
-  currentUser = { id: 'local', name: 'Workspace Owner' },
+  currentUser = { id: 'local', name: 'Studio Owner' },
   canEdit,
   quickCreateSignal = 0,
   onRequireEdit,
@@ -930,7 +930,7 @@ export function ScrumBoardView({
                   onChange={(e) => setWsNameDraft(e.target.value)}
                   onBlur={handleCommitWorkspaceName}
                   autoFocus
-                  aria-label="Workspace name"
+                  aria-label="Studio name"
                   className="w-full max-w-xs sm:max-w-md min-w-0 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 font-display text-xl font-bold text-slate-900 dark:text-slate-100 focus:border-slate-900 focus:outline-none"
                 />
               </form>
@@ -946,7 +946,7 @@ export function ScrumBoardView({
                       setWsNameDraft(workspace.name);
                       setRenamingWs(true);
                     }}
-                    aria-label="Rename workspace"
+                    aria-label="Rename studio"
                     className="inline-flex shrink-0 items-center justify-center rounded-md p-1 text-slate-400 dark:text-slate-500 hover:bg-slate-100 hover:text-slate-700"
                   >
                     <Pencil className="h-4 w-4 shrink-0" />

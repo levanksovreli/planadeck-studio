@@ -271,7 +271,7 @@ export function AccountSettingsModal({
         if (!deleteConfirmOpen) onClose();
       }}
       title="Account & Settings"
-      description="Manage your profile, collaborators, plan status, and workspace data."
+      description="Manage your profile, collaborators, plan status, and studio data."
       maxWidthClass="max-w-xl"
     >
       <div className="space-y-5">
@@ -539,7 +539,7 @@ export function AccountSettingsModal({
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                    Solo Workspace Seat
+                    Solo Studio Seat
                   </span>
                   <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium tabular-nums text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
                     1 / 1 seat
@@ -581,7 +581,7 @@ export function AccountSettingsModal({
                     Company / Team Seats
                   </p>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Multi-user Company and Team workspaces are coming soon.
+                    Multi-user Company and Team studios are coming soon.
                   </p>
                 </div>
                 <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
@@ -621,7 +621,7 @@ export function AccountSettingsModal({
                 </div>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
                   {isLifetime
-                    ? 'Full access unlocked for your Solo workspace with zero recurring fees.'
+                    ? 'Full access unlocked for your Solo studio with zero recurring fees.'
                     : isExpired
                       ? 'Your trial has ended. Unlock Solo Lifetime Access ($49) to resume editing.'
                       : `${trialStatus.remainingTimeLabel} remaining (${trialStatus.daysLeft} ${
@@ -629,7 +629,7 @@ export function AccountSettingsModal({
                         } left).`}
                 </p>
                 <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                  Seat allowance: 1 / 1 seat (Solo workspace)
+                  Seat allowance: 1 / 1 seat (Solo studio)
                 </p>
               </div>
 
@@ -664,7 +664,7 @@ export function AccountSettingsModal({
             <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-800/40">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
-                  Export Workspace Data
+                  Export Studio Data
                 </p>
                 <button
                   type="button"
@@ -831,7 +831,7 @@ export function AccountSettingsModal({
       <form onSubmit={handleConfirmDeleteAccount} className="space-y-4">
         <div className="rounded-lg border border-rose-200 bg-rose-50/70 p-3 text-xs leading-relaxed text-rose-900 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200">
           Deleting your account will permanently remove your profile,
-          workspaces, boards, and all associated items.
+          studios, boards, and all associated items.
         </div>
 
         <div>

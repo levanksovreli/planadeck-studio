@@ -184,7 +184,7 @@ function deriveFallbackValuesFromAuthUser(authUser: User): ProfileWriteValues {
   const workspaceName =
     typeof meta.workspace_name === 'string' && meta.workspace_name.trim()
       ? meta.workspace_name.trim()
-      : suggestWorkspaceName(fullName) || 'My Workspace';
+      : suggestWorkspaceName(fullName) || 'My Studio';
 
   const companySize =
     accountType === 'company' &&

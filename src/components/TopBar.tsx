@@ -109,7 +109,7 @@ export function TopBar({
               }}
               aria-expanded={switcherOpen}
               aria-haspopup="menu"
-              aria-label="Workspace switcher"
+              aria-label="Studio switcher"
               className="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-200/80 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors duration-150 hover:border-slate-300 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20 sm:text-sm dark:border-white/[0.08] dark:bg-slate-900 dark:text-slate-200 dark:hover:border-white/[0.16] dark:hover:text-white dark:focus-visible:ring-white/25"
             >
               <span className="truncate">
@@ -172,7 +172,7 @@ export function TopBar({
                                   e.stopPropagation();
                                   onDeleteWorkspace(ws.id);
                                 }}
-                                aria-label={`Delete workspace ${ws.name}`}
+                                aria-label={`Delete studio ${ws.name}`}
                                 className="mr-1.5 inline-flex shrink-0 items-center justify-center rounded-md p-1.5 text-slate-400 opacity-70 transition-colors hover:bg-rose-50 hover:text-rose-600 group-hover:opacity-100 dark:text-slate-500 dark:hover:bg-rose-950/60 dark:hover:text-rose-400"
                               >
                                 <Trash2 className="h-4 w-4 shrink-0" />
@@ -221,7 +221,7 @@ export function TopBar({
                                   e.stopPropagation();
                                   onDeleteWorkspace(ws.id);
                                 }}
-                                aria-label={`Delete workspace ${ws.name}`}
+                                aria-label={`Delete studio ${ws.name}`}
                                 className="mr-1.5 inline-flex shrink-0 items-center justify-center rounded-md p-1.5 text-slate-400 opacity-70 transition-colors hover:bg-rose-50 hover:text-rose-600 group-hover:opacity-100 dark:text-slate-500 dark:hover:bg-rose-950/60 dark:hover:text-rose-400"
                               >
                                 <Trash2 className="h-4 w-4 shrink-0" />
@@ -244,7 +244,7 @@ export function TopBar({
                     className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
                   >
                     <Plus className="h-4 w-4 shrink-0" />
-                    <span>Create Workspace</span>
+                    <span>Create Studio</span>
                   </button>
                 </div>
               </div>
@@ -292,7 +292,7 @@ export function TopBar({
                   </div>
                   <div className="mt-2 border-t border-slate-100 pt-2 text-xs text-slate-500 space-y-0.5 dark:border-slate-800 dark:text-slate-400">
                     <div className="truncate">
-                      <span className="text-slate-400 dark:text-slate-500">Workspace: </span>
+                      <span className="text-slate-400 dark:text-slate-500">Studio: </span>
                       <span className="font-medium text-slate-700 dark:text-slate-200">
                         {user.workspaceName}
                       </span>

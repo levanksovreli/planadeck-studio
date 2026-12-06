@@ -402,7 +402,7 @@ function hydrateWorkspace(
   const nowIso = new Date().toISOString();
   const base = {
     id: boardRow.id,
-    name: raw.name || 'Untitled Workspace',
+    name: raw.name || 'Untitled Studio',
     createdAt: raw.createdAt || nowIso,
     updatedAt: raw.updatedAt || nowIso,
   };

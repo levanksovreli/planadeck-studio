@@ -17,8 +17,8 @@ import {
 } from './auth';
 
 test('suggestWorkspaceName and getUserInitials format names cleanly', () => {
-  assert.equal(suggestWorkspaceName('Alex Rivera'), "Alex's Workspace");
-  assert.equal(suggestWorkspaceName('Chris Lee'), "Chris' Workspace");
+  assert.equal(suggestWorkspaceName('Alex Rivera'), "Alex's Studio");
+  assert.equal(suggestWorkspaceName('Chris Lee'), "Chris' Studio");
   assert.equal(suggestWorkspaceName('   '), '');
 
   assert.equal(getUserInitials('Alex Rivera'), 'AR');
@@ -49,7 +49,7 @@ test('validateSignUpInput validates Individual account fields properly', () => {
   const missingConsent = validateSignUpInput({
     accountType: 'individual',
     fullName: 'Alex Rivera',
-    workspaceName: "Alex's Workspace",
+    workspaceName: "Alex's Studio",
     companySize: '',
     role: '',
     email: 'alex@gmail.com',
@@ -62,7 +62,7 @@ test('validateSignUpInput validates Individual account fields properly', () => {
   const validIndividual = validateSignUpInput({
     accountType: 'individual',
     fullName: 'Alex Rivera',
-    workspaceName: "Alex's Workspace",
+    workspaceName: "Alex's Studio",
     companySize: '',
     role: '',
     email: 'alex@gmail.com',

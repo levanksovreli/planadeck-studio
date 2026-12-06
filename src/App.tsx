@@ -705,7 +705,7 @@ export default function App() {
     const csv = generateAllWorkspacesCsv(state.workspaces);
     const dateStamp = new Date().toISOString().slice(0, 10);
     triggerCsvDownload(`planadeck-studio-export-${dateStamp}.csv`, csv);
-    showToast('Workspace CSV export downloaded.');
+    showToast('Studio CSV export downloaded.');
   };
 
   const handleUpdateProfileName = async (fullName: string) => {

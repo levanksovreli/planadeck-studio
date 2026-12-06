@@ -151,7 +151,7 @@ export function createWorkspaceFromTemplate(
         {
           id: activeSprintId,
           name: 'Sprint 1 — Core Feature Delivery',
-          goal: 'Ship self-serve workspace onboarding and CSV export polish.',
+          goal: 'Ship self-serve studio onboarding and CSV export polish.',
           startDate,
           endDate,
           status: 'active',
@@ -251,7 +251,7 @@ export function createWorkspaceFromTemplate(
         insightOrEvidence:
           '3 of 5 onboarding interviews mentioned wanting optional starter templates while keeping blank boards as the default.',
         status: 'Validated',
-        nextStep: 'Ship opt-in template selector in Create Workspace modal.',
+        nextStep: 'Ship opt-in template selector in Create Studio modal.',
         createdAt: iso,
         updatedAt: iso,
       },

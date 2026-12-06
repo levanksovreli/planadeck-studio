@@ -306,7 +306,7 @@ export function AuthLandingView({
       title: 'Solo',
       price: `$${PLAN_TIERS.solo.priceUsd}`,
       subtitle: '1 user',
-      caption: 'Personal workspace',
+      caption: 'Personal studio',
       icon: User,
     },
     {
@@ -315,7 +315,7 @@ export function AuthLandingView({
       title: 'Team',
       price: 'Coming Soon',
       subtitle: 'Multi-user teams',
-      caption: 'Shared workspaces',
+      caption: 'Shared studios',
       icon: Users,
     },
     {
@@ -351,7 +351,7 @@ export function AuthLandingView({
                 Simple project and product boards
               </h1>
               <p className="text-sm text-slate-600 sm:text-base dark:text-slate-300">
-                Minimalist workspace for beginner Project and Product Managers.
+                Minimalist studio for beginner Project and Product Managers.
               </p>
             </div>
 
@@ -797,7 +797,7 @@ export function AuthLandingView({
                               aria-checked={false}
                               aria-disabled="true"
                               disabled
-                              title="Team and company workspaces are coming soon"
+                              title="Team and company studios are coming soon"
                               className="inline-flex cursor-not-allowed items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-slate-400 opacity-75 dark:text-slate-500"
                             >
                               <Building2 className="h-3.5 w-3.5 shrink-0" />
@@ -809,7 +809,7 @@ export function AuthLandingView({
                           </div>
                           <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
                             Solo accounts include a 7-day free trial. Team &amp;
-                            Company workspaces are coming soon.
+                            Company studios are coming soon.
                           </p>
                         </div>
 
@@ -861,8 +861,8 @@ export function AuthLandingView({
                               className="block text-sm font-medium text-slate-800 dark:text-slate-200"
                             >
                               {accountType === 'company'
-                                ? 'Company / Workspace Name'
-                                : 'Workspace Name'}
+                                ? 'Company / Studio Name'
+                                : 'Studio Name'}
                             </label>
                             {accountType === 'individual' &&
                               suggestedPersonalWorkspace &&
@@ -905,7 +905,7 @@ export function AuthLandingView({
                               accountType === 'company'
                                 ? 'e.g., Northstar Labs'
                                 : suggestedPersonalWorkspace ||
-                                  "e.g., Alex's Workspace"
+                                  "e.g., Alex's Studio"
                             }
                             className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
                               signUpErrors.workspaceName

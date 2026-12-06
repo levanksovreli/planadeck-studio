@@ -54,7 +54,7 @@ export function EmptyHomeView({
           {accountWorkspaceName} · PlanaDeck Studio
         </div>
         <h1 className="mt-2.5 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl [text-wrap:balance] dark:text-white">
-          Start your workspace from a clean slate
+          Start your studio from a clean slate
         </h1>
         <p className="mt-3 max-w-lg text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
           No sample projects or fake tickets—just a calm, blank canvas. Pick a
@@ -67,7 +67,7 @@ export function EmptyHomeView({
             className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white dark:focus-visible:outline-slate-200"
           >
             <Plus className="h-4 w-4 shrink-0" />
-            <span>Create Workspace</span>
+            <span>Create Studio</span>
           </button>
         </div>
       </main>
@@ -95,7 +95,7 @@ export function EmptyHomeView({
           className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
         >
           <Plus className="h-4 w-4 shrink-0" />
-          <span>New Workspace</span>
+          <span>New Studio</span>
         </button>
       </div>
 
@@ -118,7 +118,7 @@ export function EmptyHomeView({
                   <button
                     type="button"
                     onClick={() => onDeleteWorkspace(ws.id)}
-                    aria-label={`Delete workspace ${ws.name}`}
+                    aria-label={`Delete studio ${ws.name}`}
                     className="inline-flex shrink-0 items-center justify-center rounded-md p-1 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:text-slate-500 dark:hover:bg-rose-950/60 dark:hover:text-rose-400"
                   >
                     <Trash2 className="h-4 w-4 shrink-0" />

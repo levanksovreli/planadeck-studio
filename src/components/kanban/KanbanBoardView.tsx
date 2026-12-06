@@ -58,7 +58,7 @@ interface KanbanBoardViewProps {
 
 export function KanbanBoardView({
   workspace,
-  currentUser = { id: 'local', name: 'Workspace Owner' },
+  currentUser = { id: 'local', name: 'Studio Owner' },
   canEdit,
   quickCreateSignal = 0,
   onRequireEdit,
@@ -546,7 +546,7 @@ export function KanbanBoardView({
                   onChange={(e) => setWsNameDraft(e.target.value)}
                   onBlur={handleCommitWorkspaceName}
                   autoFocus
-                  aria-label="Workspace name"
+                  aria-label="Studio name"
                   className="w-full max-w-xs sm:max-w-md min-w-0 rounded-md border border-slate-300 bg-white px-2 py-1 font-display text-xl font-bold text-slate-900 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:border-slate-400"
                 />
               </form>
@@ -562,7 +562,7 @@ export function KanbanBoardView({
                       setWsNameDraft(workspace.name);
                       setRenamingWs(true);
                     }}
-                    aria-label="Rename workspace"
+                    aria-label="Rename studio"
                     className="inline-flex shrink-0 items-center justify-center rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                   >
                     <Pencil className="h-4 w-4 shrink-0" />

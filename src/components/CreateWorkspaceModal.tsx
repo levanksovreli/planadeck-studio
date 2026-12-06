@@ -131,7 +131,7 @@ export function CreateWorkspaceModal({
     event.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) {
-      setError('Please enter a name for your workspace.');
+      setError('Please enter a name for your studio.');
       return;
     }
     onCreate(trimmed, selectedKind, selectedTemplate);
@@ -146,7 +146,7 @@ export function CreateWorkspaceModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Create Workspace"
+      title="Create Studio"
       description="Choose a track and board type. New boards start blank by default, or opt into a starter template."
       maxWidthClass="max-w-xl"
     >
@@ -159,7 +159,7 @@ export function CreateWorkspaceModal({
           <div
             className="mt-2 grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800"
             role="tablist"
-            aria-label="Workspace track"
+            aria-label="Studio track"
           >
             <button
               type="button"
@@ -272,7 +272,7 @@ export function CreateWorkspaceModal({
             htmlFor="workspace-name-input"
             className="block text-sm font-medium text-slate-800 dark:text-slate-200"
           >
-            3. Workspace Name
+            3. Studio Name
           </label>
           <input
             id="workspace-name-input"
@@ -309,7 +309,7 @@ export function CreateWorkspaceModal({
             type="submit"
             className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
           >
-            Create Workspace
+            Create Studio
           </button>
         </div>
       </form>

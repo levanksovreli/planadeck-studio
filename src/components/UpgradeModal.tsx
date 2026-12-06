@@ -68,7 +68,7 @@ export function UpgradeModal({
       title: 'Solo',
       price: `$${PLAN_TIERS.solo.priceUsd}`,
       subtitle: '1 user',
-      caption: 'Personal workspace',
+      caption: 'Personal studio',
       icon: User,
     },
     {
@@ -76,7 +76,7 @@ export function UpgradeModal({
       title: 'Team',
       price: 'Coming Soon',
       subtitle: 'Multi-user teams',
-      caption: 'Shared workspaces',
+      caption: 'Shared studios',
       icon: Users,
     },
     {
@@ -124,7 +124,7 @@ export function UpgradeModal({
       title="Lifetime Access"
       description={
         isLifetime
-          ? 'Your Lifetime Access license is active on this workspace.'
+          ? 'Your Lifetime Access license is active on this studio.'
           : undefined
       }
       maxWidthClass="max-w-xl"

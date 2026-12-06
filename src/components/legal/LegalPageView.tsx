@@ -230,7 +230,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   4. User Data &amp; Backup Responsibility
                 </h2>
                 <p>
-                  You retain full ownership of all workspace names, boards,
+                  You retain full ownership of all studio names, boards,
                   tickets, sprint items, discovery notes, attachments, and
                   exported CSV files you create in PlanaDeck Studio. You grant
                   us only the limited technical license necessary to host,
@@ -238,7 +238,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 </p>
                 <p>
                   You are solely responsible for maintaining periodic backups of
-                  your workspace data using the built-in{' '}
+                  your studio data using the built-in{' '}
                   <strong>Download My Data (CSV)</strong> export tool. PlanaDeck
                   Studio retains all rights, title, and interest in and to the
                   platform, source code, interface design, and branding.
@@ -345,10 +345,10 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 </h2>
                 <ul className="list-disc space-y-1.5 pl-5">
                   <li>
-                    <strong>Account &amp; Workspace Data:</strong> Full name,
+                    <strong>Account &amp; Studio Data:</strong> Full name,
                     email address, hashed authentication credentials, Solo
                     account type (Company / Team plans are Coming Soon),
-                    workspace name, trial start timestamp, license status,
+                    studio name, trial start timestamp, license status,
                     legal consent timestamps (
                     <code className="font-mono text-xs">terms_accepted_at</code>
                     ,{' '}
@@ -386,7 +386,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 </ul>
                 <p>
                   We do <strong>not</strong> sell personal data or use your
-                  workspace content to train third-party AI or advertising
+                  studio content to train third-party AI or advertising
                   models.
                 </p>
               </section>
@@ -429,16 +429,16 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   4. Data Retention, CSV Export &amp; Account Deletion
                 </h2>
                 <p>
-                  We retain your account and workspace data only while your
+                  We retain your account and studio data only while your
                   account remains active. You can export your boards at any time
                   via <strong>Download My Data (CSV)</strong> in{' '}
                   <strong>Account &amp; Settings</strong> (including after a
                   7-day trial ends), or permanently delete your account and all
-                  workspace data immediately via{' '}
+                  studio data immediately via{' '}
                   <strong>
                     Account &amp; Settings → Data &amp; Legal → Delete Account
                   </strong>
-                  . Self-service deletion removes your workspace data from
+                  . Self-service deletion removes your studio data from
                   active database storage, except for minimal billing/tax
                   records Paddle is legally required to retain.
                 </p>
@@ -467,7 +467,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                     deletion or by contacting us;
                   </li>
                   <li>
-                    <strong>Data Portability:</strong> Export your workspace
+                    <strong>Data Portability:</strong> Export your studio
                     content in a structured, machine-readable CSV format;
                   </li>
                   <li>

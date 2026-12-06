@@ -73,7 +73,7 @@ export function suggestWorkspaceName(fullName: string): string {
   const firstWord = fullName.trim().split(/\s+/)[0] ?? '';
   if (!firstWord) return '';
   const suffix = firstWord.toLowerCase().endsWith('s') ? "'" : "'s";
-  return `${firstWord}${suffix} Workspace`;
+  return `${firstWord}${suffix} Studio`;
 }
 
 export function getUserInitials(fullName: string): string {
@@ -121,8 +121,8 @@ export function validateSignUpInput(input: SignUpInput): AuthValidationResult {
   if (!input.workspaceName.trim()) {
     errors.workspaceName =
       input.accountType === 'company'
-        ? 'Please enter your company or workspace name.'
-        : 'Please enter a workspace name.';
+        ? 'Please enter your company or studio name.'
+        : 'Please enter a studio name.';
   }
 
   if (input.accountType === 'company') {
