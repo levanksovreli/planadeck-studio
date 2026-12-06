@@ -33,7 +33,7 @@ interface AccountSettingsModalProps {
   onUpdatePassword: (newPassword: string) => Promise<AuthActionResult>;
   onOpenUpgradeModal: (initialPlan?: PlanTier) => void;
   onDownloadMyData: () => void;
-  onNavigateLegal: (path: '/terms' | '/privacy') => void;
+  onNavigateLegal: (path: '/terms' | '/privacy' | '/refund') => void;
   onResetLocalAndLogOut: () => Promise<void> | void;
   onDeleteAccount: () => Promise<AuthActionResult>;
 }
@@ -207,7 +207,7 @@ export function AccountSettingsModal({
 
   const handleLegalClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
-    path: '/terms' | '/privacy'
+    path: '/terms' | '/privacy' | '/refund'
   ) => {
     if (
       event.metaKey ||
@@ -694,6 +694,16 @@ export function AccountSettingsModal({
                 >
                   Privacy Policy
                 </a>
+                <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+                  |
+                </span>
+                <a
+                  href="/refund"
+                  onClick={(e) => handleLegalClick(e, '/refund')}
+                  className="text-slate-600 no-underline hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                >
+                  Refund Policy
+                </a>
               </div>
 
               <div className="space-y-3 border-t border-slate-200/80 pt-3 dark:border-slate-700/80">
@@ -809,6 +819,16 @@ export function AccountSettingsModal({
               className="no-underline hover:text-slate-900 dark:hover:text-slate-200"
             >
               Privacy Policy
+            </a>
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+              |
+            </span>
+            <a
+              href="/refund"
+              onClick={(e) => handleLegalClick(e, '/refund')}
+              className="no-underline hover:text-slate-900 dark:hover:text-slate-200"
+            >
+              Refund Policy
             </a>
           </nav>
           <a

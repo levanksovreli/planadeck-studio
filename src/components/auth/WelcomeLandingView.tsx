@@ -3,7 +3,7 @@ import { ArrowRight, Check, FolderKanban, Lock, Sparkles } from 'lucide-react';
 import { BrandMark } from '../BrandMark';
 import { ThemeToggle } from '../ThemeToggle';
 
-type PublicPath = '/login' | '/signup' | '/terms' | '/privacy';
+type PublicPath = '/login' | '/signup' | '/terms' | '/privacy' | '/refund';
 type WelcomeTab = 'overview' | 'what_it_does' | 'pricing';
 
 interface WelcomeLandingViewProps {
@@ -17,11 +17,12 @@ const WELCOME_TABS: ReadonlyArray<{ id: WelcomeTab; label: string }> = [
 ];
 
 const LEGAL_LINKS: ReadonlyArray<{
-  path: '/terms' | '/privacy';
+  path: '/terms' | '/privacy' | '/refund';
   label: string;
 }> = [
   { path: '/terms', label: 'Terms of Service' },
   { path: '/privacy', label: 'Privacy Policy' },
+  { path: '/refund', label: 'Refund Policy' },
 ];
 
 export function WelcomeLandingView({ onNavigate }: WelcomeLandingViewProps) {

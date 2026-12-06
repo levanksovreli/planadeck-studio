@@ -35,7 +35,7 @@ import { ThemeToggle } from '../ThemeToggle';
 
 type AuthTab = 'login' | 'signup';
 type OverviewTab = 'project' | 'product' | 'pricing';
-type LegalPath = '/terms' | '/privacy';
+type LegalPath = '/terms' | '/privacy' | '/refund';
 
 interface AuthLandingViewProps {
   defaultTab: AuthTab;
@@ -74,6 +74,7 @@ const OVERVIEW_TABS: ReadonlyArray<{ id: OverviewTab; label: string }> = [
 const LEGAL_LINKS: ReadonlyArray<{ path: LegalPath; label: string }> = [
   { path: '/terms', label: 'Terms of Service' },
   { path: '/privacy', label: 'Privacy Policy' },
+  { path: '/refund', label: 'Refund Policy' },
 ];
 
 export function AuthLandingView({
