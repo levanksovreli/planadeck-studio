@@ -162,11 +162,20 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  2. Beta Access &amp; Service Availability
+                  2. 7-Day Trial &amp; No Refunds
                 </h2>
                 <p>
                   PlanaDeck Studio is currently offered as a Solo 7-day free
-                  trial MVP. Future paid plans or team tiers will be clearly
+                  trial MVP with no upfront payment method required, allowing
+                  you to evaluate the Service before any charges apply.
+                </p>
+                <p>
+                  All payments and charges are final and{' '}
+                  <strong>non-refundable</strong>. There are no refunds,
+                  partial refunds, or credits for unused time or cancellations,
+                  except where required by applicable mandatory law. Future
+                  paid plans or team tiers (including Company and 100+ user
+                  tiers, currently <strong>Coming Soon</strong>) will be clearly
                   communicated in-app before any charges apply. PlanaDeck Studio
                   never collects or stores raw payment card numbers, CVV codes,
                   or bank account details.
