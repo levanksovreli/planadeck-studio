@@ -1,3 +1,5 @@
+import type { Workspace } from '../types/models';
+
 /**
  * Shared helpers for ticket Assignee and Reporter fields across boards.
  */
@@ -30,4 +32,71 @@ export function matchesAssigneeFilter(
   const trimmed = assignee?.trim() ?? '';
   if (filterValue === 'unassigned') return trimmed === '';
   return trimmed === filterValue;
+}
+
+function backfillItemReporter<T extends { reporter?: string }>(
+  item: T,
+  defaultReporter: string
+): T {
+  if (item.reporter?.trim()) return item;
+  return { ...item, reporter: defaultReporter };
+}
+
+/**
+ * Backfills missing `reporter` on legacy tickets/items to the current user,
+ * while preserving any existing or manually edited `reporter` value.
+ */
+export function backfillMissingReporters(
+  workspaces: Workspace[],
+  defaultReporter: string
+): Workspace[] {
+  const fallback = defaultReporter.trim();
+  if (!fallback) return workspaces;
+
+  return workspaces.map((ws) => {
+    if (ws.kind === 'kanban') {
+      const hasMissing = ws.data.tickets.some((t) => !t.reporter?.trim());
+      if (!hasMissing) return ws;
+      return {
+        ...ws,
+        data: {
+          ...ws.data,
+          tickets: ws.data.tickets.map((t) =>
+            backfillItemReporter(t, fallback)
+          ),
+        },
+      };
+    }
+    if (ws.kind === 'scrum') {
+      const hasMissing = ws.data.items.some((i) => !i.reporter?.trim());
+      if (!hasMissing) return ws;
+      return {
+        ...ws,
+        data: {
+          ...ws.data,
+          items: ws.data.items.map((i) => backfillItemReporter(i, fallback)),
+        },
+      };
+    }
+    if (ws.kind === 'discovery') {
+      const hasMissing = ws.data.items.some((i) => !i.reporter?.trim());
+      if (!hasMissing) return ws;
+      return {
+        ...ws,
+        data: {
+          ...ws.data,
+          items: ws.data.items.map((i) => backfillItemReporter(i, fallback)),
+        },
+      };
+    }
+    const hasMissing = ws.data.items.some((i) => !i.reporter?.trim());
+    if (!hasMissing) return ws;
+    return {
+      ...ws,
+      data: {
+        ...ws.data,
+        items: ws.data.items.map((i) => backfillItemReporter(i, fallback)),
+      },
+    };
+  });
 }

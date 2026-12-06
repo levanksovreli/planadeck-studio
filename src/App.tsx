@@ -48,6 +48,7 @@ import {
   triggerCsvDownload,
 } from './utils/csv';
 import { getProfileTrialStatus, getTrialStatus } from './utils/trial';
+import { backfillMissingReporters } from './utils/people';
 import {
   AuthLandingView,
   PasswordRecoveryView,
@@ -332,7 +333,12 @@ export default function App() {
           const unsavedLocal = prev.workspaces.filter(
             (lw) => !workspaces.some((rw) => rw.id === lw.id)
           );
-          const mergedWorkspaces = [...workspaces, ...unsavedLocal];
+          const defaultReporter =
+            session.user.fullName?.trim() || session.user.email;
+          const mergedWorkspaces = backfillMissingReporters(
+            [...workspaces, ...unsavedLocal],
+            defaultReporter
+          );
 
           let nextActiveId: string | null = null;
           if (

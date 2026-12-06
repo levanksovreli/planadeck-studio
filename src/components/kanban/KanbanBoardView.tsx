@@ -1333,15 +1333,9 @@ export function KanbanBoardView({
                         )}
                       </td>
                       <td className="px-4 py-3 text-xs whitespace-nowrap">
-                        {ticket.reporter?.trim() ? (
-                          <span className="text-slate-600 dark:text-slate-300">
-                            {ticket.reporter}
-                          </span>
-                        ) : (
-                          <span className="text-slate-300 dark:text-slate-600">
-                            —
-                          </span>
-                        )}
+                        <span className="text-slate-600 dark:text-slate-300">
+                          {ticket.reporter?.trim() || currentUser.name}
+                        </span>
                       </td>
                       <td className="px-4 py-3 text-xs whitespace-nowrap">
                         {ticket.dueDate ? (

@@ -188,7 +188,7 @@ export function TicketDetailView({
 
   const priorityValue: Priority = normalizePriority(item.priority);
   const assigneeValue = item.assignee ?? '';
-  const reporterValue = item.reporter ?? '';
+  const reporterValue = item.reporter ?? currentUser.name;
   const dueDateValue = item.dueDate ?? '';
   const tagsValue = item.tags ?? [];
   const checklistValue = item.checklist ?? [];

@@ -17,6 +17,7 @@ import {
   generateKanbanCsv,
 } from './csv';
 import { computeKanbanAnalytics, computePercentage } from './analytics';
+import { backfillMissingReporters } from './people';
 import {
   DEFAULT_PRIORITY,
   PRIORITIES,
@@ -565,4 +566,45 @@ test('analytics math handles zero-ticket boards and ticket deletion cleanup with
   assert.equal(afterDelete.totalTickets, 0);
   assert.equal(afterDelete.byColumn[0].count, 0);
   assert.equal(afterDelete.byColumn[0].percentage, 0);
+});
+
+test('backfillMissingReporters defaults missing reporters while preserving manual edits', () => {
+  const ws = createEmptyWorkspace('Product Board', 'kanban');
+  if (ws.kind !== 'kanban') throw new Error('Expected kanban');
+  ws.data.tickets.push(
+    {
+      id: 't1',
+      ticketKey: 'KAN-1',
+      columnId: ws.data.columns[0].id,
+      title: 'Legacy ticket without reporter',
+      description: '',
+      ticketType: 'Task',
+      priority: 'Low',
+      notes: '',
+      order: 0,
+      createdAt: '2026-12-01T00:00:00.000Z',
+      updatedAt: '2026-12-01T00:00:00.000Z',
+    },
+    {
+      id: 't2',
+      ticketKey: 'KAN-2',
+      columnId: ws.data.columns[0].id,
+      title: 'Manually edited reporter ticket',
+      description: '',
+      ticketType: 'Task',
+      priority: 'Medium',
+      reporter: 'Jordan Kim',
+      notes: '',
+      order: 1,
+      createdAt: '2026-12-01T00:00:00.000Z',
+      updatedAt: '2026-12-01T00:00:00.000Z',
+    }
+  );
+
+  const [updated] = backfillMissingReporters([ws], 'Alex Rivera');
+  assert.equal(updated.kind, 'kanban');
+  if (updated.kind === 'kanban') {
+    assert.equal(updated.data.tickets[0].reporter, 'Alex Rivera');
+    assert.equal(updated.data.tickets[1].reporter, 'Jordan Kim');
+  }
 });

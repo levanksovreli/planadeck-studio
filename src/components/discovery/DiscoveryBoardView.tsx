@@ -1147,14 +1147,12 @@ export function DiscoveryBoardView({
                           {item.assignee?.trim() || 'Unassigned'}
                         </span>
                       </span>
-                      {item.reporter?.trim() && (
-                        <span>
-                          Reporter:{' '}
-                          <span className="font-medium text-slate-700 dark:text-slate-200">
-                            {item.reporter}
-                          </span>
+                      <span>
+                        Reporter:{' '}
+                        <span className="font-medium text-slate-700 dark:text-slate-200">
+                          {item.reporter?.trim() || currentUser.name}
                         </span>
-                      )}
+                      </span>
                     </div>
 
                     {customFields.length > 0 && (
