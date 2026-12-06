@@ -1,5 +1,6 @@
 import {
   BoardKind,
+  CustomProductBoardData,
   DiscoveryBoardData,
   KanbanBoardData,
   ScrumBoardData,
@@ -12,7 +13,8 @@ export type BoardTemplateId =
   | 'blank'
   | 'kanban_launch'
   | 'scrum_sprint'
-  | 'discovery_validation';
+  | 'discovery_validation'
+  | 'custom_roadmap';
 
 export interface BoardTemplateOption {
   id: Exclude<BoardTemplateId, 'blank'>;
@@ -44,7 +46,18 @@ export const BOARD_TEMPLATES: BoardTemplateOption[] = [
     label: 'Product Discovery — New Feature Validation',
     description: 'Initial problem, hypothesis, and user-interview cards.',
   },
+  {
+    id: 'custom_roadmap',
+    kind: 'custom_product',
+    track: 'product_management',
+    label: 'Custom Board — Feature Roadmap & GTM',
+    description: 'Now / Next / Later product roadmap with sample launch initiatives.',
+  },
 ];
+
+export function getTemplatesForTrack(track: TrackType): BoardTemplateOption[] {
+  return BOARD_TEMPLATES.filter((tpl) => tpl.track === track);
+}
 
 function addDaysIsoDate(base: Date, days: number): string {
   const next = new Date(base.getTime());
@@ -228,6 +241,68 @@ export function createWorkspaceFromTemplate(
           notes: '',
           sprintId: null,
           status: 'To Do',
+          createdAt: iso,
+          updatedAt: iso,
+        },
+      ],
+    };
+
+    return { ...base, data };
+  }
+
+  if (templateId === 'custom_roadmap') {
+    const base = createEmptyWorkspace(name, 'custom_product', now);
+    if (base.kind !== 'custom_product') return base;
+
+    const [nowStage, nextStage, laterStage] = base.data.stages;
+    const data: CustomProductBoardData = {
+      ...base.data,
+      items: [
+        {
+          id: createId('cpi'),
+          stageId: nowStage?.id ?? base.data.stages[0].id,
+          title: 'Self-serve onboarding & trial checklist',
+          description:
+            'Guide new solo users from signup to their first live board in under 2 minutes.',
+          priority: 'High',
+          dueDate: addDaysIsoDate(now, 4),
+          tags: ['Retention'],
+          impact: 5,
+          effort: 2,
+          customValues: {},
+          order: 0,
+          createdAt: iso,
+          updatedAt: iso,
+        },
+        {
+          id: createId('cpi'),
+          stageId: nextStage?.id ?? base.data.stages[0].id,
+          title: 'Weekly CSV digest & stakeholder export',
+          description:
+            'Allow PMs to export clean weekly status snapshots for leadership.',
+          priority: 'Medium',
+          dueDate: addDaysIsoDate(now, 10),
+          tags: ['UX'],
+          impact: 4,
+          effort: 3,
+          customValues: {},
+          order: 0,
+          createdAt: iso,
+          updatedAt: iso,
+        },
+        {
+          id: createId('cpi'),
+          stageId: laterStage?.id ?? base.data.stages[0].id,
+          title: 'Multi-user team collaboration & shared studios',
+          description:
+            'Introduce seat management and shared permissions for Company plans.',
+          priority: 'Low',
+          dueDate: null,
+          tags: ['Growth'],
+          impact: 5,
+          effort: 5,
+          customValues: {},
+          order: 0,
           createdAt: iso,
           updatedAt: iso,
         },

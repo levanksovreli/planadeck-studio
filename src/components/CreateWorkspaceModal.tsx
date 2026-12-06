@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Columns3, Compass, Layers, ListChecks, Sparkles } from 'lucide-react';
 import { BoardKind, TrackType } from '../types/models';
-import { BOARD_TEMPLATES, BoardTemplateId } from '../utils/templates';
+import {
+  BOARD_TEMPLATES,
+  BoardTemplateId,
+  getTemplatesForTrack,
+} from '../utils/templates';
 import { Modal } from './Modal';
 
 interface CreateWorkspaceModalProps {
@@ -91,18 +95,19 @@ export function CreateWorkspaceModal({
   }, [open, initialKind]);
 
   const trackOptions = BOARD_OPTIONS.filter((o) => o.track === selectedTrack);
+  const trackTemplates = getTemplatesForTrack(selectedTrack);
 
   const handleTrackSwitch = (track: TrackType) => {
     setSelectedTrack(track);
     const first = BOARD_OPTIONS.find((o) => o.track === track);
     if (first) {
       setSelectedKind(first.kind);
-      const matchingTemplate = BOARD_TEMPLATES.find(
-        (t) => t.id === selectedTemplate
-      );
-      if (matchingTemplate && matchingTemplate.kind !== first.kind) {
-        setSelectedTemplate('blank');
-      }
+    }
+    const matchingTemplate = BOARD_TEMPLATES.find(
+      (t) => t.id === selectedTemplate
+    );
+    if (matchingTemplate && matchingTemplate.track !== track) {
+      setSelectedTemplate('blank');
     }
   };
 
@@ -253,7 +258,7 @@ export function CreateWorkspaceModal({
             className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400 dark:focus:ring-slate-400/20"
           >
             <option value="blank">Blank board (default — zero sample items)</option>
-            {BOARD_TEMPLATES.map((tpl) => (
+            {trackTemplates.map((tpl) => (
               <option key={tpl.id} value={tpl.id}>
                 {tpl.label}
               </option>

@@ -33,7 +33,10 @@ import {
   computeSprintCompletionPreview,
 } from './scrum';
 import { createEmptyAppState, createEmptyWorkspace } from '../storage/repository';
-import { createWorkspaceFromTemplate } from './templates';
+import {
+  createWorkspaceFromTemplate,
+  getTemplatesForTrack,
+} from './templates';
 
 test('initial app state starts empty while newly created boards include customizable default structure with zero fake items', () => {
   const state = createEmptyAppState(new Date('2026-12-04T00:00:00.000Z'));
@@ -420,6 +423,22 @@ test('opt-in starter templates populate realistic items while default boards sta
   );
   assert.equal(discoveryVal.kind, 'discovery');
   assert.equal(discoveryVal.data.items.length, 3);
+
+  const projectTemplates = getTemplatesForTrack('project_management');
+  assert.ok(projectTemplates.length > 0);
+  assert.ok(projectTemplates.every((t) => t.track === 'project_management'));
+
+  const productTemplates = getTemplatesForTrack('product_management');
+  assert.ok(productTemplates.length > 0);
+  assert.ok(productTemplates.every((t) => t.track === 'product_management'));
+
+  const customRoadmap = createWorkspaceFromTemplate(
+    'Product Roadmap',
+    'custom_roadmap',
+    now
+  );
+  assert.equal(customRoadmap.kind, 'custom_product');
+  assert.equal(customRoadmap.data.items.length, 3);
 });
 
 test('CSV export includes Attachments summary for Kanban and Scrum items while staying backward-compatible', () => {
