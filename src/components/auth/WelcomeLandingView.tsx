@@ -125,7 +125,7 @@ export function WelcomeLandingView({ onNavigate }: WelcomeLandingViewProps) {
 
                 <p className="text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
                   Calm Kanban boards, Scrum sprints, and Product Discovery in
-                  one studio—built for solo work today and shared company
+                  one studio - built for solo work today and shared company
                   workspaces as you grow.
                 </p>
 
