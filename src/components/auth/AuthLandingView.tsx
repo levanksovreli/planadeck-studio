@@ -336,7 +336,7 @@ export function AuthLandingView({
       key: 'solo',
       group: 'Individual',
       title: 'Solo',
-      price: '7-day trial',
+      price: '$49',
       subtitle: '1 user',
       caption: 'Personal studio · Active',
       icon: User,
@@ -550,8 +550,11 @@ export function AuthLandingView({
                                 </div>
                               ) : (
                                 <div className="flex items-baseline gap-1">
-                                  <span className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                                  <span className="font-display text-2xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
                                     {plan.price}
+                                  </span>
+                                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                                    one-time
                                   </span>
                                 </div>
                               )}
@@ -567,7 +570,7 @@ export function AuthLandingView({
                     {/* Included in Solo */}
                     <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-3 dark:border-white/[0.08] dark:bg-slate-800/40">
                       <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                        Included in Solo (7-day free trial)
+                        Included in Solo ($49 after 7-day free trial)
                       </div>
                       <ul className="mt-2 grid grid-cols-1 gap-1.5 text-[11px] text-slate-600 sm:grid-cols-2 dark:text-slate-300">
                         <li className="flex items-center gap-1.5">
@@ -668,9 +671,9 @@ export function AuthLandingView({
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white px-4 py-2.5 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
                   <div>
                     <span className="font-semibold text-slate-900 dark:text-white">
-                      Solo: 7-day free trial
+                      Solo: $49
                     </span>{' '}
-                    active · Team, Company &amp; 100+ user tiers{' '}
+                    after a 7-day free trial · Team, Company &amp; 100+ user tiers{' '}
                     <span className="font-medium text-slate-800 dark:text-slate-200">
                       Coming Soon
                     </span>

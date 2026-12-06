@@ -945,7 +945,7 @@ export default function App() {
               onClick={() => setUpgradeModalOpen(true)}
               className="font-medium text-slate-600 underline decoration-slate-300 underline-offset-2 transition-colors hover:text-slate-900 hover:decoration-slate-500 dark:text-slate-300 dark:decoration-slate-600 dark:hover:text-white dark:hover:decoration-slate-400"
             >
-              Plan details
+              Solo ($49)
             </button>
           </div>
         </div>

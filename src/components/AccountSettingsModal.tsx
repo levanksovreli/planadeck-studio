@@ -613,10 +613,10 @@ export function AccountSettingsModal({
                   ) : null}
                   <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {isLifetime
-                      ? 'Solo Plan — Active'
+                      ? 'Solo Plan ($49) — Active'
                       : isExpired
-                        ? 'Solo Plan · 7-Day Free Trial — Expired'
-                        : 'Solo Plan · 7-Day Free Trial'}
+                        ? 'Solo Plan ($49) · 7-Day Free Trial — Expired'
+                        : 'Solo Plan ($49) · 7-Day Free Trial'}
                   </p>
                 </div>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">

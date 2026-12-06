@@ -219,11 +219,11 @@ export function WelcomeLandingView({ onNavigate }: WelcomeLandingViewProps) {
                   </div>
 
                   <div className="flex items-baseline gap-1.5 shrink-0">
-                    <span className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-                      Free Trial
+                    <span className="font-display text-3xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
+                      $49
                     </span>
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                      7 days
+                      one-time
                     </span>
                   </div>
                 </div>

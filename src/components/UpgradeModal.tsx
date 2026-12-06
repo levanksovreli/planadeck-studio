@@ -62,7 +62,7 @@ export function UpgradeModal({
     {
       key: 'solo',
       title: 'Solo',
-      price: '7-day trial',
+      price: '$49',
       subtitle: '1 user',
       caption: 'Personal studio · Active',
       icon: User,
@@ -230,8 +230,11 @@ export function UpgradeModal({
                       </div>
                     ) : (
                       <div className="flex items-baseline gap-1.5">
-                        <span className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                        <span className="font-display text-2xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
                           {plan.price}
+                        </span>
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                          one-time
                         </span>
                       </div>
                     )}
