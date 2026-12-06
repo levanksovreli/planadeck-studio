@@ -11,6 +11,7 @@ import {
   UserProfile,
 } from '../types/auth';
 import {
+  combineFullName,
   normalizeEmail,
   persistRememberedEmail,
   suggestWorkspaceName,
@@ -173,10 +174,16 @@ function deriveFallbackValuesFromAuthUser(authUser: User): ProfileWriteValues {
   const meta = (authUser.user_metadata ?? {}) as Record<string, unknown>;
   const emailPrefix = (authUser.email ?? 'User').split('@')[0] || 'User';
 
+  const metaFirstName =
+    typeof meta.first_name === 'string' ? meta.first_name.trim() : '';
+  const metaLastName =
+    typeof meta.last_name === 'string' ? meta.last_name.trim() : '';
+  const combinedMetaName = combineFullName(metaFirstName, metaLastName);
+
   const fullName =
     typeof meta.full_name === 'string' && meta.full_name.trim()
       ? meta.full_name.trim()
-      : emailPrefix;
+      : combinedMetaName || emailPrefix;
 
   const accountType: AccountType =
     meta.account_type === 'company' ? 'company' : 'individual';
@@ -558,9 +565,12 @@ export const authRepository: AuthRepository = {
 
     const normalizedEmail = normalizeEmail(input.email);
     const iso = now.toISOString();
+    const firstName = input.firstName.trim();
+    const lastName = input.lastName.trim();
+    const fullName = combineFullName(firstName, lastName);
 
     const profileValues: ProfileWriteValues = {
-      full_name: input.fullName.trim(),
+      full_name: fullName,
       account_type: input.accountType,
       workspace_name: input.workspaceName.trim(),
       company_size:
@@ -580,7 +590,11 @@ export const authRepository: AuthRepository = {
       email: normalizedEmail,
       password: input.password,
       options: {
-        data: profileValues,
+        data: {
+          ...profileValues,
+          first_name: firstName,
+          last_name: lastName,
+        },
       },
     });
 

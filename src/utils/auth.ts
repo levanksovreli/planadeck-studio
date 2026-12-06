@@ -65,6 +65,10 @@ export function isValidEmail(email: string): boolean {
   return EMAIL_REGEX.test(normalizeEmail(email));
 }
 
+export function combineFullName(firstName: string, lastName: string): string {
+  return `${firstName.trim()} ${lastName.trim()}`.trim();
+}
+
 /**
  * Generates a friendly workspace name suggestion from a user's full name.
  * Example: "Alex Rivera" -> "Alex's Workspace"
@@ -111,11 +115,12 @@ export function deriveLocalPasswordVerifier(
 export function validateSignUpInput(input: SignUpInput): AuthValidationResult {
   const errors: Record<string, string> = {};
 
-  if (!input.fullName.trim()) {
-    errors.fullName =
-      input.accountType === 'company'
-        ? 'Please enter the account owner name.'
-        : 'Please enter your full name.';
+  if (!input.firstName.trim()) {
+    errors.firstName = 'Please enter your first name.';
+  }
+
+  if (!input.lastName.trim()) {
+    errors.lastName = 'Please enter your last name.';
   }
 
   if (!input.workspaceName.trim()) {

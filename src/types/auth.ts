@@ -61,7 +61,9 @@ export interface AuthSession {
 
 export interface SignUpInput {
   accountType: AccountType;
-  fullName: string;
+  firstName: string;
+  lastName: string;
+  fullName?: string;
   workspaceName: string;
   companySize: CompanySize | '';
   role: string;

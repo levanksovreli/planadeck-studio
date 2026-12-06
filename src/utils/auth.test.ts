@@ -5,6 +5,7 @@ import { createAdaptiveAuthStorage } from '../lib/supabase';
 import {
   REMEMBERED_EMAIL_STORAGE_KEY,
   StorageLike,
+  combineFullName,
   deriveLocalPasswordVerifier,
   getUserInitials,
   persistRememberedEmail,
@@ -16,7 +17,9 @@ import {
   validateSignUpInput,
 } from './auth';
 
-test('suggestWorkspaceName and getUserInitials format names cleanly', () => {
+test('suggestWorkspaceName, combineFullName, and getUserInitials format names cleanly', () => {
+  assert.equal(combineFullName('  Alex ', ' Rivera  '), 'Alex Rivera');
+  assert.equal(combineFullName('Alex', ''), 'Alex');
   assert.equal(suggestWorkspaceName('Alex Rivera'), "Alex's Studio");
   assert.equal(suggestWorkspaceName('Chris Lee'), "Chris' Studio");
   assert.equal(suggestWorkspaceName('   '), '');
@@ -29,7 +32,8 @@ test('suggestWorkspaceName and getUserInitials format names cleanly', () => {
 test('validateSignUpInput validates Individual account fields properly', () => {
   const emptyResult = validateSignUpInput({
     accountType: 'individual',
-    fullName: '',
+    firstName: '   ',
+    lastName: '',
     workspaceName: '',
     companySize: '',
     role: '',
@@ -38,7 +42,8 @@ test('validateSignUpInput validates Individual account fields properly', () => {
     acceptedLegal: false,
   });
   assert.equal(emptyResult.valid, false);
-  assert.ok(emptyResult.errors.fullName);
+  assert.ok(emptyResult.errors.firstName);
+  assert.ok(emptyResult.errors.lastName);
   assert.ok(emptyResult.errors.workspaceName);
   assert.ok(emptyResult.errors.email);
   assert.ok(emptyResult.errors.password);
@@ -48,7 +53,8 @@ test('validateSignUpInput validates Individual account fields properly', () => {
 
   const missingConsent = validateSignUpInput({
     accountType: 'individual',
-    fullName: 'Alex Rivera',
+    firstName: 'Alex',
+    lastName: 'Rivera',
     workspaceName: "Alex's Studio",
     companySize: '',
     role: '',
@@ -61,7 +67,8 @@ test('validateSignUpInput validates Individual account fields properly', () => {
 
   const validIndividual = validateSignUpInput({
     accountType: 'individual',
-    fullName: 'Alex Rivera',
+    firstName: 'Alex',
+    lastName: 'Rivera',
     workspaceName: "Alex's Studio",
     companySize: '',
     role: '',
@@ -76,7 +83,8 @@ test('validateSignUpInput validates Individual account fields properly', () => {
 test('validateSignUpInput requires Company Size and Role for Company accounts', () => {
   const missingCompanyFields = validateSignUpInput({
     accountType: 'company',
-    fullName: 'Jordan Kim',
+    firstName: 'Jordan',
+    lastName: 'Kim',
     workspaceName: 'Northstar Labs',
     companySize: '',
     role: '',
@@ -90,7 +98,8 @@ test('validateSignUpInput requires Company Size and Role for Company accounts', 
 
   const validCompany = validateSignUpInput({
     accountType: 'company',
-    fullName: 'Jordan Kim',
+    firstName: 'Jordan',
+    lastName: 'Kim',
     workspaceName: 'Northstar Labs',
     companySize: '11–50',
     role: 'Product Manager',

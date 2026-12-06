@@ -24,6 +24,7 @@ import {
   getRegistrationSettings,
 } from '../../storage/authRepository';
 import {
+  combineFullName,
   readRememberedEmail,
   suggestWorkspaceName,
   validateNewPassword,
@@ -40,7 +41,8 @@ interface AuthLandingViewProps {
   onClearSuspendedMessage?: () => void;
   onSignUp: (input: {
     accountType: AccountType;
-    fullName: string;
+    firstName: string;
+    lastName: string;
     workspaceName: string;
     companySize: CompanySize | '';
     role: string;
@@ -97,7 +99,8 @@ export function AuthLandingView({
   );
 
   // Sign Up fields
-  const [fullName, setFullName] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [workspaceName, setWorkspaceName] = useState('');
   const [workspaceManuallyEdited, setWorkspaceManuallyEdited] = useState(false);
   const [companySize, setCompanySize] = useState<CompanySize | ''>('1–10');
@@ -166,16 +169,30 @@ export function AuthLandingView({
     };
   }, [activeTab]);
 
+  const combinedFullName = combineFullName(firstName, lastName);
   const suggestedPersonalWorkspace =
-    accountType === 'individual' ? suggestWorkspaceName(fullName) : '';
+    accountType === 'individual' ? suggestWorkspaceName(combinedFullName) : '';
 
-  const handleFullNameChange = (value: string) => {
-    setFullName(value);
-    if (signUpErrors.fullName) {
-      setSignUpErrors((prev) => ({ ...prev, fullName: '' }));
+  const handleFirstNameChange = (value: string) => {
+    setFirstName(value);
+    if (signUpErrors.firstName) {
+      setSignUpErrors((prev) => ({ ...prev, firstName: '' }));
     }
     if (accountType === 'individual' && !workspaceManuallyEdited) {
-      setWorkspaceName(suggestWorkspaceName(value));
+      setWorkspaceName(suggestWorkspaceName(combineFullName(value, lastName)));
+      if (signUpErrors.workspaceName) {
+        setSignUpErrors((prev) => ({ ...prev, workspaceName: '' }));
+      }
+    }
+  };
+
+  const handleLastNameChange = (value: string) => {
+    setLastName(value);
+    if (signUpErrors.lastName) {
+      setSignUpErrors((prev) => ({ ...prev, lastName: '' }));
+    }
+    if (accountType === 'individual' && !workspaceManuallyEdited) {
+      setWorkspaceName(suggestWorkspaceName(combineFullName(firstName, value)));
       if (signUpErrors.workspaceName) {
         setSignUpErrors((prev) => ({ ...prev, workspaceName: '' }));
       }
@@ -187,14 +204,29 @@ export function AuthLandingView({
     if (nextType === 'company' || nextType === accountType) return;
     setAccountType(nextType);
     setSignUpErrors({});
-    if (!workspaceManuallyEdited && fullName.trim()) {
-      setWorkspaceName(suggestWorkspaceName(fullName));
+    if (!workspaceManuallyEdited && combinedFullName) {
+      setWorkspaceName(suggestWorkspaceName(combinedFullName));
     }
   };
 
   const handleSignUpSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (isSubmitting || !registrationEnabled) return;
+
+    const trimmedFirst = firstName.trim();
+    const trimmedLast = lastName.trim();
+    const localNameErrors: Record<string, string> = {};
+    if (!trimmedFirst) {
+      localNameErrors.firstName = 'Please enter your first name.';
+    }
+    if (!trimmedLast) {
+      localNameErrors.lastName = 'Please enter your last name.';
+    }
+    if (Object.keys(localNameErrors).length > 0) {
+      setSignUpErrors((prev) => ({ ...prev, ...localNameErrors }));
+      return;
+    }
+
     setIsSubmitting(true);
     setSignUpFormError('');
     try {
@@ -207,7 +239,8 @@ export function AuthLandingView({
 
       const result = await onSignUp({
         accountType: 'individual',
-        fullName,
+        firstName: trimmedFirst,
+        lastName: trimmedLast,
         workspaceName,
         companySize: '',
         role: '',
@@ -886,44 +919,86 @@ export function AuthLandingView({
                           </p>
                         </div>
 
-                        {/* Full Name */}
-                        <div>
-                          <label
-                            htmlFor="signup-fullname"
-                            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
-                          >
-                            {accountType === 'company'
-                              ? 'Full Name (Account Owner)'
-                              : 'Full Name'}
-                          </label>
-                          <input
-                            ref={signUpNameInputRef}
-                            id="signup-fullname"
-                            type="text"
-                            autoComplete="name"
-                            value={fullName}
-                            onChange={(e) =>
-                              handleFullNameChange(e.target.value)
-                            }
-                            placeholder={
-                              accountType === 'company'
-                                ? 'e.g., Jordan Kim'
-                                : 'e.g., Alex Rivera'
-                            }
-                            className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
-                              signUpErrors.fullName
-                                ? 'border-rose-400 focus:border-rose-500'
-                                : 'border-slate-200 focus:border-slate-900 dark:border-slate-700'
-                            }`}
-                          />
-                          {signUpErrors.fullName && (
-                            <p
-                              className="mt-1 text-xs font-medium text-rose-600"
-                              role="alert"
+                        {/* First Name & Last Name */}
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                          <div>
+                            <label
+                              htmlFor="signup-firstname"
+                              className="block text-sm font-medium text-slate-800 dark:text-slate-200"
                             >
-                              {signUpErrors.fullName}
-                            </p>
-                          )}
+                              First Name
+                            </label>
+                            <input
+                              ref={signUpNameInputRef}
+                              id="signup-firstname"
+                              type="text"
+                              required
+                              aria-required="true"
+                              aria-invalid={Boolean(signUpErrors.firstName)}
+                              autoComplete="given-name"
+                              value={firstName}
+                              onChange={(e) =>
+                                handleFirstNameChange(e.target.value)
+                              }
+                              placeholder={
+                                accountType === 'company'
+                                  ? 'e.g., Jordan'
+                                  : 'e.g., Alex'
+                              }
+                              className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-slate-400/20 ${
+                                signUpErrors.firstName
+                                  ? 'border-rose-400 focus:border-rose-500 dark:border-rose-500'
+                                  : 'border-slate-200 focus:border-slate-900 dark:border-slate-700 dark:focus:border-slate-400'
+                              }`}
+                            />
+                            {signUpErrors.firstName && (
+                              <p
+                                className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400"
+                                role="alert"
+                              >
+                                {signUpErrors.firstName}
+                              </p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor="signup-lastname"
+                              className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+                            >
+                              Last Name
+                            </label>
+                            <input
+                              id="signup-lastname"
+                              type="text"
+                              required
+                              aria-required="true"
+                              aria-invalid={Boolean(signUpErrors.lastName)}
+                              autoComplete="family-name"
+                              value={lastName}
+                              onChange={(e) =>
+                                handleLastNameChange(e.target.value)
+                              }
+                              placeholder={
+                                accountType === 'company'
+                                  ? 'e.g., Kim'
+                                  : 'e.g., Rivera'
+                              }
+                              className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-slate-400/20 ${
+                                signUpErrors.lastName
+                                  ? 'border-rose-400 focus:border-rose-500 dark:border-rose-500'
+                                  : 'border-slate-200 focus:border-slate-900 dark:border-slate-700 dark:focus:border-slate-400'
+                              }`}
+                            />
+                            {signUpErrors.lastName && (
+                              <p
+                                className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400"
+                                role="alert"
+                              >
+                                {signUpErrors.lastName}
+                              </p>
+                            )}
+                          </div>
                         </div>
 
                         {/* Workspace Name / Company Name */}
