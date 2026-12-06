@@ -128,14 +128,14 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  1. Operator Identity &amp; Scope
+                  1. Operator Identity, Solo Scope &amp; Order of Precedence
                 </h2>
                 <p>
                   PlanaDeck Studio (<strong>planadeckstudio.com</strong>) is
                   operated by{' '}
                   <strong>[LEGAL NAME, e.g. Individual Entrepreneur / LLC]</strong>
                   , registration / tax ID{' '}
-                  <strong>[REGISTRATION OR TAX ID]</strong>, located at{' '}
+                  <strong>[REGISTRATION OR TAX ID]</strong>, at{' '}
                   <strong>[FULL POSTAL ADDRESS]</strong>, Tbilisi, Georgia
                   (&ldquo;PlanaDeck Studio&rdquo;, &ldquo;we&rdquo;,
                   &ldquo;us&rdquo;, &ldquo;our&rdquo;). Contact:{' '}
@@ -149,8 +149,8 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 </p>
                 <p>
                   By registering an account, checking the agreement box, or
-                  accessing or using the Service, you agree to be bound by these
-                  Terms of Service and our{' '}
+                  accessing or using the Service, you agree to these Terms of
+                  Service and our{' '}
                   <a
                     href="/privacy"
                     onClick={(e) => handleLinkClick(e, '/privacy')}
@@ -160,32 +160,47 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   </a>{' '}
                   (<strong>[PRIVACY POLICY URL]</strong>). You must be at least
                   18 years old (or the age of legal majority in your
-                  jurisdiction) to use the Service. If you are accessing or
-                  using the Service on behalf of a business or other
-                  organization, you represent and warrant that you have full
-                  legal authority to bind that entity to these Terms.
+                  jurisdiction) to use the Service. At initial launch, PlanaDeck
+                  Studio is offered for <strong>solo accounts</strong> (1 user)
+                  with a 7-day free trial and no payment card required to start,
+                  while <strong>Company</strong>, <strong>Team</strong>, and{' '}
+                  <strong>100+ user tiers</strong> are{' '}
+                  <strong>&ldquo;Coming Soon&rdquo;</strong> (additional
+                  plan-specific terms and versioned updates will apply when
+                  launched). Solo accounts may be used for personal or
+                  business/work projects where permitted; anyone acting on
+                  behalf of a business or organization confirms they have full
+                  authority to bind that entity.
+                </p>
+                <p>
+                  <strong>Order of Precedence:</strong> If there is any conflict
+                  between documents, these Terms of Service govern general
+                  service and account rules, the{' '}
+                  <a
+                    href="/refund"
+                    onClick={(e) => handleLinkClick(e, '/refund')}
+                    className="font-medium text-slate-900 underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
+                  >
+                    Refund Policy
+                  </a>{' '}
+                  governs refund requests and billing disputes (subject to
+                  Paddle&rsquo;s Buyer Terms and mandatory applicable law), and
+                  the Privacy Policy (together with any executed Data Processing
+                  Addendum) governs personal data processing.
                 </p>
               </section>
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  2. Current Launch Scope, Trial &amp; Post-Trial Behavior
+                  2. Trial &amp; Post-Trial Behavior
                 </h2>
                 <p>
-                  At initial launch, PlanaDeck Studio offers individual{' '}
-                  <strong>Solo</strong> accounts only (1 user per account) with
-                  a <strong>7-day free trial</strong> and no payment card
-                  required to start. Multi-user <strong>Company</strong>,{' '}
-                  <strong>Team</strong>, and <strong>100+ user tiers</strong>{' '}
-                  are currently marked <strong>&ldquo;Coming Soon&rdquo;</strong>{' '}
-                  and are not yet available for registration or purchase; when
-                  launched, they will be governed by additional plan-specific
-                  terms and versioned updates to these Terms.
-                </p>
-                <p>
-                  When your 7-day free trial ends without an active paid plan,
-                  editing is paused while your existing boards remain viewable
-                  and exportable to CSV for{' '}
+                  Every new Solo account includes a{' '}
+                  <strong>7-day free trial</strong> beginning at registration
+                  with no payment card required to start. When the 7-day free
+                  trial ends without an active paid plan, editing is paused
+                  while existing boards remain viewable and exportable to CSV
+                  for{' '}
                   <strong>
                     [POST-TRIAL VIEW/EXPORT WINDOW — e.g. 30 days or while the
                     account remains active before deletion]
@@ -199,9 +214,11 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   3. Billing &amp; Payments (Merchant of Record)
                 </h2>
                 <p>
-                  <strong>Paddle.com</strong> acts as our Merchant of Record for
-                  paid plans and subscriptions, and all checkout, invoicing, and
-                  payment processing are governed by{' '}
+                  <strong>Paddle.com</strong> acts as Merchant of Record where
+                  paid plans or subscriptions apply, and we never receive,
+                  collect, or store payment card details, CVV codes, or bank
+                  account numbers. All checkout, invoicing, and payment
+                  processing are governed by{' '}
                   <a
                     href="https://www.paddle.com/legal/buyer-terms"
                     target="_blank"
@@ -210,37 +227,36 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   >
                     Paddle&rsquo;s Buyer Terms
                   </a>
-                  . PlanaDeck Studio never receives, collects, or stores payment
-                  card details, CVV codes, or bank account numbers.
+                  .
                 </p>
                 <p>
-                  Solo pricing is <strong>$49</strong> (
+                  Solo pricing is{' '}
                   <strong>
-                    [CONFIRM BILLING MODEL — e.g. one-time solo license /
-                    monthly / annual]
+                    49 ([CONFIRM BILLING MODEL — e.g. one-time solo license /
+                    monthly / annual]) in [CURRENCY, e.g. USD / EUR]
                   </strong>
-                  ) in <strong>[CURRENCY, e.g. USD]</strong>. Applicable taxes
-                  (such as VAT or local sales tax where applicable) are
-                  calculated and handled by Paddle at checkout. Because no
-                  payment card is collected at trial start,{' '}
+                  , with applicable taxes (such as VAT or sales tax where
+                  applicable) calculated and handled by Paddle at checkout.
+                  Because no payment card is collected at trial start,{' '}
                   <strong>
                     the 7-day free trial does NOT auto-convert into a paid plan
                   </strong>
                   .
                 </p>
                 <p>
-                  Where recurring billing applies (
-                  <strong>[AUTO-RENEWAL: MONTHLY/ANNUAL, YES/NO]</strong>), you
-                  may cancel at any time via your Paddle billing link or by
-                  contacting{' '}
+                  <strong>Renewal, Cancellation &amp; Failed Payments:</strong>{' '}
+                  <strong>[AUTO-RENEWAL: MONTHLY/ANNUAL, YES/NO]</strong>. Where
+                  recurring billing applies, you may cancel future renewals at
+                  any time via your Paddle billing link or by contacting{' '}
                   <a
                     href="mailto:support@planadeckstudio.com"
                     className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     support@planadeckstudio.com
                   </a>
-                  . If a payment fails, Paddle may retry the charge and we may
-                  pause paid access until payment succeeds.
+                  ; canceling stops future renewals separately from any refund
+                  rules. If a payment fails, Paddle may retry the charge and we
+                  may pause paid features until payment succeeds.
                 </p>
               </section>
 
@@ -249,17 +265,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   4. Refund Policy &amp; Consumer Withdrawal Rights
                 </h2>
                 <p>
-                  EU and UK consumers generally have a 14-day statutory right of
-                  withdrawal for online services, subject to statutory
-                  exceptions. Where digital content or service performance
-                  begins immediately during the withdrawal window, you may be
-                  asked at checkout for express prior consent and acknowledgment
-                  of the loss of your statutory withdrawal right once
-                  performance begins, where permitted by applicable law.
-                </p>
-                <p>
-                  Refund requests are handled in alignment with Paddle&rsquo;s
-                  buyer and refund process and our{' '}
+                  Refunds are governed by our{' '}
                   <a
                     href="/refund"
                     onClick={(e) => handleLinkClick(e, '/refund')}
@@ -267,44 +273,67 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   >
                     Refund Policy
                   </a>{' '}
-                  (<strong>[REFUND POLICY URL]</strong>).{' '}
+                  (<strong>https://planadeckstudio.com/refunds</strong> or{' '}
+                  <strong>[REFUND POLICY URL]</strong>). EU and UK consumers
+                  generally have a 14-day statutory right of withdrawal for
+                  online services, subject to statutory exceptions. Where
+                  digital content or service performance begins immediately
+                  during the 14-day withdrawal window, you may be asked at
+                  checkout for express prior consent and acknowledgment of loss
+                  of the withdrawal right once performance begins, as permitted
+                  by law.
+                </p>
+                <p>
+                  All refund requests align with Paddle&rsquo;s buyer and refund
+                  rules (
                   <strong>
                     [CONFIRM REFUND POLICY WITH PADDLE — e.g. 14-day refund
-                    window or non-refundable digital service terms after 7-day
-                    trial]
+                    window from purchase]
                   </strong>
-                  . Nothing in these Terms limits mandatory statutory consumer
-                  rights that cannot be waived by contract.
+                  ). Nothing in these Terms limits non-waivable statutory
+                  consumer rights.
                 </p>
               </section>
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  5. Acceptable Use &amp; Security
+                  5. Account Security, User Content &amp; Acceptable Use
                 </h2>
                 <p>
-                  You must use PlanaDeck Studio lawfully and responsibly. You
-                  must not:
+                  You must keep your account credentials confidential and notify{' '}
+                  <a
+                    href="mailto:support@planadeckstudio.com"
+                    className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
+                  >
+                    support@planadeckstudio.com
+                  </a>{' '}
+                  promptly if you suspect unauthorized access to your account.
+                  You warrant that you hold all necessary rights and permissions
+                  for any content you upload or enter into the Service and a
+                  valid lawful basis for any third-party personal data you
+                  enter. We reserve the right to remove or disable unlawful,
+                  infringing, or violating content.
                 </p>
+                <p>You must not:</p>
                 <ul className="list-disc space-y-1.5 pl-5">
                   <li>
-                    Attempt to <strong>bypass access controls or security measures</strong>,
-                    conduct unauthorized vulnerability probing or penetration
-                    testing, or interfere with or disrupt the Service or its
-                    infrastructure;
+                    Attempt to{' '}
+                    <strong>bypass access controls or security measures</strong>
+                    , conduct unauthorized vulnerability probing or testing, or
+                    interfere with Service availability or other users;
                   </li>
                   <li>
-                    Upload malware, viruses, phishing links, or other harmful
-                    code, or scrape or overload the Service;
+                    Upload malware, viruses, or malicious code, or scrape or
+                    overload the Service;
                   </li>
                   <li>
-                    Infringe third-party intellectual property, privacy, or
-                    other legal rights, or use the Service for unlawful acts;
+                    Infringe intellectual property, privacy, or other rights, or
+                    use the Service for any unlawful acts;
                   </li>
                   <li>
                     Store regulated sensitive, medical, or payment-card data in
                     free-text fields or attachments, or share individual Solo
-                    login credentials across multiple users.
+                    login credentials across multiple people.
                   </li>
                 </ul>
               </section>
@@ -317,19 +346,18 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   You retain ownership of the content you create in PlanaDeck
                   Studio and grant us only the limited license needed to host,
                   store, process, and display it to operate the Service. You are
-                  responsible for exporting and keeping your own copies of your
+                  responsible for exporting and keeping your own copies of
                   workspace data (including via the built-in CSV export tool).
                 </p>
                 <p>
                   <strong>
                     [BACKUP RETENTION &amp; DELETION LAG — e.g. rolling backups
                     for [X] days with a backup deletion lag of approximately [Y]
-                    days, or &ldquo;no guaranteed backups beyond your own
-                    exports&rdquo;]
+                    days, or &ldquo;no guaranteed backup retention beyond your
+                    own exports&rdquo;]
                   </strong>
-                  . To the extent permitted by applicable law, we disclaim
-                  liability for loss of data resulting from your failure to
-                  maintain independent exports or backups.
+                  . This section operates as a disclaimer of backup guarantees
+                  without limiting liability where prohibited by applicable law.
                 </p>
               </section>
 
@@ -338,17 +366,20 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   7. Changes to the Service &amp; Terms
                 </h2>
                 <p>
-                  We may modify, update, or discontinue features or parts of the
+                  We may update, modify, or discontinue features or parts of the
                   Service and update these Terms from time to time. For material
-                  changes to these Terms, we will provide notice via{' '}
+                  changes to these Terms or material feature removals, we will
+                  provide notice via{' '}
                   <strong>
-                    [NOTICE METHOD — e.g. email to registered address and/or
+                    [NOTICE METHOD — e.g. email to registered address and/or an
                     in-app notice]
                   </strong>{' '}
-                  before the changes take effect, except where urgent security,
-                  legal, or operational reasons require immediate action. Your
-                  continued use of the Service after the effective date of
-                  updated Terms constitutes your acceptance of those changes.
+                  before the effective date (except where urgent security, fraud
+                  prevention, or legal requirements apply). If a material change
+                  causes material detriment to you, you have the right to cancel
+                  or terminate your account without penalty prior to the
+                  effective date; continued use after the effective date
+                  constitutes acceptance.
                 </p>
               </section>
 
@@ -357,8 +388,11 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   8. Suspension, Termination &amp; Effect on Data
                 </h2>
                 <p>
-                  You may request cancellation or account deletion at any time
-                  via account controls or by emailing{' '}
+                  You may cancel or request account deletion at any time via{' '}
+                  <strong>
+                    Account &amp; Settings → Data &amp; Legal → Delete Account
+                  </strong>{' '}
+                  (where available) or by contacting{' '}
                   <a
                     href="mailto:support@planadeckstudio.com"
                     className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
@@ -373,8 +407,8 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   Where reasonably practicable—unless immediate restriction is
                   required for security, abuse, or legal reasons—we will provide
                   a reasonable post-suspension or pre-deletion window to export
-                  your data (such as CSV). Sections relating to intellectual
-                  property, disclaimers, limitation of liability,
+                  your data (such as CSV exports). Provisions relating to
+                  intellectual property, disclaimers, limitation of liability,
                   indemnification (for business users), governing law, and
                   dispute resolution survive termination.
                 </p>
@@ -388,24 +422,21 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, THE SERVICE
                   IS PROVIDED ON AN <strong>&ldquo;AS IS&rdquo;</strong> AND{' '}
                   <strong>&ldquo;AS AVAILABLE&rdquo;</strong> BASIS WITHOUT
-                  WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING IMPLIED
-                  WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
-                  PURPOSE, NON-INFRINGEMENT, OR UNINTERRUPTED AVAILABILITY.
+                  WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED.
                 </p>
                 <p>
                   <strong>Mandatory Carve-Outs:</strong> Nothing in these Terms
                   excludes or limits liability for (a) fraud or fraudulent
                   misrepresentation, (b) intentional misconduct or gross
-                  negligence, (c) death or personal injury, or (d) any other
-                  liability that cannot be excluded or limited under applicable
-                  law.
+                  negligence, (c) death or personal injury, or (d) any liability
+                  that cannot be excluded or limited under applicable law.
                 </p>
                 <p>
                   <strong>Business / Commercial Users:</strong> To the maximum
                   extent permitted by law, we are not liable for any indirect,
-                  incidental, special, consequential, lost-profit, or lost-data
-                  damages, and our total aggregate liability for all claims is
-                  capped at{' '}
+                  incidental, special, consequential, or punitive damages, or
+                  for lost profits, revenues, or data, and our total aggregate
+                  liability for all claims is capped at{' '}
                   <strong>
                     [LIABILITY CAP — e.g. greater of [AMOUNT] or amounts paid in
                     the prior [12] months]
@@ -414,8 +445,8 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 </p>
                 <p>
                   <strong>Consumers:</strong> If you use the Service as a
-                  consumer, we are responsible for foreseeable loss and damage
-                  caused by our breach of these Terms or our negligence under
+                  consumer, we are liable for foreseeable loss and damage caused
+                  by our breach of these Terms or our negligence under
                   applicable consumer law, but we are not liable for
                   unforeseeable losses or losses caused by your breach or
                   third-party events outside our reasonable control.
@@ -428,22 +459,20 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 </h2>
                 <p>
                   <strong>Business Indemnification:</strong> If you use the
-                  Service on behalf of a business, you agree to indemnify and
-                  hold harmless{' '}
+                  Service on behalf of a business, you agree to indemnify{' '}
                   <strong>[LEGAL NAME, e.g. Individual Entrepreneur / LLC]</strong>{' '}
-                  and its personnel from third-party claims, damages, and
+                  and its personnel against third-party claims, damages, and
                   reasonable legal costs arising from your unlawful use,
                   infringing user content, or breach of these Terms, except to
                   the extent caused by our breach or fault.
                 </p>
                 <p>
-                  <strong>Intellectual Property &amp; Feedback:</strong>{' '}
-                  &ldquo;PlanaDeck Studio&rdquo; and all associated trademarks,
-                  logos, software, and interface designs belong to us. If you
-                  submit feedback or suggestions, you grant us a worldwide,
-                  perpetual, irrevocable, royalty-free license to use and
-                  incorporate them. To send copyright infringement notices,
-                  contact{' '}
+                  <strong>Intellectual Property &amp; Feedback:</strong> We own
+                  all rights in the &ldquo;PlanaDeck Studio&rdquo; trademark,
+                  branding, software, and interface. If you provide feedback or
+                  suggestions, you grant us a worldwide, perpetual, irrevocable,
+                  royalty-free license to use and incorporate them. Copyright
+                  infringement notices may be sent to{' '}
                   <a
                     href="mailto:support@planadeckstudio.com"
                     className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
@@ -454,17 +483,17 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 </p>
                 <p>
                   <strong>General Terms:</strong> If any provision is held
-                  invalid, the remaining provisions remain in effect
-                  (severability). These Terms, together with the Privacy Policy
-                  and Refund Policy, form the entire agreement. Any failure to
-                  enforce a right is not a waiver. You may not assign these
-                  Terms without our prior written consent; we may assign them in
-                  connection with a merger, reorganization, acquisition, or sale
-                  of assets. Neither party is liable for delays or failures due
-                  to force majeure events. You consent to receive electronic
-                  notices at your registered email or in-app. You represent that
-                  you comply with applicable sanctions and export-control laws.
-                  A Data Processing Addendum (DPA) is available on request at{' '}
+                  invalid, the remaining provisions remain enforceable
+                  (severability). These Terms, the Privacy Policy, and the
+                  Refund Policy constitute the entire agreement. Failure to
+                  enforce any provision is not a waiver. You may not assign
+                  these Terms without our prior written consent; we may assign
+                  them in a merger, reorganization, acquisition, or asset sale.
+                  Neither party is liable for delays due to force majeure. You
+                  consent to electronic notices at your registered email or
+                  in-app. You represent compliance with applicable sanctions and
+                  export-control laws. A Data Processing Addendum (DPA) is
+                  available on request at{' '}
                   <a
                     href="mailto:support@planadeckstudio.com"
                     className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
@@ -483,19 +512,17 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   These Terms are governed by the laws of{' '}
                   <strong>the country of Georgia</strong>, excluding its
                   conflict-of-laws rules. Before initiating formal proceedings,
-                  the parties will attempt to resolve any dispute in good faith
-                  for at least 30 days after written notice sent to{' '}
+                  the parties agree to a 30-day good-faith dispute resolution
+                  period after written notice sent to{' '}
                   <a
                     href="mailto:support@planadeckstudio.com"
                     className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
                   >
                     support@planadeckstudio.com
                   </a>
-                  . Subject to the foregoing, disputes are subject to the courts
-                  of Tbilisi, Georgia; provided that nothing in these Terms
-                  limits mandatory EU or UK consumer protections, including any
-                  mandatory right to bring claims in your home-country courts or
-                  venue.
+                  . Nothing in these Terms limits mandatory EU or UK consumer
+                  protections, including mandatory home-country court or venue
+                  rights where provided by law.
                 </p>
               </section>
             </div>
@@ -528,7 +555,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   operated by{' '}
                   <strong>[LEGAL NAME, e.g. Individual Entrepreneur / LLC]</strong>
                   , registration / tax ID{' '}
-                  <strong>[REGISTRATION OR TAX ID]</strong>, located at{' '}
+                  <strong>[REGISTRATION OR TAX ID]</strong>, at{' '}
                   <strong>[FULL POSTAL ADDRESS]</strong>, Tbilisi, Georgia.
                   Contact:{' '}
                   <a
@@ -540,15 +567,19 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   .
                 </p>
                 <p>
-                  <strong>Controller vs. Processor Split:</strong> We act as{' '}
+                  <strong>Controller / Processor Split:</strong> We act as{' '}
                   <strong>data controller</strong> for account and profile data,
-                  billing and subscription status records, technical and
-                  security logs, support communications, and analytics/error
-                  telemetry (where enabled). We act as{' '}
-                  <strong>data processor</strong> for user-created workspace
-                  content (boards, tickets/tasks, sprints, discovery notes, and
-                  attachments). A <strong>Data Processing Addendum (DPA)</strong>{' '}
-                  is available on request at{' '}
+                  billing and plan status records, technical and security logs,
+                  support communications, and analytics/error telemetry (where
+                  used). For workspace content (boards, tasks/tickets, sprints,
+                  discovery notes, and attachments), we act as{' '}
+                  <strong>
+                    controller for your own data; processor where you enter
+                    other people&rsquo;s data
+                  </strong>{' '}
+                  (acting on your instructions as controller). A{' '}
+                  <strong>Data Processing Addendum (DPA)</strong> is available
+                  on request at{' '}
                   <a
                     href="mailto:support@planadeckstudio.com"
                     className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
@@ -593,21 +624,13 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                           1. Account &amp; Auth Data
                         </td>
                         <td className="px-3.5 py-2.5">
-                          Name, email, session/auth credentials, consent
-                          timestamps (
-                          <code className="font-mono text-[11px]">
-                            terms_accepted_at
-                          </code>
-                          ,{' '}
-                          <code className="font-mono text-[11px]">
-                            privacy_accepted_at
-                          </code>
-                          ).
+                          Name, email, session/auth credentials, timestamps of
+                          your acceptance, and accepted policy version.
                         </td>
                         <td className="px-3.5 py-2.5">
                           Contract performance (Art. 6(1)(b)) &amp; legitimate
-                          interests (Art. 6(1)(f)) for security and consent
-                          proof.
+                          interests (Art. 6(1)(f)) for security and acceptance
+                          records.
                         </td>
                         <td className="px-3.5 py-2.5">
                           <strong>[ACCOUNT RETENTION]</strong>
@@ -622,8 +645,9 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                           attachments.
                         </td>
                         <td className="px-3.5 py-2.5">
-                          Contract / Processor instructions (Art. 6(1)(b) /
-                          Art. 28).
+                          Contract performance (Art. 6(1)(b)) for your own
+                          data; processor instructions (Art. 28) where acting as
+                          processor for others&rsquo; data.
                         </td>
                         <td className="px-3.5 py-2.5">
                           <strong>[RETENTION WINDOW]</strong>
@@ -694,7 +718,7 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                         <td className="px-3.5 py-2.5">
                           <strong>
                             [LEGITIMATE INTERESTS Art. 6(1)(f) OR CONSENT Art.
-                            6(1)(a) — MATCH ACTUAL TOOLING]
+                            6(1)(a) — MATCH ACTUAL TOOLS]
                           </strong>{' '}
                           for analytics/error monitoring; Consent (Art. 6(1)(a))
                           for optional marketing.
@@ -709,10 +733,8 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   </table>
                 </div>
                 <p>
-                  <strong>Abandoned &amp; Expired Trial Accounts:</strong>{' '}
-                  <strong>[EXPIRED TRIAL RETENTION POLICY]</strong>. We do not
-                  sell personal data or use your workspace content to train
-                  third-party AI or advertising models.
+                  <strong>Expired &amp; Abandoned Trial Accounts:</strong>{' '}
+                  <strong>[EXPIRED TRIAL RETENTION POLICY]</strong>.
                 </p>
               </section>
 
@@ -721,7 +743,8 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   3. Sub-Processors, Recipients &amp; International Transfers
                 </h2>
                 <p>
-                  We share personal data only as necessary to run the Service:
+                  We share personal data only as necessary to operate the
+                  Service:
                 </p>
                 <ul className="list-disc space-y-1.5 pl-5">
                   <li>
@@ -760,8 +783,10 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   </li>
                   <li>
                     <strong>
-                      [LIST EMAIL PROVIDER, ANALYTICS, OR ERROR MONITORING TOOLS,
-                      or &ldquo;None&rdquo;]
+                      [LIST ACTUAL EMAIL PROVIDER, ANALYTICS, SPEED INSIGHTS, OR
+                      ERROR MONITORING TOOLS, or &ldquo;We do not currently use
+                      third-party analytics, error monitoring, or marketing
+                      tools&rdquo;]
                     </strong>{' '}
                     —{' '}
                     <strong>
@@ -774,9 +799,8 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 <p>
                   <strong>Other Recipients:</strong> We may disclose data to
                   legal or regulatory authorities when required by law, to
-                  professional advisers bound by confidentiality, and to
-                  acquirers or successors in connection with corporate
-                  transactions (such as a merger or asset sale).
+                  professional advisers under confidentiality, and to acquirers
+                  or successors in corporate transactions.
                 </p>
               </section>
 
@@ -799,15 +823,40 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  5. Your Rights, Children, Security, Breach Notice &amp; Automated Decisions
+                  5. AI Training, Security, Export &amp; Your Rights
                 </h2>
                 <p>
-                  Subject to applicable law, you have the right to request
-                  access, rectification, erasure, data portability, restriction
-                  of processing, objection to processing, and to withdraw
-                  consent at any time (and opt out of any marketing
-                  communications). We respond within 1 month (subject to
-                  identity verification). Contact{' '}
+                  <strong>No AI Training:</strong> We do not train{' '}
+                  <strong>any AI models</strong> (ours or third parties&rsquo;)
+                  on your workspace content or personal data.
+                </p>
+                <p>
+                  <strong>Security &amp; Breach Notice:</strong> We implement
+                  appropriate technical and organizational measures, including
+                  encryption in transit and encryption at rest (where supported
+                  by infrastructure), and commit to notifying affected users and
+                  competent authorities of personal data breaches as required by
+                  law.
+                </p>
+                <p>
+                  <strong>Export &amp; Self-Service Deletion:</strong> You can
+                  export your boards at any time via{' '}
+                  <strong>Download My Data (CSV)</strong> or delete your account
+                  via{' '}
+                  <strong>
+                    Account &amp; Settings → Data &amp; Legal → Delete Account
+                  </strong>
+                  .
+                </p>
+                <p>
+                  <strong>Your Rights:</strong> Subject to applicable law, you
+                  have the right to request access, rectification, erasure,
+                  portability, restriction, objection, and to withdraw consent
+                  at any time (and opt out of any marketing). We respond within
+                  1 month (subject to identity verification). Requests regarding
+                  personal data inside a user&rsquo;s workspace may be directed
+                  to the user as controller, with assistance provided by us as
+                  required by law. Contact:{' '}
                   <a
                     href="mailto:support@planadeckstudio.com"
                     className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
@@ -818,31 +867,25 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 </p>
                 <ul className="list-disc space-y-1.5 pl-5">
                   <li>
-                    <strong>Children:</strong> The Service is intended for users
-                    aged 18+ and is not directed at minors.
-                  </li>
-                  <li>
-                    <strong>Security &amp; Breach Notice:</strong> We implement
-                    appropriate technical and organizational security measures
-                    (including encryption in transit and access controls) and
-                    will notify affected users and competent authorities of
-                    personal data breaches as required by law.
+                    <strong>Children:</strong> The Service requires users to be
+                    18+ and is not directed at minors.
                   </li>
                   <li>
                     <strong>Automated Decision-Making:</strong> We engage in{' '}
-                    <strong>no automated decision-making</strong> (including
-                    profiling) producing legal or similarly significant effects.
+                    <strong>no automated decision-making</strong> producing
+                    legal or similarly significant effects.
                   </li>
                 </ul>
               </section>
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  6. Supervisory Authorities, Updates &amp; Regional Notices
+                  6. Applicable Laws, Regulators &amp; Policy Updates
                 </h2>
                 <p>
-                  You have the right to lodge a complaint with a supervisory
-                  authority, including{' '}
+                  Georgia&rsquo;s Law on Personal Data Protection applies
+                  alongside the GDPR and UK GDPR where applicable. You have the
+                  right to lodge a complaint with{' '}
                   <strong>Georgia&rsquo;s Personal Data Protection Service</strong>{' '}
                   (
                   <a
@@ -853,12 +896,12 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   >
                     https://pdps.ge
                   </a>
-                  ) or your local EU/UK data protection authority.
+                  ) or your EU/UK supervisory authority.
                 </p>
                 <p>
-                  We may update this Privacy Policy from time to time and will
-                  notify you via <strong>[CHANGE NOTICE METHOD]</strong>; prior
-                  versions are tracked by version number and effective date.{' '}
+                  We will notify you of material policy updates via{' '}
+                  <strong>[CHANGE NOTICE METHOD]</strong> and maintain version
+                  history by version number and effective date.{' '}
                   <strong>[ADD US STATE PRIVACY CLAUSE IF APPLICABLE]</strong>.
                 </p>
               </section>
@@ -885,41 +928,43 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  1. 7-Day Free Trial (No Auto-Conversion)
+                  1. 14-Day Refund Window From Purchase
                 </h2>
                 <p>
-                  Every new Solo account on PlanaDeck Studio (
-                  <strong>planadeckstudio.com</strong>) includes a{' '}
-                  <strong>7-day free trial</strong> with no payment card
-                  required. Because no card is collected at trial start, your
-                  trial does not auto-convert into a paid plan; if you do not
-                  upgrade, editing pauses while your boards remain viewable and
-                  exportable to CSV.
+                  PlanaDeck Studio (<strong>planadeckstudio.com</strong>) offers
+                  a <strong>14-day refund window measured from purchase</strong>{' '}
+                  (not from initial signup or the start of your 7-day free
+                  trial). Because no payment card is collected during the 7-day
+                  free trial, the trial does not auto-convert into a paid
+                  charge.
+                </p>
+                <p>
+                  <strong>
+                    [CONFIRM REFUND POLICY WITH PADDLE — verify final refund
+                    terms with Paddle seller support under Paddle&rsquo;s Buyer
+                    Terms]
+                  </strong>
+                  .
                 </p>
               </section>
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  2. EU / UK 14-Day Consumer Withdrawal Right
+                  2. How to Request a Refund &amp; Processing Time
                 </h2>
                 <p>
-                  EU and UK consumers generally have a 14-day statutory right of
-                  withdrawal for online purchases of digital services, subject
-                  to statutory exceptions. Where digital service performance
-                  begins immediately during the 14-day withdrawal window, you
-                  may be asked at checkout to provide express prior consent and
-                  acknowledge the loss of your withdrawal right once performance
-                  begins, to the extent permitted by applicable law.
-                </p>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  3. Paddle Refund Alignment &amp; Statutory Rights
-                </h2>
-                <p>
-                  All paid orders are processed by <strong>Paddle.com</strong>{' '}
-                  as Merchant of Record under{' '}
+                  To request a refund within 14 days of purchase, use your{' '}
+                  <strong>Paddle</strong> receipt/billing link or email{' '}
+                  <a
+                    href="mailto:support@planadeckstudio.com"
+                    className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
+                  >
+                    support@planadeckstudio.com
+                  </a>{' '}
+                  with your account email and order reference. Approved refunds
+                  are processed back to your original payment method within{' '}
+                  <strong>[REFUND PROCESSING TIME]</strong>, subject to
+                  Paddle&rsquo;s payment processing timelines under{' '}
                   <a
                     href="https://www.paddle.com/legal/buyer-terms"
                     target="_blank"
@@ -928,24 +973,42 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                   >
                     Paddle&rsquo;s Buyer Terms
                   </a>
-                  .{' '}
-                  <strong>
-                    [CONFIRM REFUND POLICY WITH PADDLE — e.g. align with Paddle
-                    14-day / digital content rules or non-refundable terms after
-                    the 7-day trial]
-                  </strong>
-                  . Nothing in this Refund Policy limits mandatory statutory
-                  consumer rights under applicable law.
+                  .
+                </p>
+              </section>
+
+              <section className="space-y-2">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+                  3. Canceling Renewals vs. Refunds &amp; Access After Refund
+                </h2>
+                <p>
+                  <strong>Canceling Future Renewals vs. Refunds:</strong>{' '}
+                  Canceling a recurring subscription stops future billing cycles
+                  at the end of your current paid period and does not
+                  automatically issue a refund for a prior charge. Requesting a
+                  refund reverses the eligible purchase in accordance with this
+                  policy.
                 </p>
                 <p>
-                  For billing or refund inquiries, contact{' '}
-                  <a
-                    href="mailto:support@planadeckstudio.com"
-                    className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
-                  >
-                    support@planadeckstudio.com
-                  </a>
-                  .
+                  <strong>Access After a Refund:</strong> Once a refund is
+                  issued, paid plan access ends and editing is paused (or your
+                  account reverts to read-only status), while your existing
+                  boards remain viewable and exportable to CSV where
+                  applicable.
+                </p>
+              </section>
+
+              <section className="space-y-2">
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+                  4. EU &amp; UK 14-Day Right of Withdrawal
+                </h2>
+                <p>
+                  EU and UK consumers generally have a 14-day statutory right of
+                  withdrawal for online services, subject to statutory
+                  exceptions (flagged for Paddle seller verification alongside
+                  checkout express consent/acknowledgment where immediate
+                  digital service performance begins). Nothing in this Refund
+                  Policy limits non-waivable statutory consumer rights.
                 </p>
               </section>
             </div>
