@@ -262,6 +262,7 @@ export function DiscoveryBoardView({
       };
     });
     setInlineAddTitle('');
+    setInlineAddStage(null);
   };
 
   const handleSaveWipLimit = (stageName: string) => {

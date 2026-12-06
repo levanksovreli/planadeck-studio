@@ -389,6 +389,7 @@ export function CustomProductBoardView({
       };
     });
     setInlineAddTitle('');
+    setInlineAddStageId(null);
   };
 
   const handleSaveWipLimit = (stageId: string) => {

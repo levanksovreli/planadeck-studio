@@ -401,6 +401,7 @@ export function KanbanBoardView({
       };
     });
     setInlineAddTitle('');
+    setInlineAddColId(null);
   };
 
   const handleSaveWipLimit = (columnId: string) => {
@@ -713,6 +714,21 @@ export function KanbanBoardView({
             typeLabel="All types"
             overdueOnly={overdueOnly}
             onOverdueToggle={() => setOverdueOnly((prev) => !prev)}
+            extraAction={
+              activeTab === 'board' ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!onRequireEdit()) return;
+                    setManageColumnsOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition-colors duration-150 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15 dark:border-white/[0.08] dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:ring-white/20"
+                >
+                  <Columns3 className="h-3.5 w-3.5 shrink-0" />
+                  <span>Manage columns</span>
+                </button>
+              ) : undefined
+            }
             onClearFilters={clearAllFilters}
             hasActiveFilters={hasActiveFilters}
           />
@@ -722,19 +738,6 @@ export function KanbanBoardView({
       {/* VIEW 1: BOARD VIEW */}
       {activeTab === 'board' && (
         <div className="mt-4">
-          <div className="mb-3 flex items-center justify-end">
-            <button
-              type="button"
-              onClick={() => {
-                if (!onRequireEdit()) return;
-                setManageColumnsOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 whitespace-nowrap transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-white"
-            >
-              <Columns3 className="h-3.5 w-3.5 shrink-0" />
-              <span>Manage columns</span>
-            </button>
-          </div>
           {sortedColumns.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center dark:border-slate-700 dark:bg-slate-900">
               <Columns3 className="mx-auto h-6 w-6 text-slate-400 dark:text-slate-500" />
@@ -1007,9 +1010,14 @@ export function KanbanBoardView({
                               }`}
                             >
                               <div className="flex items-start justify-between gap-2">
-                                <h3 className="min-w-0 flex-1 text-sm font-medium leading-snug text-slate-900 dark:text-slate-100">
-                                  {ticket.title}
-                                </h3>
+                                <div className="min-w-0 flex-1">
+                                  <div className="font-mono text-[11px] font-medium text-slate-400 tabular-nums dark:text-slate-500">
+                                    {ticket.ticketKey}
+                                  </div>
+                                  <h3 className="mt-0.5 text-sm font-medium leading-snug text-slate-900 dark:text-slate-100">
+                                    {ticket.title}
+                                  </h3>
+                                </div>
                                 {canEdit && (
                                   <InlineDeleteButton
                                     revealOnGroupHover

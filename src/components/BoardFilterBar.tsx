@@ -14,6 +14,7 @@ export interface BoardFilterBarProps {
   typeLabel?: string;
   overdueOnly?: boolean;
   onOverdueToggle?: () => void;
+  extraAction?: React.ReactNode;
   onClearFilters: () => void;
   hasActiveFilters: boolean;
 }
@@ -30,6 +31,7 @@ export function BoardFilterBar({
   typeLabel = 'All types',
   overdueOnly,
   onOverdueToggle,
+  extraAction,
   onClearFilters,
   hasActiveFilters,
 }: BoardFilterBarProps) {
@@ -105,6 +107,8 @@ export function BoardFilterBar({
           <span>Overdue</span>
         </button>
       )}
+
+      {extraAction}
 
       {hasActiveFilters && (
         <button

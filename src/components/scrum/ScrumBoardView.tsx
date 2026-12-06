@@ -480,6 +480,7 @@ export function ScrumBoardView({
       };
     });
     setInlineAddTitle('');
+    setInlineAddStatus(null);
   };
 
   const handleSaveWipLimit = (statusCol: string) => {
@@ -1673,9 +1674,14 @@ export function ScrumBoardView({
                                 }`}
                               >
                                 <div className="flex items-start justify-between gap-2">
-                                  <h4 className="min-w-0 flex-1 text-sm font-medium leading-snug text-slate-900 dark:text-slate-100">
-                                    {item.title}
-                                  </h4>
+                                  <div className="min-w-0 flex-1">
+                                    <div className="font-mono text-[11px] font-medium text-slate-400 tabular-nums dark:text-slate-500">
+                                      {item.itemKey}
+                                    </div>
+                                    <h4 className="mt-0.5 text-sm font-medium leading-snug text-slate-900 dark:text-slate-100">
+                                      {item.title}
+                                    </h4>
+                                  </div>
                                   {canEdit && (
                                     <InlineDeleteButton
                                       revealOnGroupHover
