@@ -7,16 +7,13 @@ import {
 } from '../../types/auth';
 import { BrandMark } from '../BrandMark';
 
-export type LegalRoute = 'terms' | 'privacy' | 'refund';
-export type LegalPath = '/' | '/terms' | '/privacy' | '/refund';
+export type LegalRoute = 'terms' | 'privacy';
+export type LegalPath = '/' | '/terms' | '/privacy';
 
 export function resolveLegalRoute(pathname: string): LegalRoute | null {
   const clean = pathname.replace(/\/+$/, '').toLowerCase();
   if (clean === '/terms') return 'terms';
   if (clean === '/privacy') return 'privacy';
-  if (clean === '/refund' || clean === '/refunds' || clean === '/refund-policy') {
-    return 'refund';
-  }
   return null;
 }
 
@@ -93,18 +90,6 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
             >
               Privacy
             </a>
-            <a
-              href="/refund"
-              onClick={(e) => handleLinkClick(e, '/refund')}
-              aria-current={route === 'refund' ? 'page' : undefined}
-              className={`min-h-[32px] inline-flex items-center rounded-md px-2.5 py-1 font-medium whitespace-nowrap transition-colors ${
-                route === 'refund'
-                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700/60 dark:hover:text-white'
-              }`}
-            >
-              Refunds
-            </a>
           </nav>
         </div>
       </header>
@@ -167,48 +152,24 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 <p>
                   Every new Solo account includes a{' '}
                   <strong>7-day free trial</strong> beginning at registration
-                  with no upfront payment method required. Continued creation
-                  and editing after the trial requires purchasing a one-time{' '}
-                  <strong>Solo Lifetime License ($49)</strong> with{' '}
-                  <strong>no recurring subscription fees</strong>.
-                  &ldquo;Lifetime&rdquo; refers strictly to the{' '}
-                  <strong>active commercial service lifetime</strong> of
-                  PlanaDeck Studio and not to the personal lifetime of the
-                  purchaser or an unconditional guarantee of perpetual
-                  availability. If you do not purchase a license after the
-                  trial, editing is paused while your existing boards remain
-                  viewable and exportable to CSV.
+                  with no upfront payment method required. If you choose not to
+                  continue after the trial, editing is paused while your
+                  existing boards remain viewable and exportable to CSV. Team,
+                  Company, and 100+ user tiers are currently locked as Coming
+                  Soon.
                 </p>
               </section>
 
               <section className="space-y-2">
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  2. Payments, Merchant of Record &amp; Refunds
+                  2. Beta Access &amp; Service Availability
                 </h2>
                 <p>
-                  All payments, applicable local sales tax or VAT calculation,
-                  invoicing, and receipts are processed by{' '}
-                  <strong>Paddle.com</strong>, acting as our Merchant of Record,
-                  and are governed by{' '}
-                  <strong>Paddle&rsquo;s Buyer Terms</strong>. PlanaDeck Studio
-                  never receives or stores your raw payment card numbers, CVV
-                  codes, or bank account details.
-                </p>
-                <p>
-                  Because every new Solo account includes a full-featured{' '}
-                  <strong>7-day free trial</strong> prior to purchase, all
-                  purchases of the $49 Solo Lifetime License are final and{' '}
-                  <strong>non-refundable</strong> once completed, except where
-                  required by applicable law or Paddle&rsquo;s Buyer Terms. See
-                  our{' '}
-                  <a
-                    href="/refund"
-                    onClick={(e) => handleLinkClick(e, '/refund')}
-                    className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
-                  >
-                    Refund &amp; Cancellation Policy
-                  </a>{' '}
-                  for full details.
+                  PlanaDeck Studio is currently offered as a Solo 7-day free
+                  trial MVP. Future paid plans or team tiers will be clearly
+                  communicated in-app before any charges apply. PlanaDeck Studio
+                  never collects or stores raw payment card numbers, CVV codes,
+                  or bank account details.
                 </p>
               </section>
 
@@ -509,91 +470,6 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 </ul>
                 <p>
                   To exercise any of these rights, contact{' '}
-                  <a
-                    href="mailto:support@planadeckstudio.com"
-                    className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"
-                  >
-                    support@planadeckstudio.com
-                  </a>
-                  .
-                </p>
-              </section>
-            </div>
-          )}
-
-          {route === 'refund' && (
-            <div className="space-y-6 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-              <div className="border-b border-slate-200/80 pb-6 dark:border-white/[0.08]">
-                <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  PlanaDeck Studio · Legal
-                </div>
-                <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-                  Refund &amp; Cancellation Policy
-                </h1>
-                <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                  <span>Effective Date: {LEGAL_EFFECTIVE_DATE}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                    Version {TERMS_VERSION}
-                  </span>
-                </div>
-              </div>
-
-              <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  1. 7-Day Free Trial (No Card Required)
-                </h2>
-                <p>
-                  Every new Solo account on PlanaDeck Studio (
-                  <strong>planadeckstudio.com</strong>) includes a full-featured{' '}
-                  <strong>7-day free trial</strong> beginning at registration.
-                  No payment method is required to start your trial, so you can
-                  evaluate all Kanban, Scrum, Discovery, and Custom Board
-                  features before deciding to purchase.
-                </p>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  2. No-Refund Policy
-                </h2>
-                <p>
-                  Because a full <strong>7-day free trial</strong> is provided
-                  prior to purchase, all sales of the one-time{' '}
-                  <strong>Solo Lifetime License ($49)</strong> are final and{' '}
-                  <strong>non-refundable</strong> once purchased, except where
-                  a refund is required by applicable mandatory consumer law or{' '}
-                  <strong>Paddle.com&rsquo;s Buyer Terms</strong> (acting as our
-                  Merchant of Record).
-                </p>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  3. Cancellation &amp; Account Deletion
-                </h2>
-                <p>
-                  The Solo Lifetime License is a one-time $49 payment with{' '}
-                  <strong>no recurring subscription fees</strong> or automatic
-                  renewals to cancel. If you choose not to purchase after your
-                  7-day free trial ends, you will not be charged; editing is
-                  simply paused while your boards remain viewable and exportable
-                  to CSV. You may also permanently delete your account and all
-                  studio data at any time in{' '}
-                  <strong>
-                    Account &amp; Settings → Data &amp; Legal → Delete Account
-                  </strong>
-                  .
-                </p>
-              </section>
-
-              <section className="space-y-2">
-                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                  4. Billing Support
-                </h2>
-                <p>
-                  For questions about your order, Paddle invoice, or statutory
-                  consumer rights, contact{' '}
                   <a
                     href="mailto:support@planadeckstudio.com"
                     className="font-medium text-slate-900 no-underline hover:text-slate-700 dark:text-slate-100 dark:hover:text-slate-300"

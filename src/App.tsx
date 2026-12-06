@@ -157,7 +157,7 @@ export default function App() {
   }, []);
 
   const navigateTo = (
-    path: '/' | '/login' | '/signup' | '/terms' | '/privacy' | '/refund'
+    path: '/' | '/login' | '/signup' | '/terms' | '/privacy'
   ) => {
     if (path === '/login') setPreferredAuthTab('login');
     if (path === '/signup') setPreferredAuthTab('signup');
@@ -945,7 +945,7 @@ export default function App() {
               onClick={() => setUpgradeModalOpen(true)}
               className="font-medium text-slate-600 underline decoration-slate-300 underline-offset-2 transition-colors hover:text-slate-900 hover:decoration-slate-500 dark:text-slate-300 dark:decoration-slate-600 dark:hover:text-white dark:hover:decoration-slate-400"
             >
-              Founding lifetime ($49)
+              Plan details
             </button>
           </div>
         </div>
@@ -961,8 +961,8 @@ export default function App() {
             <div className="flex min-w-0 flex-wrap items-start gap-2 sm:items-center">
               <Lock className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 sm:mt-0 dark:text-rose-400" />
               <span>
-                Your 7-day free trial has ended — read-only mode. Unlock
-                Founding Lifetime Access ($49) to continue editing.
+                Your 7-day free trial has ended — read-only mode. Export your
+                data (CSV) anytime.
               </span>
               <span className="inline-flex items-center gap-2 text-[11px] text-rose-800/90 dark:text-rose-300">
                 <a
@@ -1168,28 +1168,6 @@ export default function App() {
               className="transition-colors hover:text-slate-800 dark:hover:text-slate-200"
             >
               Privacy Policy
-            </a>
-            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
-              |
-            </span>
-            <a
-              href="/refund"
-              onClick={(e) => {
-                if (
-                  e.metaKey ||
-                  e.ctrlKey ||
-                  e.shiftKey ||
-                  e.altKey ||
-                  e.button !== 0
-                ) {
-                  return;
-                }
-                e.preventDefault();
-                navigateTo('/refund');
-              }}
-              className="transition-colors hover:text-slate-800 dark:hover:text-slate-200"
-            >
-              Refund &amp; Cancellation
             </a>
           </nav>
           <a

@@ -17,7 +17,7 @@ import {
   COMPANY_SIZE_OPTIONS,
   CompanySize,
 } from '../../types/auth';
-import { PLAN_TIERS, PlanTier, calculateAdvancePlan } from '../../types/models';
+import { PlanTier } from '../../types/models';
 import {
   AuthActionResult,
   DEFAULT_REGISTRATION_CLOSED_MESSAGE,
@@ -35,7 +35,7 @@ import { ThemeToggle } from '../ThemeToggle';
 
 type AuthTab = 'login' | 'signup';
 type OverviewTab = 'project' | 'product' | 'pricing';
-type LegalPath = '/terms' | '/privacy' | '/refund';
+type LegalPath = '/terms' | '/privacy';
 
 interface AuthLandingViewProps {
   defaultTab: AuthTab;
@@ -74,7 +74,6 @@ const OVERVIEW_TABS: ReadonlyArray<{ id: OverviewTab; label: string }> = [
 const LEGAL_LINKS: ReadonlyArray<{ path: LegalPath; label: string }> = [
   { path: '/terms', label: 'Terms of Service' },
   { path: '/privacy', label: 'Privacy Policy' },
-  { path: '/refund', label: 'Refund & Cancellation' },
 ];
 
 export function AuthLandingView({
@@ -93,7 +92,6 @@ export function AuthLandingView({
   );
   const [overviewTab, setOverviewTab] = useState<OverviewTab>('project');
   const [selectedPlan, setSelectedPlan] = useState<PlanTier>('solo');
-  const [advanceBlocks, setAdvanceBlocks] = useState<number>(1);
   const [accountType, setAccountType] = useState<AccountType>('individual');
   const [registrationEnabled, setRegistrationEnabled] = useState(true);
   const [registrationClosedMessage, setRegistrationClosedMessage] = useState(
@@ -131,8 +129,6 @@ export function AuthLandingView({
   const [resetSuccess, setResetSuccess] = useState(false);
 
   const signUpNameInputRef = useRef<HTMLInputElement>(null);
-
-  const advanceCalc = calculateAdvancePlan(advanceBlocks);
 
   const handleLegalLinkClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
@@ -340,9 +336,9 @@ export function AuthLandingView({
       key: 'solo',
       group: 'Individual',
       title: 'Solo',
-      price: `$${PLAN_TIERS.solo.priceUsd}`,
+      price: '7-day trial',
       subtitle: '1 user',
-      caption: 'Personal studio',
+      caption: 'Personal studio · Active',
       icon: User,
     },
     {
@@ -350,16 +346,16 @@ export function AuthLandingView({
       group: 'Company',
       title: 'Team',
       price: 'Coming Soon',
-      subtitle: 'Multi-user teams',
-      caption: 'Shared studios',
+      subtitle: 'Shared workspaces',
+      caption: 'Multi-user teams',
       icon: Users,
     },
     {
       key: 'advance',
       group: 'Company',
-      title: 'Advance',
+      title: 'Enterprise',
       price: 'Coming Soon',
-      subtitle: 'Seat expansion',
+      subtitle: '100+ user tiers',
       caption: 'Larger organizations',
       icon: Building2,
     },
@@ -409,8 +405,10 @@ export function AuthLandingView({
               <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl dark:text-white">
                 Simple project and product boards
               </h1>
-              <p className="text-sm text-slate-600 sm:text-base dark:text-slate-300">
-                Minimalist studio for beginner Project and Product Managers.
+              <p className="max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
+                Calm Kanban boards, Scrum sprints, and Product Discovery in one
+                studio - built for solo work today and shared company workspaces
+                as you grow.
               </p>
             </div>
 
@@ -489,17 +487,17 @@ export function AuthLandingView({
                   <div className="space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="text-xs font-medium text-slate-700 dark:text-slate-200">
-                        7-Day Free Trial · One-time lifetime license
+                        Solo 7-Day Free Trial · Active MVP
                       </div>
                       <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                        No recurring subscription
+                        No card required
                       </span>
                     </div>
 
                     {/* Individual & Company Plan Cards */}
                     <div
                       role="radiogroup"
-                      aria-label="Lifetime license plans"
+                      aria-label="Studio plans"
                       className="grid grid-cols-1 gap-3 sm:grid-cols-3"
                     >
                       {planCards.map((plan) => {
@@ -552,11 +550,8 @@ export function AuthLandingView({
                                 </div>
                               ) : (
                                 <div className="flex items-baseline gap-1">
-                                  <span className="font-display text-2xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
+                                  <span className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
                                     {plan.price}
-                                  </span>
-                                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                                    one-time
                                   </span>
                                 </div>
                               )}
@@ -572,7 +567,7 @@ export function AuthLandingView({
                     {/* Included in Solo */}
                     <div className="rounded-xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-3 dark:border-white/[0.08] dark:bg-slate-800/40">
                       <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                        Included in Solo ($49 lifetime after 7-day free trial)
+                        Included in Solo (7-day free trial)
                       </div>
                       <ul className="mt-2 grid grid-cols-1 gap-1.5 text-[11px] text-slate-600 sm:grid-cols-2 dark:text-slate-300">
                         <li className="flex items-center gap-1.5">
@@ -673,9 +668,9 @@ export function AuthLandingView({
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white px-4 py-2.5 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
                   <div>
                     <span className="font-semibold text-slate-900 dark:text-white">
-                      Solo: $49 lifetime access
+                      Solo: 7-day free trial
                     </span>{' '}
-                    after a 7-day free trial · Team &amp; Company plans{' '}
+                    active · Team, Company &amp; 100+ user tiers{' '}
                     <span className="font-medium text-slate-800 dark:text-slate-200">
                       Coming Soon
                     </span>

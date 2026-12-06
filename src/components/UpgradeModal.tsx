@@ -10,7 +10,7 @@ import {
   User,
   Users,
 } from 'lucide-react';
-import { PLAN_TIERS, PlanTier } from '../types/models';
+import { PlanTier } from '../types/models';
 import { TrialStatusInfo } from '../utils/trial';
 import { Modal } from './Modal';
 
@@ -19,18 +19,18 @@ interface UpgradeModalProps {
   onClose: () => void;
   trialStatus: TrialStatusInfo;
   initialPlan?: PlanTier;
-  onUnlockLifetime: (
+  onUnlockLifetime?: (
     planTier: PlanTier,
     advanceExtraBlocks?: number
   ) => Promise<string | void> | string | void;
   onDownloadMyData?: () => void;
-  onNavigateLegal?: (path: '/terms' | '/privacy' | '/refund') => void;
+  onNavigateLegal?: (path: '/terms' | '/privacy') => void;
 }
 
 const INCLUDED_FEATURES = [
-  'All Kanban, Scrum & Product boards',
+  'All Kanban, Scrum & Product Discovery boards',
   'Analytics, custom fields & CSV/chart exports',
-  'One-time payment — no recurring subscription fees',
+  '7-day free trial — no credit card required',
 ];
 
 export function UpgradeModal({
@@ -38,20 +38,16 @@ export function UpgradeModal({
   onClose,
   trialStatus,
   initialPlan = 'solo',
-  onUnlockLifetime,
   onDownloadMyData,
   onNavigateLegal,
 }: UpgradeModalProps) {
   const isLifetime = trialStatus.phase === 'lifetime';
   const isExpired = trialStatus.phase === 'expired';
   const [selectedPlan, setSelectedPlan] = useState<PlanTier>('solo');
-  const [checkoutNotice, setCheckoutNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
       setSelectedPlan('solo');
-    } else {
-      setCheckoutNotice(null);
     }
   }, [open, initialPlan]);
 
@@ -66,41 +62,32 @@ export function UpgradeModal({
     {
       key: 'solo',
       title: 'Solo',
-      price: `$${PLAN_TIERS.solo.priceUsd}`,
+      price: '7-day trial',
       subtitle: '1 user',
-      caption: 'Personal studio',
+      caption: 'Personal studio · Active',
       icon: User,
     },
     {
       key: 'team',
       title: 'Team',
       price: 'Coming Soon',
-      subtitle: 'Multi-user teams',
-      caption: 'Shared studios',
+      subtitle: 'Shared workspaces',
+      caption: 'Multi-user teams',
       icon: Users,
     },
     {
       key: 'advance',
-      title: 'Advance',
+      title: 'Enterprise',
       price: 'Coming Soon',
-      subtitle: 'Seat expansion',
+      subtitle: '100+ user tiers',
       caption: 'Larger organizations',
       icon: Building2,
     },
   ];
 
-  const ctaLabel = `Get Solo — $${PLAN_TIERS.solo.priceUsd}`;
-
-  const handleCheckoutClick = async () => {
-    const message = await onUnlockLifetime('solo');
-    if (typeof message === 'string' && message) {
-      setCheckoutNotice(message);
-    }
-  };
-
   const handleLegalClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
-    path: '/terms' | '/privacy' | '/refund'
+    path: '/terms' | '/privacy'
   ) => {
     if (
       !onNavigateLegal ||
@@ -121,10 +108,10 @@ export function UpgradeModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Lifetime Access"
+      title="Solo Plan & Tiers"
       description={
         isLifetime
-          ? 'Your Lifetime Access license is active on this studio.'
+          ? 'Your Solo studio plan is active.'
           : undefined
       }
       maxWidthClass="max-w-xl"
@@ -134,7 +121,7 @@ export function UpgradeModal({
           <div className="flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-800/70 dark:bg-emerald-950/60">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400" />
             <div className="text-sm text-emerald-900 dark:text-emerald-100">
-              <p className="font-semibold">Lifetime Access unlocked</p>
+              <p className="font-semibold">Solo Plan Active</p>
               <p className="mt-1 text-emerald-800 dark:text-emerald-300">
                 Full access across all Kanban, Scrum, Discovery, and Custom
                 Product boards with unlimited tickets, analytics, and exports.
@@ -156,7 +143,7 @@ export function UpgradeModal({
           {/* Subtitle + Subtle Inline Trial Pill */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Pay once. No recurring subscriptions.
+              Active 7-day free trial for Solo builders. Team &amp; 100+ user tiers coming soon.
             </p>
             {trialStatus.phase === 'active_trial' && (
               <span className="inline-flex items-center rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 tabular-nums dark:border-white/[0.08] dark:bg-slate-800/80 dark:text-slate-300">
@@ -170,8 +157,8 @@ export function UpgradeModal({
               <div className="flex items-start gap-2.5">
                 <Lock className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
                 <p>
-                  Your 7-day free trial has ended. Unlock Lifetime Access to
-                  create, edit, or organize tickets and boards.
+                  Your 7-day free trial has ended. You can still view and export
+                  your existing boards and data (CSV) anytime.
                 </p>
               </div>
               {onDownloadMyData && (
@@ -210,7 +197,6 @@ export function UpgradeModal({
                   onClick={() => {
                     if (isComingSoon) return;
                     setSelectedPlan(plan.key);
-                    setCheckoutNotice(null);
                   }}
                   className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20 dark:focus-visible:ring-white/25 ${
                     isComingSoon
@@ -244,11 +230,8 @@ export function UpgradeModal({
                       </div>
                     ) : (
                       <div className="flex items-baseline gap-1.5">
-                        <span className="font-display text-2xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
+                        <span className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
                           {plan.price}
-                        </span>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                          one-time
                         </span>
                       </div>
                     )}
@@ -310,23 +293,14 @@ export function UpgradeModal({
             ))}
           </ul>
 
-          {checkoutNotice && (
-            <div
-              role="status"
-              className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-            >
-              {checkoutNotice}
-            </div>
-          )}
-
           {/* Dynamic CTA & Single-Line Footer */}
           <div className="space-y-3 pt-1">
             <button
               type="button"
-              onClick={handleCheckoutClick}
+              onClick={onClose}
               className="w-full cursor-pointer rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white dark:focus-visible:outline-slate-200"
             >
-              {ctaLabel}
+              Got it
             </button>
 
             <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
@@ -344,14 +318,6 @@ export function UpgradeModal({
                 className="hover:text-slate-900 hover:underline dark:hover:text-slate-200"
               >
                 Privacy Policy
-              </a>
-              <span aria-hidden="true">·</span>
-              <a
-                href="/refund"
-                onClick={(e) => handleLegalClick(e, '/refund')}
-                className="hover:text-slate-900 hover:underline dark:hover:text-slate-200"
-              >
-                Refund &amp; Cancellation
               </a>
             </div>
           </div>

@@ -1,6 +1,9 @@
 import React from 'react';
 import {
   ArrowRight,
+  Compass,
+  FolderKanban,
+  Layers,
   Plus,
   Trash2,
 } from 'lucide-react';
@@ -48,26 +51,70 @@ export function EmptyHomeView({
   onDeleteWorkspace,
 }: EmptyHomeViewProps) {
   if (workspaces.length === 0) {
+    const starterOptions: ReadonlyArray<{
+      kind: BoardKind;
+      title: string;
+      description: string;
+      Icon: React.ComponentType<{ className?: string }>;
+    }> = [
+      {
+        kind: 'kanban',
+        title: 'Kanban Board',
+        description: 'Visual columns for daily flow, tasks, and delivery.',
+        Icon: FolderKanban,
+      },
+      {
+        kind: 'scrum',
+        title: 'Scrum Sprint',
+        description: 'Structured backlog and sprint planning for iterations.',
+        Icon: Layers,
+      },
+      {
+        kind: 'discovery',
+        title: 'Product Discovery',
+        description: 'Capture opportunities, hypotheses, and validation.',
+        Icon: Compass,
+      },
+    ];
+
     return (
-      <main className="mx-auto flex min-h-[calc(100vh-8.5rem)] max-w-2xl flex-col items-center justify-center overflow-x-hidden px-4 py-16 text-center sm:px-6">
+      <main className="mx-auto flex min-h-[calc(100vh-8.5rem)] max-w-3xl flex-col items-center justify-center overflow-x-hidden px-4 py-12 text-center sm:px-6 sm:py-16">
         <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
           {accountWorkspaceName} · PlanaDeck Studio
         </div>
         <h1 className="mt-2.5 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl [text-wrap:balance] dark:text-white">
           Start your studio from a clean slate
         </h1>
-        <p className="mt-3 max-w-lg text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
-          Pick a Project or Product studio whenever you&apos;re ready.
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
+          Calm Kanban boards, Scrum sprints, and Product Discovery in one studio
+          - built for solo work today and shared company workspaces as you grow.
         </p>
-        <div className="mt-7">
-          <button
-            type="button"
-            onClick={() => onOpenCreate()}
-            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white dark:focus-visible:outline-slate-200"
-          >
-            <Plus className="h-4 w-4 shrink-0" />
-            <span>Create Studio</span>
-          </button>
+
+        <div className="mt-8 grid w-full grid-cols-1 gap-3.5 text-left sm:grid-cols-3">
+          {starterOptions.map(({ kind, title, description, Icon }) => (
+            <button
+              key={kind}
+              type="button"
+              onClick={() => onOpenCreate(kind)}
+              className="group flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-5 transition-colors hover:border-slate-300 hover:bg-slate-50/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:hover:bg-slate-800/60 dark:focus-visible:outline-slate-200"
+            >
+              <div>
+                <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200/80 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                  <Icon className="h-4 w-4 shrink-0" />
+                </div>
+                <h2 className="mt-3 font-display text-base font-semibold text-slate-900 dark:text-white">
+                  {title}
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  {description}
+                </p>
+              </div>
+              <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-slate-900 dark:text-slate-100">
+                <span>Create</span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
+              </div>
+            </button>
+          ))}
         </div>
       </main>
     );

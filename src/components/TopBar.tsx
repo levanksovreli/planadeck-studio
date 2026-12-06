@@ -3,6 +3,7 @@ import {
   Check,
   ChevronDown,
   LogOut,
+  MessageSquare,
   Pencil,
   Plus,
   Settings,
@@ -350,6 +351,15 @@ export function TopBar({
                     <Settings className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
                     <span>Account Settings</span>
                   </button>
+                  <a
+                    role="menuitem"
+                    href="mailto:support@planadeckstudio.com?subject=PlanaDeck%20Studio%20Beta%20Feedback"
+                    onClick={() => setProfileOpen(false)}
+                    className="inline-flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 no-underline transition-colors hover:bg-slate-50 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
+                  >
+                    <MessageSquare className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
+                    <span>Send Feedback</span>
+                  </a>
                   <button
                     type="button"
                     role="menuitem"

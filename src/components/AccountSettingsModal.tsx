@@ -33,7 +33,7 @@ interface AccountSettingsModalProps {
   onUpdatePassword: (newPassword: string) => Promise<AuthActionResult>;
   onOpenUpgradeModal: (initialPlan?: PlanTier) => void;
   onDownloadMyData: () => void;
-  onNavigateLegal: (path: '/terms' | '/privacy' | '/refund') => void;
+  onNavigateLegal: (path: '/terms' | '/privacy') => void;
   onResetLocalAndLogOut: () => Promise<void> | void;
   onDeleteAccount: () => Promise<AuthActionResult>;
 }
@@ -547,7 +547,7 @@ export function AccountSettingsModal({
                 </div>
                 <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                   {isLifetime
-                    ? 'Solo plan · Lifetime'
+                    ? 'Solo plan · Active'
                     : isExpired
                       ? 'Solo plan · Trial expired'
                       : 'Solo plan · 7-day free trial'}
@@ -613,7 +613,7 @@ export function AccountSettingsModal({
                   ) : null}
                   <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {isLifetime
-                      ? 'Solo Lifetime License — Active'
+                      ? 'Solo Plan — Active'
                       : isExpired
                         ? 'Solo Plan · 7-Day Free Trial — Expired'
                         : 'Solo Plan · 7-Day Free Trial'}
@@ -621,9 +621,9 @@ export function AccountSettingsModal({
                 </div>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
                   {isLifetime
-                    ? 'Full access unlocked for your Solo studio with zero recurring fees.'
+                    ? 'Full access active for your Solo studio.'
                     : isExpired
-                      ? 'Your trial has ended. Unlock Solo Lifetime Access ($49) to resume editing.'
+                      ? 'Your 7-day free trial has ended. You can still view and export your data (CSV).'
                       : `${trialStatus.remainingTimeLabel} remaining (${trialStatus.daysLeft} ${
                           trialStatus.daysLeft === 1 ? 'day' : 'days'
                         } left).`}
@@ -642,14 +642,14 @@ export function AccountSettingsModal({
                   }}
                   className="inline-flex shrink-0 items-center justify-center rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
                 >
-                  Unlock Solo Lifetime ($49)
+                  View Plan Details
                 </button>
               )}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/60 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-800/40">
               <span className="text-xs text-slate-600 dark:text-slate-300">
-                Company &amp; Team multi-user plans
+                Company, Team &amp; 100+ user tiers
               </span>
               <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                 Coming Soon

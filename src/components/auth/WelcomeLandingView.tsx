@@ -3,7 +3,7 @@ import { ArrowRight, Check, FolderKanban, Lock, Sparkles } from 'lucide-react';
 import { BrandMark } from '../BrandMark';
 import { ThemeToggle } from '../ThemeToggle';
 
-type PublicPath = '/login' | '/signup' | '/terms' | '/privacy' | '/refund';
+type PublicPath = '/login' | '/signup' | '/terms' | '/privacy';
 type WelcomeTab = 'overview' | 'what_it_does' | 'pricing';
 
 interface WelcomeLandingViewProps {
@@ -17,12 +17,11 @@ const WELCOME_TABS: ReadonlyArray<{ id: WelcomeTab; label: string }> = [
 ];
 
 const LEGAL_LINKS: ReadonlyArray<{
-  path: '/terms' | '/privacy' | '/refund';
+  path: '/terms' | '/privacy';
   label: string;
 }> = [
   { path: '/terms', label: 'Terms of Service' },
   { path: '/privacy', label: 'Privacy Policy' },
-  { path: '/refund', label: 'Refund & Cancellation' },
 ];
 
 export function WelcomeLandingView({ onNavigate }: WelcomeLandingViewProps) {
@@ -206,24 +205,25 @@ export function WelcomeLandingView({ onNavigate }: WelcomeLandingViewProps) {
                   <div className="space-y-1.5">
                     <div className="inline-flex items-center gap-2">
                       <span className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-                        Solo Lifetime License
+                        Solo Plan
                       </span>
-                      <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                        7-day free trial
+                      <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300">
+                        Active · 7-day free trial
                       </span>
                     </div>
                     <p className="text-sm text-slate-600 dark:text-slate-300">
-                      No card required to start. Pay once after your trial — no
-                      recurring subscription fees.
+                      No card required to start. Full access to Kanban boards,
+                      Scrum sprints, and Product Discovery during your 7-day
+                      trial.
                     </p>
                   </div>
 
                   <div className="flex items-baseline gap-1.5 shrink-0">
-                    <span className="font-display text-3xl font-bold tracking-tight text-slate-900 tabular-nums dark:text-white">
-                      $49
+                    <span className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+                      Free Trial
                     </span>
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                      one-time
+                      7 days
                     </span>
                   </div>
                 </div>
@@ -265,13 +265,13 @@ export function WelcomeLandingView({ onNavigate }: WelcomeLandingViewProps) {
                         </span>
                       </div>
                       <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                        Multi-user studios, shared team boards, and seat
-                        expansion tiers are currently locked while we focus on
-                        Solo operators.
+                        Shared company workspaces, multi-user studios, and 100+
+                        user tiers are currently locked while we focus on Solo
+                        operators.
                       </p>
                     </div>
                     <div className="mt-4 text-[11px] text-slate-500 dark:text-slate-400">
-                      All Solo purchases are final after the 7-day free trial.
+                      Built for solo work today, expanding to teams soon.
                     </div>
                   </div>
                 </div>
