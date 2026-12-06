@@ -3,15 +3,12 @@ import { useEffect, useState } from 'react';
 export type ThemeMode = 'light' | 'dark' | 'system';
 
 export const THEME_STORAGE_KEY = 'planadeck_theme';
-const LEGACY_THEME_STORAGE_KEY = 'cleardeck_theme';
 const THEME_CHANGE_EVENT = 'planadeck-theme-change';
 
 export function getStoredTheme(): ThemeMode {
   if (typeof window === 'undefined') return 'system';
   try {
-    const raw =
-      window.localStorage.getItem(THEME_STORAGE_KEY) ??
-      window.localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
+    const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (raw === 'light' || raw === 'dark' || raw === 'system') {
       return raw;
     }

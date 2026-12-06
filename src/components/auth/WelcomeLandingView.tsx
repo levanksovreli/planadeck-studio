@@ -299,7 +299,7 @@ export function WelcomeLandingView({ onNavigate }: WelcomeLandingViewProps) {
         </div>
       </main>
 
-      {/* Public Footer with Theme Switcher */}
+      {/* Public Footer */}
       <footer className="mx-auto w-full max-w-4xl px-4 py-5 sm:px-8">
         <div className="flex flex-col items-start justify-between gap-3 border-t border-slate-200 pt-4 text-xs text-slate-500 sm:flex-row sm:items-center dark:border-white/10 dark:text-slate-400">
           <nav

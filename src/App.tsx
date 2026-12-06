@@ -73,17 +73,10 @@ function getActiveBoardStorageKey(userId: string): string {
   return `planadeck_active_board_${userId}`;
 }
 
-function getLegacyActiveBoardStorageKey(userId: string): string {
-  return `cleardeck_active_board_${userId}`;
-}
-
 function readRememberedBoardId(userId: string): string | null {
   if (typeof window === 'undefined' || !window.sessionStorage) return null;
   try {
-    return (
-      window.sessionStorage.getItem(getActiveBoardStorageKey(userId)) ??
-      window.sessionStorage.getItem(getLegacyActiveBoardStorageKey(userId))
-    );
+    return window.sessionStorage.getItem(getActiveBoardStorageKey(userId));
   } catch {
     return null;
   }
@@ -785,9 +778,6 @@ export default function App() {
       try {
         window.sessionStorage?.removeItem(
           getActiveBoardStorageKey(session.user.id)
-        );
-        window.sessionStorage?.removeItem(
-          getLegacyActiveBoardStorageKey(session.user.id)
         );
       } catch {
         // Ignore storage access errors

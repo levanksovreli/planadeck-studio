@@ -1089,7 +1089,7 @@ export function ScrumBoardView({
               <BoardFilterBar
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
-                searchPlaceholder="Search Scrum items by title, key, or notes... (press /)"
+                searchPlaceholder="Search Scrum items by title, key, or description... (press /)"
                 priorityFilter={filterPriority}
                 onPriorityChange={setFilterPriority}
                 typeFilter={filterType}
@@ -1470,7 +1470,7 @@ export function ScrumBoardView({
               <BoardFilterBar
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
-                searchPlaceholder="Search sprint items by title, key, or notes... (press /)"
+                searchPlaceholder="Search sprint items by title, key, or description... (press /)"
                 priorityFilter={filterPriority}
                 onPriorityChange={setFilterPriority}
                 typeFilter={filterType}
