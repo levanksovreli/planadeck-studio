@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   Building2,
   Check,
   Eye,
@@ -58,6 +59,7 @@ interface AuthLandingViewProps {
   ) => Promise<AuthActionResult> | AuthActionResult;
   onAuthenticated: (session: AuthSession) => void;
   onNavigateLegal?: (path: LegalPath) => void;
+  onNavigateHome?: () => void;
 }
 
 const OVERVIEW_TABS: ReadonlyArray<{ id: OverviewTab; label: string }> = [
@@ -81,6 +83,7 @@ export function AuthLandingView({
   onRequestPasswordReset,
   onAuthenticated,
   onNavigateLegal,
+  onNavigateHome,
 }: AuthLandingViewProps) {
   const [activeTab, setActiveTab] = useState<AuthTab>(
     suspendedMessage ? 'login' : defaultTab
@@ -334,9 +337,33 @@ export function AuthLandingView({
     <div className="flex min-h-screen flex-col justify-between overflow-x-hidden bg-[#FAFAFA] py-4 text-slate-900 sm:py-5 dark:bg-slate-950 dark:text-slate-100">
       {/* Top Bar */}
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 sm:px-8">
-        <div className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-          <BrandMark size={26} />
-          <span>PlanaDeck Studio</span>
+        <div className="flex items-center gap-4">
+          <div className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+            <BrandMark size={26} />
+            <span>PlanaDeck Studio</span>
+          </div>
+          {onNavigateHome && (
+            <a
+              href="/"
+              onClick={(e) => {
+                if (
+                  e.metaKey ||
+                  e.ctrlKey ||
+                  e.shiftKey ||
+                  e.altKey ||
+                  e.button !== 0
+                ) {
+                  return;
+                }
+                e.preventDefault();
+                onNavigateHome();
+              }}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+              <span>Back to Overview</span>
+            </a>
+          )}
         </div>
         <ThemeToggle className="shrink-0 justify-center" />
       </header>

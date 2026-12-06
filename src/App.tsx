@@ -52,6 +52,7 @@ import {
   AuthLandingView,
   PasswordRecoveryView,
 } from './components/auth/AuthLandingView';
+import { WelcomeLandingView } from './components/auth/WelcomeLandingView';
 import {
   LegalPageView,
   resolveLegalRoute,
@@ -161,13 +162,22 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const navigateTo = (path: '/' | '/terms' | '/privacy' | '/refund') => {
+  const navigateTo = (
+    path: '/' | '/login' | '/signup' | '/terms' | '/privacy' | '/refund'
+  ) => {
+    if (path === '/login') setPreferredAuthTab('login');
+    if (path === '/signup') setPreferredAuthTab('signup');
     if (typeof window !== 'undefined' && window.location.pathname !== path) {
       window.history.pushState({}, '', path);
     }
     setPathname(path);
   };
 
+  const cleanPath = pathname.replace(/\/+$/, '').toLowerCase() || '/';
+  const isAuthRoute =
+    cleanPath === '/login' ||
+    cleanPath === '/signup' ||
+    Boolean(suspendedMessage);
   const legalRoute = resolveLegalRoute(pathname);
 
   // Restore active Supabase session & profile on mount and keep synced via onAuthStateChange
@@ -478,6 +488,12 @@ export default function App() {
     setSuspendedMessage(null);
     setSession(nextSession);
     setNowMs(Date.now());
+    if (cleanPath === '/login' || cleanPath === '/signup') {
+      if (typeof window !== 'undefined' && window.location.pathname !== '/') {
+        window.history.replaceState({}, '', '/');
+      }
+      setPathname('/');
+    }
   };
 
   const handleLogOut = async () => {
@@ -524,51 +540,63 @@ export default function App() {
   }
 
   // Gate the entire PlanaDeck Studio workspace behind authentication.
-  // Keep AuthLandingView mounted (hidden) when viewing /terms or /privacy
-  // so any in-progress registration form inputs are preserved upon return.
+  // Show WelcomeLandingView at `/` and AuthLandingView at `/login` or `/signup`.
   if (!session) {
+    const authDefaultTab =
+      cleanPath === '/signup'
+        ? 'signup'
+        : cleanPath === '/login'
+          ? 'login'
+          : preferredAuthTab;
+
     return (
       <>
         {legalRoute && (
           <LegalPageView route={legalRoute} onNavigate={navigateTo} />
         )}
-        <div
-          className={legalRoute ? 'hidden' : undefined}
-          aria-hidden={Boolean(legalRoute)}
-        >
-          {dbError && (
-            <div
-              role="alert"
-              className="border-b border-rose-300 bg-rose-50 px-4 py-2.5 text-xs text-rose-900 sm:px-6"
-            >
-              <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
-                  <span className="font-medium">{dbError}</span>
+        {!legalRoute && !isAuthRoute && (
+          <WelcomeLandingView onNavigate={navigateTo} />
+        )}
+        {isAuthRoute && (
+          <div
+            className={legalRoute ? 'hidden' : undefined}
+            aria-hidden={Boolean(legalRoute)}
+          >
+            {dbError && (
+              <div
+                role="alert"
+                className="border-b border-rose-300 bg-rose-50 px-4 py-2.5 text-xs text-rose-900 sm:px-6"
+              >
+                <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+                    <span className="font-medium">{dbError}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDbError(null)}
+                    aria-label="Dismiss error"
+                    className="inline-flex shrink-0 items-center justify-center rounded p-1 text-rose-700 hover:bg-rose-100"
+                  >
+                    <X className="h-4 w-4 shrink-0" />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setDbError(null)}
-                  aria-label="Dismiss error"
-                  className="inline-flex shrink-0 items-center justify-center rounded p-1 text-rose-700 hover:bg-rose-100"
-                >
-                  <X className="h-4 w-4 shrink-0" />
-                </button>
               </div>
-            </div>
-          )}
-          <AuthLandingView
-            key={preferredAuthTab}
-            defaultTab={preferredAuthTab}
-            suspendedMessage={suspendedMessage}
-            onClearSuspendedMessage={() => setSuspendedMessage(null)}
-            onSignUp={handleSignUp}
-            onLogIn={handleLogIn}
-            onRequestPasswordReset={handleRequestPasswordReset}
-            onAuthenticated={handleAuthenticated}
-            onNavigateLegal={navigateTo}
-          />
-        </div>
+            )}
+            <AuthLandingView
+              key={authDefaultTab}
+              defaultTab={authDefaultTab}
+              suspendedMessage={suspendedMessage}
+              onClearSuspendedMessage={() => setSuspendedMessage(null)}
+              onSignUp={handleSignUp}
+              onLogIn={handleLogIn}
+              onRequestPasswordReset={handleRequestPasswordReset}
+              onAuthenticated={handleAuthenticated}
+              onNavigateLegal={navigateTo}
+              onNavigateHome={() => navigateTo('/')}
+            />
+          </div>
+        )}
       </>
     );
   }
