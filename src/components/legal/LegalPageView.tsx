@@ -6,7 +6,6 @@ import {
   TERMS_VERSION,
 } from '../../types/auth';
 import { BrandMark } from '../BrandMark';
-import { ThemeToggle } from '../ThemeToggle';
 
 export type LegalRoute = 'terms' | 'privacy' | 'refund';
 export type LegalPath = '/' | '/terms' | '/privacy' | '/refund';
@@ -618,7 +617,6 @@ export function LegalPageView({ route, onNavigate }: LegalPageViewProps) {
                 <Mail className="h-4 w-4 shrink-0" />
                 <span>support@planadeckstudio.com</span>
               </a>
-              <ThemeToggle compact />
               <a
                 href="/"
                 onClick={(e) => handleLinkClick(e, '/')}
