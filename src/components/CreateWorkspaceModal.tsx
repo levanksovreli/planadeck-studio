@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Columns3, Compass, Layers, ListChecks, Sparkles } from 'lucide-react';
+import { Columns3, Compass, Sparkles } from 'lucide-react';
 import { BoardKind, TrackType } from '../types/models';
 import {
   BOARD_TEMPLATES,
   BoardTemplateId,
   getTemplatesForTrack,
+  normalizeTicketKeyPrefix,
+  suggestTicketKeyPrefix,
 } from '../utils/templates';
 import { Modal } from './Modal';
 
@@ -15,50 +17,28 @@ interface CreateWorkspaceModalProps {
   onCreate: (
     name: string,
     kind: BoardKind,
-    templateId: BoardTemplateId
+    templateId: BoardTemplateId,
+    ticketKeyPrefix?: string
   ) => void;
 }
 
-interface BoardOption {
-  kind: BoardKind;
+const TRACK_CARDS: Array<{
   track: TrackType;
   title: string;
-  description: string;
+  subtitle: string;
   icon: React.ComponentType<{ className?: string }>;
-}
-
-const BOARD_OPTIONS: BoardOption[] = [
+}> = [
   {
-    kind: 'kanban',
     track: 'project_management',
-    title: 'Minimal Kanban',
-    description:
-      'Customizable columns, tickets with types & priorities, list view, simple analytics, and CSV export.',
+    title: 'Project Management',
+    subtitle: 'Kanban boards & Scrum sprints for shipping tasks.',
     icon: Columns3,
   },
   {
-    kind: 'scrum',
-    track: 'project_management',
-    title: 'Scrum Board',
-    description:
-      'Prioritized backlog with story points, sprint planning, active sprint status board, and completion summary.',
-    icon: ListChecks,
-  },
-  {
-    kind: 'discovery',
     track: 'product_management',
-    title: 'Discovery',
-    description:
-      'Organize problems & opportunities, user insights/evidence, validation status, and clear next steps.',
+    title: 'Product Management',
+    subtitle: 'Product Discovery & roadmaps for validating ideas.',
     icon: Compass,
-  },
-  {
-    kind: 'custom_product',
-    track: 'product_management',
-    title: 'Custom Product Board',
-    description:
-      'Create your own product workflow with customizable stages, custom tags, and custom fields.',
-    icon: Layers,
   },
 ];
 
@@ -75,43 +55,61 @@ export function CreateWorkspaceModal({
   const [selectedTemplate, setSelectedTemplate] =
     useState<BoardTemplateId>('blank');
   const [name, setName] = useState('');
+  const [ticketKey, setTicketKey] = useState('KAN');
+  const [ticketKeyEdited, setTicketKeyEdited] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (!open) return;
-    if (initialKind) {
-      const option = BOARD_OPTIONS.find((o) => o.kind === initialKind);
-      if (option) {
-        setSelectedTrack(option.track);
-        setSelectedKind(option.kind);
-      }
-    } else {
-      setSelectedTrack('project_management');
-      setSelectedKind('kanban');
+    let nextTrack: TrackType = 'project_management';
+    let nextKind: BoardKind = 'kanban';
+    if (initialKind === 'scrum') {
+      nextTrack = 'project_management';
+      nextKind = 'scrum';
+    } else if (initialKind === 'discovery' || initialKind === 'custom_product') {
+      nextTrack = 'product_management';
+      nextKind = initialKind;
     }
+    setSelectedTrack(nextTrack);
+    setSelectedKind(nextKind);
     setSelectedTemplate('blank');
     setName('');
+    setTicketKey(nextKind === 'scrum' ? 'SCR' : nextTrack === 'product_management' ? 'PRD' : 'KAN');
+    setTicketKeyEdited(false);
     setError('');
   }, [open, initialKind]);
 
-  const trackOptions = BOARD_OPTIONS.filter((o) => o.track === selectedTrack);
   const trackTemplates = getTemplatesForTrack(selectedTrack);
+  const defaultPrefixForState =
+    selectedKind === 'scrum'
+      ? 'SCR'
+      : selectedTrack === 'product_management'
+        ? 'PRD'
+        : 'KAN';
 
   const handleTrackSwitch = (track: TrackType) => {
+    if (track === selectedTrack) return;
     setSelectedTrack(track);
-    const first = BOARD_OPTIONS.find((o) => o.track === track);
-    if (first) {
-      setSelectedKind(first.kind);
-    }
+    const nextKind: BoardKind =
+      track === 'project_management' ? 'kanban' : 'discovery';
+    setSelectedKind(nextKind);
+
     const matchingTemplate = BOARD_TEMPLATES.find(
       (t) => t.id === selectedTemplate
     );
     if (matchingTemplate && matchingTemplate.track !== track) {
       setSelectedTemplate('blank');
     }
+
+    if (!ticketKeyEdited) {
+      const nextFallback = track === 'product_management' ? 'PRD' : 'KAN';
+      setTicketKey(
+        name.trim() ? suggestTicketKeyPrefix(name, nextFallback) : nextFallback
+      );
+    }
   };
 
-  const handleKindSelect = (kind: BoardKind) => {
+  const handleProjectWorkflowChange = (kind: 'kanban' | 'scrum') => {
     setSelectedKind(kind);
     const matchingTemplate = BOARD_TEMPLATES.find(
       (t) => t.id === selectedTemplate
@@ -119,14 +117,24 @@ export function CreateWorkspaceModal({
     if (matchingTemplate && matchingTemplate.kind !== kind) {
       setSelectedTemplate('blank');
     }
+    if (!ticketKeyEdited && !name.trim()) {
+      setTicketKey(kind === 'scrum' ? 'SCR' : 'KAN');
+    }
+  };
+
+  const handleNameChange = (value: string) => {
+    setName(value);
+    if (error) setError('');
+    if (!ticketKeyEdited) {
+      setTicketKey(suggestTicketKeyPrefix(value, defaultPrefixForState));
+    }
   };
 
   const handleTemplateSelect = (templateId: BoardTemplateId) => {
     setSelectedTemplate(templateId);
     if (templateId !== 'blank') {
       const tpl = BOARD_TEMPLATES.find((t) => t.id === templateId);
-      if (tpl) {
-        setSelectedTrack(tpl.track);
+      if (tpl && tpl.track === selectedTrack) {
         setSelectedKind(tpl.kind);
       }
     }
@@ -136,173 +144,224 @@ export function CreateWorkspaceModal({
     event.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) {
-      setError('Please enter a name for your studio.');
+      setError('Please enter a board name.');
       return;
     }
-    onCreate(trimmed, selectedKind, selectedTemplate);
+    const cleanKey =
+      normalizeTicketKeyPrefix(ticketKey) || defaultPrefixForState;
+    onCreate(trimmed, selectedKind, selectedTemplate, cleanKey);
     onClose();
   };
 
-  const activeTemplateMeta = BOARD_TEMPLATES.find(
-    (t) => t.id === selectedTemplate
-  );
+  const activeTemplateMeta =
+    selectedTemplate === 'blank'
+      ? null
+      : (BOARD_TEMPLATES.find((t) => t.id === selectedTemplate) ?? null);
 
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title="Create Studio"
-      description="Choose a track and board type. New boards start blank by default, or opt into a starter template."
-      maxWidthClass="max-w-xl"
+      title="New Board"
+      description="Pick a track, name your board, and start building."
+      maxWidthClass="max-w-lg"
     >
-      <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-        {/* Track Selector */}
-        <div>
-          <label className="block text-sm font-medium text-slate-800 dark:text-slate-200">
-            1. Choose Track
-          </label>
-          <div
-            className="mt-2 grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800"
-            role="tablist"
-            aria-label="Studio track"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={selectedTrack === 'project_management'}
-              onClick={() => handleTrackSwitch('project_management')}
-              className={`rounded-md px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
-                selectedTrack === 'project_management'
-                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-              }`}
-            >
-              Project Management
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={selectedTrack === 'product_management'}
-              onClick={() => handleTrackSwitch('product_management')}
-              className={`rounded-md px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
-                selectedTrack === 'product_management'
-                  ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-              }`}
-            >
-              Product Management
-            </button>
-          </div>
-        </div>
-
-        {/* Board Option Selector (Exactly 2 per track) */}
-        <div>
-          <span className="block text-sm font-medium text-slate-800 dark:text-slate-200">
-            2. Choose Board Type
-          </span>
-          <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {trackOptions.map((option) => {
-              const Icon = option.icon;
-              const isSelected = selectedKind === option.kind;
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        {/* 1. 2-Track Selection */}
+        <div className="space-y-2.5">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {TRACK_CARDS.map((card) => {
+              const Icon = card.icon;
+              const isSelected = selectedTrack === card.track;
               return (
                 <button
-                  key={option.kind}
+                  key={card.track}
                   type="button"
-                  onClick={() => handleKindSelect(option.kind)}
+                  onClick={() => handleTrackSwitch(card.track)}
                   aria-pressed={isSelected}
-                  className={`flex flex-col items-start rounded-xl border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-slate-900 dark:focus-visible:outline-slate-200 ${
+                  className={`flex flex-col items-start rounded-xl border p-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-slate-900 dark:focus-visible:outline-slate-200 ${
                     isSelected
-                      ? 'border-slate-900 bg-slate-50/80 dark:border-slate-300 dark:bg-slate-800/80'
+                      ? 'border-slate-900 bg-slate-50/90 dark:border-slate-200 dark:bg-slate-800/80'
                       : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-slate-600'
                   }`}
                 >
                   <div className="flex w-full items-center justify-between gap-2">
-                    <Icon
-                      className={`h-4 w-4 shrink-0 ${
-                        isSelected
-                          ? 'text-slate-900 dark:text-white'
-                          : 'text-slate-400 dark:text-slate-500'
-                      }`}
-                    />
-                    <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
-                      {isSelected ? 'Selected' : ''}
+                    <span className="inline-flex items-center gap-2 font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${
+                          isSelected
+                            ? 'text-slate-900 dark:text-white'
+                            : 'text-slate-400 dark:text-slate-500'
+                        }`}
+                      />
+                      <span>{card.title}</span>
                     </span>
                   </div>
-                  <div className="mt-3 font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
-                    {option.title}
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                    {option.description}
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                    {card.subtitle}
                   </p>
                 </button>
               );
             })}
           </div>
+
+          {/* Workflow style toggle revealed only for Project Management */}
+          {selectedTrack === 'project_management' && (
+            <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/60 px-3 py-2 dark:border-slate-800 dark:bg-slate-900/60">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                Workflow style
+              </span>
+              <div
+                role="radiogroup"
+                aria-label="Project workflow style"
+                className="inline-flex rounded-lg bg-slate-200/70 p-0.5 dark:bg-slate-800"
+              >
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={selectedKind === 'kanban'}
+                  onClick={() => handleProjectWorkflowChange('kanban')}
+                  className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                    selectedKind === 'kanban'
+                      ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  }`}
+                >
+                  Kanban
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={selectedKind === 'scrum'}
+                  onClick={() => handleProjectWorkflowChange('scrum')}
+                  className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                    selectedKind === 'scrum'
+                      ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                  }`}
+                >
+                  Scrum
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Optional Starter Template Selector */}
-        <div>
-          <label
-            htmlFor="workspace-template-select"
-            className="flex items-center gap-1.5 text-sm font-medium text-slate-800 dark:text-slate-200"
+        {/* 2. Board Name & Inline Ticket Key */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+          <div className="sm:col-span-8">
+            <label
+              htmlFor="workspace-name-input"
+              className="block text-xs font-medium text-slate-700 dark:text-slate-200"
+            >
+              Board Name
+            </label>
+            <input
+              id="workspace-name-input"
+              type="text"
+              value={name}
+              onChange={(e) => handleNameChange(e.target.value)}
+              placeholder={
+                selectedTrack === 'project_management'
+                  ? 'e.g., Website Launch'
+                  : 'e.g., Q4 Product Discovery'
+              }
+              autoFocus
+              className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-slate-400/20 ${
+                error
+                  ? 'border-rose-400 focus:border-rose-500 dark:border-rose-500'
+                  : 'border-slate-200 focus:border-slate-900 dark:border-slate-700 dark:focus:border-slate-400'
+              }`}
+            />
+          </div>
+
+          <div className="sm:col-span-4">
+            <label
+              htmlFor="workspace-key-input"
+              className="block text-xs font-medium text-slate-700 dark:text-slate-200"
+            >
+              Ticket Key
+            </label>
+            <input
+              id="workspace-key-input"
+              type="text"
+              maxLength={4}
+              value={ticketKey}
+              onChange={(e) => {
+                setTicketKeyEdited(true);
+                setTicketKey(normalizeTicketKeyPrefix(e.target.value));
+              }}
+              placeholder="KAN"
+              aria-label="Ticket key prefix"
+              className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-sm font-medium uppercase text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400 dark:focus:ring-slate-400/20"
+            />
+          </div>
+        </div>
+
+        {error && (
+          <p
+            className="-mt-2 text-xs font-medium text-rose-600 dark:text-rose-400"
+            role="alert"
           >
-            <Sparkles className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
-            <span>Start with a template (optional)</span>
-          </label>
-          <select
-            id="workspace-template-select"
-            value={selectedTemplate}
-            onChange={(e) =>
-              handleTemplateSelect(e.target.value as BoardTemplateId)
-            }
-            className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400 dark:focus:ring-slate-400/20"
+            {error}
+          </p>
+        )}
+
+        {/* 3. Optional: Start from a template (Pills filtered strictly by track) */}
+        <div className="space-y-2">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
+            <span>Optional: Start from a template</span>
+          </div>
+
+          <div
+            role="radiogroup"
+            aria-label="Board starter templates"
+            className="flex flex-wrap gap-1.5"
           >
-            <option value="blank">Blank board (default — zero sample items)</option>
-            {trackTemplates.map((tpl) => (
-              <option key={tpl.id} value={tpl.id}>
-                {tpl.label}
-              </option>
-            ))}
-          </select>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={selectedTemplate === 'blank'}
+              onClick={() => handleTemplateSelect('blank')}
+              className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                selectedTemplate === 'blank'
+                  ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
+                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white'
+              }`}
+            >
+              Start Blank
+            </button>
+
+            {trackTemplates.map((tpl) => {
+              const isSelected = selectedTemplate === tpl.id;
+              return (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  onClick={() => handleTemplateSelect(tpl.id)}
+                  className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                    isSelected
+                      ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
+                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white'
+                  }`}
+                >
+                  {tpl.label}
+                </button>
+              );
+            })}
+          </div>
+
           {activeTemplateMeta && (
-            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-              {activeTemplateMeta.description}
+            <p className="truncate rounded-lg border border-slate-200/80 bg-slate-50/70 px-3 py-1.5 text-[11px] font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-300">
+              Columns: {activeTemplateMeta.columns.join(' → ')}
             </p>
           )}
         </div>
 
-        {/* Workspace Name */}
-        <div>
-          <label
-            htmlFor="workspace-name-input"
-            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
-          >
-            3. Studio Name
-          </label>
-          <input
-            id="workspace-name-input"
-            type="text"
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-              if (error) setError('');
-            }}
-            placeholder="e.g., Website Launch, Mobile App v1, User Research"
-            autoFocus
-            className={`mt-2 w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-slate-400/20 ${
-              error
-                ? 'border-rose-400 focus:border-rose-500'
-                : 'border-slate-200 focus:border-slate-900 dark:border-slate-700 dark:focus:border-slate-400'
-            }`}
-          />
-          {error && (
-            <p className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400" role="alert">
-              {error}
-            </p>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-3.5 dark:border-slate-800">
           <button
             type="button"
             onClick={onClose}
@@ -314,7 +373,7 @@ export function CreateWorkspaceModal({
             type="submit"
             className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
           >
-            Create Studio
+            Create Board
           </button>
         </div>
       </form>

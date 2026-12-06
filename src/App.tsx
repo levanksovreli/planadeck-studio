@@ -621,13 +621,19 @@ export default function App() {
   const handleCreateWorkspace = (
     name: string,
     kind: BoardKind,
-    templateId: BoardTemplateId = 'blank'
+    templateId: BoardTemplateId = 'blank',
+    ticketKeyPrefix?: string
   ) => {
     if (!requireActivePlan()) return;
     const workspace =
       templateId !== 'blank'
-        ? createWorkspaceFromTemplate(name, templateId)
-        : createEmptyWorkspace(name, kind);
+        ? createWorkspaceFromTemplate(
+            name,
+            templateId,
+            new Date(),
+            ticketKeyPrefix
+          )
+        : createEmptyWorkspace(name, kind, new Date(), ticketKeyPrefix);
     writeRememberedBoardId(session.user.id, workspace.id);
     setState((prev) => ({
       ...prev,

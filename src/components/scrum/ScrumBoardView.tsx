@@ -449,9 +449,10 @@ export function ScrumBoardView({
         };
       }
       const nextNum = prev.nextItemNumber;
+      const prefix = prev.ticketKeyPrefix || 'SCR';
       const newItem: ScrumItem = {
         id: createId('scr'),
-        itemKey: `SCR-${nextNum}`,
+        itemKey: `${prefix}-${nextNum}`,
         title: values.title,
         description: values.description,
         itemType: values.itemType,
@@ -487,9 +488,10 @@ export function ScrumBoardView({
     const nowIso = new Date().toISOString();
     onUpdateData((prev) => {
       const nextNum = prev.nextItemNumber;
+      const prefix = prev.ticketKeyPrefix || 'SCR';
       const newItem: ScrumItem = {
         id: createId('scr'),
-        itemKey: `SCR-${nextNum}`,
+        itemKey: `${prefix}-${nextNum}`,
         title: trimmed,
         description: '',
         itemType: prev.itemTypes[0] ?? 'Story',

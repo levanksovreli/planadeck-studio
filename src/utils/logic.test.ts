@@ -36,6 +36,7 @@ import { createEmptyAppState, createEmptyWorkspace } from '../storage/repository
 import {
   createWorkspaceFromTemplate,
   getTemplatesForTrack,
+  suggestTicketKeyPrefix,
 } from './templates';
 
 test('initial app state starts empty while newly created boards include customizable default structure with zero fake items', () => {
@@ -394,51 +395,73 @@ test('Scrum sprint completion summarizes progress and returns unfinished items t
   assert.equal(returnedItem?.status, 'To Do');
 });
 
-test('opt-in starter templates populate realistic items while default boards stay blank', () => {
+test('track-filtered templates configure columns and types only with zero sample tickets', () => {
   const now = new Date('2026-12-05T10:00:00.000Z');
 
-  const kanbanLaunch = createWorkspaceFromTemplate(
-    'App Launch',
-    'kanban_launch',
-    now
-  );
-  assert.equal(kanbanLaunch.kind, 'kanban');
-  assert.equal(kanbanLaunch.data.columns.length, 4);
-  assert.equal(kanbanLaunch.data.tickets.length, 4);
+  assert.equal(suggestTicketKeyPrefix('Website Launch'), 'WEB');
+  assert.equal(suggestTicketKeyPrefix('Mobile App v1'), 'MAV');
+  assert.equal(suggestTicketKeyPrefix('Marketing'), 'MARK');
+  assert.equal(suggestTicketKeyPrefix('   ', 'KAN'), 'KAN');
 
-  const scrumSprint = createWorkspaceFromTemplate(
-    'Feature Sprint',
-    'scrum_sprint',
-    now
+  const swSprint = createWorkspaceFromTemplate(
+    'App Launch',
+    'pm_software_sprint',
+    now,
+    'APP'
   );
-  assert.equal(scrumSprint.kind, 'scrum');
-  assert.equal(scrumSprint.data.sprints[0].status, 'active');
-  assert.ok(scrumSprint.data.items.some((i) => i.sprintId !== null));
-  assert.ok(scrumSprint.data.items.some((i) => i.sprintId === null));
+  assert.equal(swSprint.kind, 'kanban');
+  if (swSprint.kind === 'kanban') {
+    assert.deepEqual(
+      swSprint.data.columns.map((c) => c.name),
+      ['Backlog', 'In Progress', 'Review', 'Done']
+    );
+    assert.equal(swSprint.data.tickets.length, 0);
+    assert.equal(swSprint.data.ticketKeyPrefix, 'APP');
+  }
+
+  const scrumAgile = createWorkspaceFromTemplate(
+    'Feature Sprint',
+    'pm_scrum_agile',
+    now,
+    'FEAT'
+  );
+  assert.equal(scrumAgile.kind, 'scrum');
+  if (scrumAgile.kind === 'scrum') {
+    assert.equal(scrumAgile.data.items.length, 0);
+    assert.equal(scrumAgile.data.ticketKeyPrefix, 'FEAT');
+  }
 
   const discoveryVal = createWorkspaceFromTemplate(
     'Feature Validation',
-    'discovery_validation',
+    'prod_discovery',
     now
   );
   assert.equal(discoveryVal.kind, 'discovery');
-  assert.equal(discoveryVal.data.items.length, 3);
+  if (discoveryVal.kind === 'discovery') {
+    assert.equal(discoveryVal.data.items.length, 0);
+  }
 
   const projectTemplates = getTemplatesForTrack('project_management');
-  assert.ok(projectTemplates.length > 0);
+  assert.ok(projectTemplates.length > 0 && projectTemplates.length <= 4);
   assert.ok(projectTemplates.every((t) => t.track === 'project_management'));
 
   const productTemplates = getTemplatesForTrack('product_management');
-  assert.ok(productTemplates.length > 0);
+  assert.ok(productTemplates.length > 0 && productTemplates.length <= 4);
   assert.ok(productTemplates.every((t) => t.track === 'product_management'));
 
   const customRoadmap = createWorkspaceFromTemplate(
     'Product Roadmap',
-    'custom_roadmap',
+    'prod_roadmap',
     now
   );
   assert.equal(customRoadmap.kind, 'custom_product');
-  assert.equal(customRoadmap.data.items.length, 3);
+  if (customRoadmap.kind === 'custom_product') {
+    assert.equal(customRoadmap.data.items.length, 0);
+    assert.deepEqual(
+      customRoadmap.data.stages.map((s) => s.name),
+      ['Ideas', 'Now', 'Next', 'Later']
+    );
+  }
 });
 
 test('CSV export includes Attachments summary for Kanban and Scrum items while staying backward-compatible', () => {

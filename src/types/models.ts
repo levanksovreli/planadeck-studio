@@ -208,6 +208,8 @@ export interface KanbanBoardData {
   tickets: KanbanTicket[];
   /** Built-in types plus any user-added custom ticket types */
   ticketTypes: string[];
+  /** Optional 2-4 char uppercase prefix for ticket keys (defaults to 'KAN') */
+  ticketKeyPrefix?: string;
   nextTicketNumber: number;
   customFields?: CustomFieldDefinition[];
   analyticsLayout?: AnalyticsCardConfig[];
@@ -283,6 +285,8 @@ export interface ScrumBoardData {
   statuses?: string[];
   /** Optional WIP limits keyed by status name */
   statusWipLimits?: Record<string, number | null>;
+  /** Optional 2-4 char uppercase prefix for item keys (defaults to 'SCR') */
+  ticketKeyPrefix?: string;
   nextItemNumber: number;
   customFields?: CustomFieldDefinition[];
   analyticsLayout?: AnalyticsCardConfig[];

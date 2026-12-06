@@ -148,11 +148,13 @@ export function createId(_prefix?: string): string {
 export function createEmptyWorkspace(
   name: string,
   kind: BoardKind,
-  now: Date = new Date()
+  now: Date = new Date(),
+  ticketKeyPrefix?: string
 ): Workspace {
   const iso = now.toISOString();
   const trimmed = name.trim();
   const id = createId('ws');
+  const cleanPrefix = ticketKeyPrefix?.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
 
   switch (kind) {
     case 'kanban':
@@ -172,6 +174,7 @@ export function createEmptyWorkspace(
           ],
           tickets: [],
           ticketTypes: [...DEFAULT_TICKET_TYPES],
+          ...(cleanPrefix ? { ticketKeyPrefix: cleanPrefix } : {}),
           nextTicketNumber: 1,
         },
       };
@@ -201,6 +204,7 @@ export function createEmptyWorkspace(
           ],
           statuses: [...SCRUM_STATUSES],
           itemTypes: ['Story', 'Task', 'Bug', 'Improvement'],
+          ...(cleanPrefix ? { ticketKeyPrefix: cleanPrefix } : {}),
           nextItemNumber: 1,
         },
       };

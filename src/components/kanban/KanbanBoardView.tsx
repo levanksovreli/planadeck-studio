@@ -371,9 +371,10 @@ export function KanbanBoardView({
       const colTicketCount = prev.tickets.filter(
         (t) => t.columnId === values.columnId
       ).length;
+      const prefix = prev.ticketKeyPrefix || 'KAN';
       const created: KanbanTicket = {
         id: createId('tkt'),
-        ticketKey: `KAN-${nextNum}`,
+        ticketKey: `${prefix}-${nextNum}`,
         columnId: values.columnId,
         title: values.title,
         description: values.description,
@@ -408,9 +409,10 @@ export function KanbanBoardView({
       const colTicketCount = prev.tickets.filter(
         (t) => t.columnId === columnId
       ).length;
+      const prefix = prev.ticketKeyPrefix || 'KAN';
       const created: KanbanTicket = {
         id: createId('tkt'),
-        ticketKey: `KAN-${nextNum}`,
+        ticketKey: `${prefix}-${nextNum}`,
         columnId,
         title: trimmed,
         description: '',

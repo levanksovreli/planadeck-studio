@@ -1,9 +1,5 @@
 import {
   BoardKind,
-  CustomProductBoardData,
-  DiscoveryBoardData,
-  KanbanBoardData,
-  ScrumBoardData,
   TrackType,
   Workspace,
 } from '../types/models';
@@ -11,10 +7,14 @@ import { createEmptyWorkspace, createId } from '../storage/repository';
 
 export type BoardTemplateId =
   | 'blank'
-  | 'kanban_launch'
-  | 'scrum_sprint'
-  | 'discovery_validation'
-  | 'custom_roadmap';
+  | 'pm_software_sprint'
+  | 'pm_kanban_flow'
+  | 'pm_bug_tracker'
+  | 'pm_scrum_agile'
+  | 'prod_discovery'
+  | 'prod_roadmap'
+  | 'prod_research'
+  | 'prod_gtm';
 
 export interface BoardTemplateOption {
   id: Exclude<BoardTemplateId, 'blank'>;
@@ -22,36 +22,82 @@ export interface BoardTemplateOption {
   track: TrackType;
   label: string;
   description: string;
+  columns: string[];
+  ticketTypes: string[];
 }
 
 export const BOARD_TEMPLATES: BoardTemplateOption[] = [
   {
-    id: 'kanban_launch',
+    id: 'pm_software_sprint',
     kind: 'kanban',
     track: 'project_management',
-    label: 'Kanban — Website / App Launch',
-    description: 'Standard columns with 4 realistic launch tasks.',
+    label: 'Software Sprint',
+    description: 'Standard engineering workflow with review stage.',
+    columns: ['Backlog', 'In Progress', 'Review', 'Done'],
+    ticketTypes: ['Task', 'Bug', 'Feature', 'Improvement'],
   },
   {
-    id: 'scrum_sprint',
+    id: 'pm_kanban_flow',
+    kind: 'kanban',
+    track: 'project_management',
+    label: 'Kanban Task Flow',
+    description: 'Minimal three-column flow for day-to-day execution.',
+    columns: ['To Do', 'Doing', 'Done'],
+    ticketTypes: ['Task', 'Chore', 'Spike'],
+  },
+  {
+    id: 'pm_bug_tracker',
+    kind: 'kanban',
+    track: 'project_management',
+    label: 'Bug & Issue Tracker',
+    description: 'Triage, investigation, fix, and verification pipeline.',
+    columns: ['Triage', 'Investigating', 'Fixing', 'Verified'],
+    ticketTypes: ['Bug', 'Regression', 'Hotfix', 'Task'],
+  },
+  {
+    id: 'pm_scrum_agile',
     kind: 'scrum',
     track: 'project_management',
-    label: 'Scrum — 2-Week Feature Sprint',
-    description: 'Active 2-week sprint with starter tasks and backlog items.',
+    label: 'Scrum Agile Sprint',
+    description: 'Sprint backlog and status columns for iterative delivery.',
+    columns: ['To Do', 'In Progress', 'In Review', 'Done'],
+    ticketTypes: ['Story', 'Task', 'Bug', 'Spike'],
   },
   {
-    id: 'discovery_validation',
+    id: 'prod_discovery',
     kind: 'discovery',
     track: 'product_management',
-    label: 'Product Discovery — New Feature Validation',
-    description: 'Initial problem, hypothesis, and user-interview cards.',
+    label: 'Product Discovery',
+    description: 'Capture opportunities, hypotheses, and validation status.',
+    columns: ['New', 'Exploring', 'Validated', 'Parked'],
+    ticketTypes: ['Opportunity', 'Hypothesis', 'Insight'],
   },
   {
-    id: 'custom_roadmap',
+    id: 'prod_roadmap',
     kind: 'custom_product',
     track: 'product_management',
-    label: 'Custom Board — Feature Roadmap & GTM',
-    description: 'Now / Next / Later product roadmap with sample launch initiatives.',
+    label: 'Feature Roadmap',
+    description: 'Horizon-based product planning across Ideas, Now, Next, Later.',
+    columns: ['Ideas', 'Now', 'Next', 'Later'],
+    ticketTypes: ['Core', 'Growth', 'UX'],
+  },
+  {
+    id: 'prod_research',
+    kind: 'discovery',
+    track: 'product_management',
+    label: 'User Research',
+    description: 'Track customer interviews, synthesis, and actionable findings.',
+    columns: ['To Interview', 'Synthesizing', 'Actionable', 'Archived'],
+    ticketTypes: ['Interview', 'Survey', 'Usability'],
+  },
+  {
+    id: 'prod_gtm',
+    kind: 'custom_product',
+    track: 'product_management',
+    label: 'Go-to-Market Launch',
+    description: 'Coordinate messaging, launch assets, rollout, and metrics.',
+    columns: ['Messaging', 'Assets Ready', 'Launched', 'Measured'],
+    ticketTypes: ['Launch', 'Enablement', 'Campaign'],
   },
 ];
 
@@ -59,302 +105,111 @@ export function getTemplatesForTrack(track: TrackType): BoardTemplateOption[] {
   return BOARD_TEMPLATES.filter((tpl) => tpl.track === track);
 }
 
-function addDaysIsoDate(base: Date, days: number): string {
-  const next = new Date(base.getTime());
-  next.setDate(next.getDate() + days);
-  const year = next.getFullYear();
-  const month = String(next.getMonth() + 1).padStart(2, '0');
-  const day = String(next.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+export function normalizeTicketKeyPrefix(raw: string): string {
+  return raw
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, 4);
 }
 
+/**
+ * Generates a clean 3-4 character uppercase ticket key prefix from a board name.
+ */
+export function suggestTicketKeyPrefix(
+  boardName: string,
+  fallback = 'KAN'
+): string {
+  const words = boardName
+    .replace(/[^a-zA-Z0-9\s]/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  if (words.length === 0) return fallback;
+
+  if (words.length === 1) {
+    const clean = normalizeTicketKeyPrefix(words[0]);
+    if (clean.length >= 3) return clean.slice(0, 4);
+    return (clean + fallback).slice(0, 3);
+  }
+
+  const initials = words.map((w) => w[0]).join('');
+  if (initials.length >= 3) {
+    return normalizeTicketKeyPrefix(initials);
+  }
+
+  const joined = normalizeTicketKeyPrefix(words.join(''));
+  return joined.slice(0, 3) || fallback;
+}
+
+/**
+ * Creates a workspace from a template by pre-configuring columns and ticket types only,
+ * with zero sample/dummy tickets.
+ */
 export function createWorkspaceFromTemplate(
   name: string,
   templateId: Exclude<BoardTemplateId, 'blank'>,
-  now: Date = new Date()
+  now: Date = new Date(),
+  ticketKeyPrefix?: string
 ): Workspace {
-  const iso = now.toISOString();
-
-  if (templateId === 'kanban_launch') {
-    const base = createEmptyWorkspace(name, 'kanban', now);
-    if (base.kind !== 'kanban') return base;
-
-    const [todoCol, inProgressCol, reviewCol, doneCol] = base.data.columns;
-    const data: KanbanBoardData = {
-      ...base.data,
-      nextTicketNumber: 5,
-      tickets: [
-        {
-          id: createId('tkt'),
-          ticketKey: 'KAN-1',
-          columnId: doneCol?.id ?? base.data.columns[0].id,
-          title: 'Finalize landing page copy & pricing FAQ',
-          description:
-            'Confirm headline messaging, feature list, and lifetime pricing FAQ before launch.',
-          ticketType: 'Task',
-          priority: 'Medium',
-          dueDate: addDaysIsoDate(now, 0),
-          notes: 'Reviewed with design.',
-          order: 0,
-          createdAt: iso,
-          updatedAt: iso,
-        },
-        {
-          id: createId('tkt'),
-          ticketKey: 'KAN-2',
-          columnId: reviewCol?.id ?? base.data.columns[0].id,
-          title: 'Run end-to-end onboarding & checkout QA',
-          description:
-            'Verify signup, trial countdown, CSV export, and mobile responsive views across Safari and Chrome.',
-          ticketType: 'Improvement',
-          priority: 'High',
-          dueDate: addDaysIsoDate(now, 2),
-          notes: '',
-          order: 0,
-          createdAt: iso,
-          updatedAt: iso,
-        },
-        {
-          id: createId('tkt'),
-          ticketKey: 'KAN-3',
-          columnId: inProgressCol?.id ?? base.data.columns[0].id,
-          title: 'Configure production DNS, SSL & analytics',
-          description:
-            'Point custom domain, verify HTTPS certificate, and confirm error logging.',
-          ticketType: 'Task',
-          priority: 'High',
-          dueDate: addDaysIsoDate(now, 3),
-          notes: '',
-          order: 0,
-          createdAt: iso,
-          updatedAt: iso,
-        },
-        {
-          id: createId('tkt'),
-          ticketKey: 'KAN-4',
-          columnId: todoCol?.id ?? base.data.columns[0].id,
-          title: 'Publish launch announcement & changelog',
-          description:
-            'Share release notes with early-access waitlist and post product walkthrough.',
-          ticketType: 'Feature',
-          priority: 'Low',
-          dueDate: addDaysIsoDate(now, 5),
-          notes: '',
-          order: 0,
-          createdAt: iso,
-          updatedAt: iso,
-        },
-      ],
-    };
-
-    return { ...base, data };
+  const tpl = BOARD_TEMPLATES.find((t) => t.id === templateId);
+  if (!tpl) {
+    return createEmptyWorkspace(name, 'kanban', now, ticketKeyPrefix);
   }
 
-  if (templateId === 'scrum_sprint') {
-    const base = createEmptyWorkspace(name, 'scrum', now);
-    if (base.kind !== 'scrum') return base;
+  const base = createEmptyWorkspace(name, tpl.kind, now, ticketKeyPrefix);
 
-    const activeSprintId = base.data.sprints[0]?.id ?? createId('spr');
-    const startDate = addDaysIsoDate(now, 0);
-    const endDate = addDaysIsoDate(now, 14);
-
-    const data: ScrumBoardData = {
-      ...base.data,
-      sprints: [
-        {
-          id: activeSprintId,
-          name: 'Sprint 1 — Core Feature Delivery',
-          goal: 'Ship self-serve studio onboarding and CSV export polish.',
-          startDate,
-          endDate,
-          status: 'active',
-          createdAt: iso,
-          startedAt: iso,
-          completedAt: null,
-          summary: null,
-        },
-      ],
-      nextItemNumber: 6,
-      items: [
-        {
-          id: createId('scr'),
-          itemKey: 'SCR-1',
-          title: 'Add keyboard-accessible filter controls to board header',
-          itemType: 'Story',
-          storyPoints: 3,
-          priority: 'High',
-          dueDate: addDaysIsoDate(now, 4),
-          notes: 'Include priority, type, and overdue filters.',
-          sprintId: activeSprintId,
-          status: 'In Progress',
-          createdAt: iso,
-          updatedAt: iso,
-        },
-        {
-          id: createId('scr'),
-          itemKey: 'SCR-2',
-          title: 'Include due dates in CSV export',
-          itemType: 'Task',
-          storyPoints: 2,
-          priority: 'Medium',
-          dueDate: addDaysIsoDate(now, 6),
-          notes: '',
-          sprintId: activeSprintId,
-          status: 'To Do',
-          createdAt: iso,
-          updatedAt: iso,
-        },
-        {
-          id: createId('scr'),
-          itemKey: 'SCR-3',
-          title: 'Fix mobile modal scroll lock on iOS Safari',
-          itemType: 'Bug',
-          storyPoints: 3,
-          priority: 'High',
-          dueDate: addDaysIsoDate(now, 3),
-          notes: '',
-          sprintId: activeSprintId,
-          status: 'To Do',
-          createdAt: iso,
-          updatedAt: iso,
-        },
-        {
-          id: createId('scr'),
-          itemKey: 'SCR-4',
-          title: 'Design empty-state onboarding checklist',
-          itemType: 'Story',
-          storyPoints: 5,
-          priority: 'Medium',
-          notes: 'Candidate for Sprint 2.',
-          sprintId: null,
-          status: 'To Do',
-          createdAt: iso,
-          updatedAt: iso,
-        },
-        {
-          id: createId('scr'),
-          itemKey: 'SCR-5',
-          title: 'Add bulk archive for completed sprint items',
-          itemType: 'Improvement',
-          storyPoints: 2,
-          priority: 'Low',
-          notes: '',
-          sprintId: null,
-          status: 'To Do',
-          createdAt: iso,
-          updatedAt: iso,
-        },
-      ],
+  if (base.kind === 'kanban') {
+    return {
+      ...base,
+      data: {
+        ...base.data,
+        columns: tpl.columns.map((colName, idx) => ({
+          id: createId('col'),
+          name: colName,
+          order: idx,
+        })),
+        ticketTypes: [...tpl.ticketTypes],
+        tickets: [],
+      },
     };
-
-    return { ...base, data };
   }
 
-  if (templateId === 'custom_roadmap') {
-    const base = createEmptyWorkspace(name, 'custom_product', now);
-    if (base.kind !== 'custom_product') return base;
-
-    const [nowStage, nextStage, laterStage] = base.data.stages;
-    const data: CustomProductBoardData = {
-      ...base.data,
-      items: [
-        {
-          id: createId('cpi'),
-          stageId: nowStage?.id ?? base.data.stages[0].id,
-          title: 'Self-serve onboarding & trial checklist',
-          description:
-            'Guide new solo users from signup to their first live board in under 2 minutes.',
-          priority: 'High',
-          dueDate: addDaysIsoDate(now, 4),
-          tags: ['Retention'],
-          impact: 5,
-          effort: 2,
-          customValues: {},
-          order: 0,
-          createdAt: iso,
-          updatedAt: iso,
-        },
-        {
-          id: createId('cpi'),
-          stageId: nextStage?.id ?? base.data.stages[0].id,
-          title: 'Weekly CSV digest & stakeholder export',
-          description:
-            'Allow PMs to export clean weekly status snapshots for leadership.',
-          priority: 'Medium',
-          dueDate: addDaysIsoDate(now, 10),
-          tags: ['UX'],
-          impact: 4,
-          effort: 3,
-          customValues: {},
-          order: 0,
-          createdAt: iso,
-          updatedAt: iso,
-        },
-        {
-          id: createId('cpi'),
-          stageId: laterStage?.id ?? base.data.stages[0].id,
-          title: 'Multi-user team collaboration & shared studios',
-          description:
-            'Introduce seat management and shared permissions for Company plans.',
-          priority: 'Low',
-          dueDate: null,
-          tags: ['Growth'],
-          impact: 5,
-          effort: 5,
-          customValues: {},
-          order: 0,
-          createdAt: iso,
-          updatedAt: iso,
-        },
-      ],
+  if (base.kind === 'scrum') {
+    return {
+      ...base,
+      data: {
+        ...base.data,
+        statuses: [...tpl.columns],
+        itemTypes: [...tpl.ticketTypes],
+        items: [],
+      },
     };
-
-    return { ...base, data };
   }
 
-  // discovery_validation
-  const base = createEmptyWorkspace(name, 'discovery', now);
-  if (base.kind !== 'discovery') return base;
+  if (base.kind === 'discovery') {
+    return {
+      ...base,
+      data: {
+        ...base.data,
+        statuses: [...tpl.columns],
+        items: [],
+      },
+    };
+  }
 
-  const data: DiscoveryBoardData = {
-    ...base.data,
-    items: [
-      {
-        id: createId('disc'),
-        problemOrOpportunity:
-          'New users hesitate to set up a board from scratch without seeing a realistic example',
-        insightOrEvidence:
-          '3 of 5 onboarding interviews mentioned wanting optional starter templates while keeping blank boards as the default.',
-        status: 'Validated',
-        nextStep: 'Ship opt-in template selector in Create Studio modal.',
-        createdAt: iso,
-        updatedAt: iso,
-      },
-      {
-        id: createId('disc'),
-        problemOrOpportunity:
-          'Hypothesis: Adding due-date badges and an Overdue filter will reduce missed sprint deadlines',
-        insightOrEvidence:
-          'Power users currently encode dates inside ticket titles like "[Dec 10]" because there is no native date field.',
-        status: 'Exploring',
-        nextStep:
-          'Run 5 customer interviews on date badge visibility and CSV export format.',
-        createdAt: iso,
-        updatedAt: iso,
-      },
-      {
-        id: createId('disc'),
-        problemOrOpportunity:
-          'User interview script: Weekly status reporting workflow for solo PMs',
-        insightOrEvidence:
-          'Schedule 20-minute calls with 4 beta users to observe how they export and share weekly progress.',
-        status: 'New',
-        nextStep: 'Send interview invites and log key friction points here.',
-        createdAt: iso,
-        updatedAt: iso,
-      },
-    ],
+  // custom_product
+  return {
+    ...base,
+    data: {
+      ...base.data,
+      stages: tpl.columns.map((stageName, idx) => ({
+        id: createId('stg'),
+        name: stageName,
+        order: idx,
+      })),
+      tags: [...tpl.ticketTypes],
+      items: [],
+    },
   };
-
-  return { ...base, data };
 }
