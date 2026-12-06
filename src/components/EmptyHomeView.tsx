@@ -57,8 +57,7 @@ export function EmptyHomeView({
           Start your studio from a clean slate
         </h1>
         <p className="mt-3 max-w-lg text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
-          No sample projects or fake tickets—just a calm, blank canvas. Pick a
-          Project or Product board whenever you&apos;re ready.
+          Pick a Project or Product studio whenever you&apos;re ready.
         </p>
         <div className="mt-7">
           <button
