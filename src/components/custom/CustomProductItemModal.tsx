@@ -133,7 +133,7 @@ export function CustomProductItemModal({
       title={item ? item.title : 'New Product Item'}
       subtitle="Custom Product Board"
     >
-      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+      <form onSubmit={handleSubmit} className="space-y-3" noValidate>
         <div>
           <label
             htmlFor="custom-item-title"
@@ -368,7 +368,7 @@ export function CustomProductItemModal({
 
         <ChecklistEditor items={checklist} onChange={setChecklist} />
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-4">
+        <div className="-mx-4 mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 bg-[#F8FAFC] px-4 py-3 sm:-mx-5 sm:px-5 dark:border-slate-800 dark:bg-slate-900/80">
           <div>
             {item && onDelete && (
               <button

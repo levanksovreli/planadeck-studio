@@ -517,9 +517,9 @@ export function TicketDetailView({
 
       {/* Scrollable Two-Column Workspace */}
       <div className="flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-5 sm:gap-8 sm:px-6 sm:py-8 md:grid-cols-12">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 px-4 py-4 sm:gap-6 sm:px-6 sm:py-5 md:grid-cols-12">
           {/* Left / Center: Main Content & Discussion */}
-          <div className="space-y-6 sm:space-y-7 md:col-span-7 lg:col-span-8">
+          <div className="space-y-4 sm:space-y-5 md:col-span-7 lg:col-span-8">
             {/* Inline Editable Title */}
             <div>
               <label htmlFor="detail-title-input" className="sr-only">
@@ -548,7 +548,7 @@ export function TicketDetailView({
               </label>
               <textarea
                 id="detail-description-input"
-                rows={4}
+                rows={3}
                 disabled={!canEdit}
                 value={descriptionValue}
                 onChange={(e) => updateDescription(e.target.value)}

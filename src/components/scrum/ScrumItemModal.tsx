@@ -171,7 +171,7 @@ export function ScrumItemModal({
       title={item ? item.title : 'New Backlog Item'}
       subtitle={item ? item.itemKey : 'Scrum Item'}
     >
-      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+      <form onSubmit={handleSubmit} className="space-y-3" noValidate>
         <div>
           <label
             htmlFor="scrum-item-title"
@@ -463,7 +463,7 @@ export function ScrumItemModal({
           onRequireEdit={onRequireEdit}
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+        <div className="-mx-4 mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 bg-[#F8FAFC] px-4 py-3 sm:-mx-5 sm:px-5 dark:border-slate-800 dark:bg-slate-900/80">
           <div>
             {item && onDelete && (
               <button

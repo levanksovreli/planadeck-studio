@@ -1516,10 +1516,10 @@ export function ScrumBoardView({
                           setDraggedItemId(null);
                         }
                       }}
-                      className={`flex min-h-[260px] w-[85vw] max-w-[330px] shrink-0 snap-start flex-col rounded-xl border bg-slate-50/70 dark:bg-slate-900/60 transition-colors duration-150 md:w-[300px] md:max-w-none lg:flex-1 lg:min-w-[280px] ${
+                      className={`flex min-h-[260px] w-[85vw] max-w-[330px] shrink-0 snap-start flex-col rounded-xl border dark:bg-slate-900/60 transition-colors duration-150 md:w-[300px] md:max-w-none lg:flex-1 lg:min-w-[280px] ${
                         isDropTarget
-                          ? 'border-slate-400 bg-slate-100/80 dark:border-white/25 dark:bg-slate-800/80'
-                          : 'border-slate-200/80 dark:border-white/[0.08]'
+                          ? 'border-slate-400 bg-[#E4E9F0] dark:border-white/25 dark:bg-slate-800/80'
+                          : 'border-[#DCE2EA] bg-[#EEF2F6] dark:border-white/[0.08]'
                       }`}
                     >
                       {(() => {
@@ -1645,7 +1645,7 @@ export function ScrumBoardView({
 
                       <div className="flex flex-1 flex-col gap-2.5 p-3">
                         {colItems.length === 0 ? (
-                          <div className="rounded-lg border border-dashed border-slate-200 dark:border-slate-800 px-3 py-8 text-center text-xs text-slate-400 dark:text-slate-500">
+                          <div className="rounded-lg border border-dashed border-slate-300/80 bg-[#F8FAFC] dark:border-slate-800 dark:bg-transparent px-3 py-8 text-center text-xs text-slate-400 dark:text-slate-500">
                             No items in {statusCol}
                           </div>
                         ) : (

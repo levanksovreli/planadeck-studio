@@ -154,11 +154,11 @@ export function KanbanTicketModal({
       title={ticket ? ticket.title : 'New Ticket'}
       subtitle={ticket ? ticket.ticketKey : 'Kanban Ticket'}
     >
-      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+      <form onSubmit={handleSubmit} className="space-y-3" noValidate>
         <div>
           <label
             htmlFor="kanban-ticket-title"
-            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+            className="block text-xs font-medium text-slate-700 dark:text-slate-200"
           >
             Title
           </label>
@@ -172,7 +172,7 @@ export function KanbanTicketModal({
             }}
             placeholder="e.g., Draft release checklist"
             autoFocus
-            className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-slate-400/20 ${
+            className={`mt-1 w-full rounded-lg border bg-white px-3 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-slate-400/20 ${
               error
                 ? 'border-rose-400 focus:border-rose-500'
                 : 'border-slate-200 focus:border-slate-900 dark:border-slate-700 dark:focus:border-slate-400'
@@ -185,107 +185,109 @@ export function KanbanTicketModal({
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="kanban-ticket-column"
-              className="block text-sm font-medium text-slate-800 dark:text-slate-200"
-            >
-              Column
-            </label>
-            <select
-              id="kanban-ticket-column"
-              value={columnId}
-              onChange={(e) => setColumnId(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400 dark:focus:ring-slate-400/20"
-            >
-              {sortedColumns.map((col) => (
-                <option key={col.id} value={col.id}>
-                  {col.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="kanban-ticket-priority"
-              className="block text-sm font-medium text-slate-800 dark:text-slate-200"
-            >
-              Priority
-            </label>
-            <select
-              id="kanban-ticket-priority"
-              value={priority}
-              onChange={(e) => setPriority(e.target.value as Priority)}
-              className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400 dark:focus:ring-slate-400/20"
-            >
-              {PRIORITIES.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <div className="flex items-center justify-between">
+        <div className="space-y-2.5 rounded-lg border border-slate-200/80 bg-[#F8FAFC] p-3 dark:border-slate-800 dark:bg-slate-800/40">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div>
               <label
-                htmlFor="kanban-ticket-type"
-                className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+                htmlFor="kanban-ticket-column"
+                className="block text-xs font-medium text-slate-700 dark:text-slate-200"
               >
-                Ticket Type
+                Column
               </label>
-              <button
-                type="button"
-                onClick={() => setShowCustomType((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+              <select
+                id="kanban-ticket-column"
+                value={columnId}
+                onChange={(e) => setColumnId(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400 dark:focus:ring-slate-400/20"
               >
-                <Plus className="h-3.5 w-3.5 shrink-0" />
-                <span>Custom</span>
-              </button>
+                {sortedColumns.map((col) => (
+                  <option key={col.id} value={col.id}>
+                    {col.name}
+                  </option>
+                ))}
+              </select>
             </div>
-            <select
-              id="kanban-ticket-type"
-              value={ticketType}
-              onChange={(e) => setTicketType(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400 dark:focus:ring-slate-400/20"
-            >
-              {ticketTypes.map((typeOption) => (
-                <option key={typeOption} value={typeOption}>
-                  {typeOption}
-                </option>
-              ))}
-            </select>
+
+            <div>
+              <label
+                htmlFor="kanban-ticket-priority"
+                className="block text-xs font-medium text-slate-700 dark:text-slate-200"
+              >
+                Priority
+              </label>
+              <select
+                id="kanban-ticket-priority"
+                value={priority}
+                onChange={(e) => setPriority(e.target.value as Priority)}
+                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400 dark:focus:ring-slate-400/20"
+              >
+                {PRIORITIES.map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          <div>
-            <div className="flex items-center justify-between">
-              <label
-                htmlFor="kanban-ticket-due-date"
-                className="block text-sm font-medium text-slate-800 dark:text-slate-200"
-              >
-                Due Date (optional)
-              </label>
-              {dueDate && (
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div>
+              <div className="flex items-center justify-between">
+                <label
+                  htmlFor="kanban-ticket-type"
+                  className="block text-xs font-medium text-slate-700 dark:text-slate-200"
+                >
+                  Ticket Type
+                </label>
                 <button
                   type="button"
-                  onClick={() => setDueDate('')}
-                  className="text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                  onClick={() => setShowCustomType((prev) => !prev)}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 >
-                  Clear
+                  <Plus className="h-3 w-3 shrink-0" />
+                  <span>Custom</span>
                 </button>
-              )}
+              </div>
+              <select
+                id="kanban-ticket-type"
+                value={ticketType}
+                onChange={(e) => setTicketType(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400 dark:focus:ring-slate-400/20"
+              >
+                {ticketTypes.map((typeOption) => (
+                  <option key={typeOption} value={typeOption}>
+                    {typeOption}
+                  </option>
+                ))}
+              </select>
             </div>
-            <input
-              id="kanban-ticket-due-date"
-              type="date"
-              value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400 dark:focus:ring-slate-400/20"
-            />
+
+            <div>
+              <div className="flex items-center justify-between">
+                <label
+                  htmlFor="kanban-ticket-due-date"
+                  className="block text-xs font-medium text-slate-700 dark:text-slate-200"
+                >
+                  Due Date (optional)
+                </label>
+                {dueDate && (
+                  <button
+                    type="button"
+                    onClick={() => setDueDate('')}
+                    className="text-[11px] font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+              <input
+                id="kanban-ticket-due-date"
+                type="date"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400 dark:focus:ring-slate-400/20"
+              />
+            </div>
           </div>
         </div>
 
@@ -318,24 +320,24 @@ export function KanbanTicketModal({
         <div>
           <label
             htmlFor="kanban-ticket-description"
-            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+            className="block text-xs font-medium text-slate-700 dark:text-slate-200"
           >
             Description
           </label>
           <textarea
             id="kanban-ticket-description"
-            rows={3}
+            rows={2}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="What needs to be done?"
-            className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400 dark:focus:ring-slate-400/20"
+            className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400 dark:focus:ring-slate-400/20"
           />
         </div>
 
         <div>
           <label
             htmlFor="kanban-ticket-tags"
-            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+            className="block text-xs font-medium text-slate-700 dark:text-slate-200"
           >
             Tags
           </label>
@@ -345,7 +347,7 @@ export function KanbanTicketModal({
             value={tagsInput}
             onChange={(e) => setTagsInput(e.target.value)}
             placeholder="e.g., frontend, q4-release (comma-separated)"
-            className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400 dark:focus:ring-slate-400/20"
+            className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400 dark:focus:ring-slate-400/20"
           />
         </div>
 
@@ -358,7 +360,7 @@ export function KanbanTicketModal({
         <div>
           <label
             htmlFor="kanban-ticket-notes"
-            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+            className="block text-xs font-medium text-slate-700 dark:text-slate-200"
           >
             Notes
           </label>
@@ -368,7 +370,7 @@ export function KanbanTicketModal({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Links, open questions, or quick context"
-            className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400 dark:focus:ring-slate-400/20"
+            className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400 dark:focus:ring-slate-400/20"
           />
         </div>
 
@@ -379,7 +381,7 @@ export function KanbanTicketModal({
           onRequireEdit={onRequireEdit}
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+        <div className="-mx-4 mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 bg-[#F8FAFC] px-4 py-3 sm:-mx-5 sm:px-5 dark:border-slate-800 dark:bg-slate-900/80">
           <div>
             {ticket && onDelete && (
               <button
