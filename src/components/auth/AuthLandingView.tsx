@@ -31,6 +31,7 @@ import {
   validateSignUpInput,
 } from '../../utils/auth';
 import { BrandMark } from '../BrandMark';
+import { ThemeToggle } from '../ThemeToggle';
 
 type AuthTab = 'login' | 'signup';
 type OverviewTab = 'project' | 'product' | 'pricing';
@@ -1553,12 +1554,15 @@ export function AuthLandingView({
             ))}
           </nav>
 
-          <a
-            href="mailto:support@planadeckstudio.com"
-            className="py-1 transition-colors hover:text-slate-900 dark:hover:text-white"
-          >
-            support@planadeckstudio.com
-          </a>
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href="mailto:support@planadeckstudio.com"
+              className="py-1 transition-colors hover:text-slate-900 dark:hover:text-white"
+            >
+              support@planadeckstudio.com
+            </a>
+            <ThemeToggle />
+          </div>
         </div>
       </footer>
     </div>
