@@ -151,7 +151,7 @@ export function validateSignUpInput(input: SignUpInput): AuthValidationResult {
     errors.email = 'Please enter a valid email address.';
   }
 
-  if (!input.password) {
+  if (!input.password.trim()) {
     errors.password = 'Please create a password.';
   } else if (input.password.length < MIN_PASSWORD_LENGTH) {
     errors.password = `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;

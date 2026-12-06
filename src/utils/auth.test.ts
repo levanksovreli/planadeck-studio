@@ -65,6 +65,20 @@ test('validateSignUpInput validates Individual account fields properly', () => {
   assert.equal(missingConsent.valid, false);
   assert.ok(missingConsent.errors.acceptedLegal);
 
+  const whitespacePassword = validateSignUpInput({
+    accountType: 'individual',
+    firstName: 'Alex',
+    lastName: 'Rivera',
+    workspaceName: "Alex's Studio",
+    companySize: '',
+    role: '',
+    email: 'alex@gmail.com',
+    password: '      ',
+    acceptedLegal: true,
+  });
+  assert.equal(whitespacePassword.valid, false);
+  assert.ok(whitespacePassword.errors.password);
+
   const validIndividual = validateSignUpInput({
     accountType: 'individual',
     firstName: 'Alex',

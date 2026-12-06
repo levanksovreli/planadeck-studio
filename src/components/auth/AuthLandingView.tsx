@@ -28,6 +28,7 @@ import {
   readRememberedEmail,
   suggestWorkspaceName,
   validateNewPassword,
+  validateSignUpInput,
 } from '../../utils/auth';
 import { BrandMark } from '../BrandMark';
 
@@ -215,15 +216,23 @@ export function AuthLandingView({
 
     const trimmedFirst = firstName.trim();
     const trimmedLast = lastName.trim();
-    const localNameErrors: Record<string, string> = {};
-    if (!trimmedFirst) {
-      localNameErrors.firstName = 'Please enter your first name.';
-    }
-    if (!trimmedLast) {
-      localNameErrors.lastName = 'Please enter your last name.';
-    }
-    if (Object.keys(localNameErrors).length > 0) {
-      setSignUpErrors((prev) => ({ ...prev, ...localNameErrors }));
+    const trimmedEmail = signUpEmail.trim();
+    const signUpPayload = {
+      accountType: 'individual' as const,
+      firstName: trimmedFirst,
+      lastName: trimmedLast,
+      workspaceName: workspaceName.trim(),
+      companySize: '' as const,
+      role: '',
+      email: trimmedEmail,
+      password: signUpPassword,
+      acceptedLegal,
+    };
+
+    const validation = validateSignUpInput(signUpPayload);
+    if (!validation.valid) {
+      setSignUpErrors(validation.errors);
+      setSignUpFormError('');
       return;
     }
 
@@ -237,17 +246,7 @@ export function AuthLandingView({
         return;
       }
 
-      const result = await onSignUp({
-        accountType: 'individual',
-        firstName: trimmedFirst,
-        lastName: trimmedLast,
-        workspaceName,
-        companySize: '',
-        role: '',
-        email: signUpEmail,
-        password: signUpPassword,
-        acceptedLegal,
-      });
+      const result = await onSignUp(signUpPayload);
 
       if (!result.ok || !result.session) {
         setSignUpErrors(result.fieldErrors ?? {});
@@ -1038,6 +1037,9 @@ export function AuthLandingView({
                           <input
                             id="signup-workspace"
                             type="text"
+                            required
+                            aria-required="true"
+                            aria-invalid={Boolean(signUpErrors.workspaceName)}
                             value={workspaceName}
                             onChange={(e) => {
                               setWorkspaceName(e.target.value);
@@ -1055,15 +1057,15 @@ export function AuthLandingView({
                                 : suggestedPersonalWorkspace ||
                                   "e.g., Alex's Studio"
                             }
-                            className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
+                            className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-slate-400/20 ${
                               signUpErrors.workspaceName
-                                ? 'border-rose-400 focus:border-rose-500'
-                                : 'border-slate-200 focus:border-slate-900 dark:border-slate-700'
+                                ? 'border-rose-400 focus:border-rose-500 dark:border-rose-500'
+                                : 'border-slate-200 focus:border-slate-900 dark:border-slate-700 dark:focus:border-slate-400'
                             }`}
                           />
                           {signUpErrors.workspaceName && (
                             <p
-                              className="mt-1 text-xs font-medium text-rose-600"
+                              className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400"
                               role="alert"
                             >
                               {signUpErrors.workspaceName}
@@ -1167,6 +1169,9 @@ export function AuthLandingView({
                           <input
                             id="signup-email"
                             type="email"
+                            required
+                            aria-required="true"
+                            aria-invalid={Boolean(signUpErrors.email)}
                             autoComplete="email"
                             value={signUpEmail}
                             onChange={(e) => {
@@ -1183,15 +1188,15 @@ export function AuthLandingView({
                                 ? 'jordan@company.com'
                                 : 'alex@example.com'
                             }
-                            className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
+                            className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-slate-400/20 ${
                               signUpErrors.email
-                                ? 'border-rose-400 focus:border-rose-500'
-                                : 'border-slate-200 focus:border-slate-900 dark:border-slate-700'
+                                ? 'border-rose-400 focus:border-rose-500 dark:border-rose-500'
+                                : 'border-slate-200 focus:border-slate-900 dark:border-slate-700 dark:focus:border-slate-400'
                             }`}
                           />
                           {signUpErrors.email && (
                             <p
-                              className="mt-1 text-xs font-medium text-rose-600"
+                              className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400"
                               role="alert"
                             >
                               {signUpErrors.email}
@@ -1211,6 +1216,10 @@ export function AuthLandingView({
                             <input
                               id="signup-password"
                               type={showSignUpPassword ? 'text' : 'password'}
+                              required
+                              minLength={6}
+                              aria-required="true"
+                              aria-invalid={Boolean(signUpErrors.password)}
                               autoComplete="new-password"
                               value={signUpPassword}
                               onChange={(e) => {
@@ -1223,10 +1232,10 @@ export function AuthLandingView({
                                 }
                               }}
                               placeholder="At least 6 characters"
-                              className={`w-full rounded-lg border bg-white py-2 pl-3 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
+                              className={`w-full rounded-lg border bg-white py-2 pl-3 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-slate-400/20 ${
                                 signUpErrors.password
-                                  ? 'border-rose-400 focus:border-rose-500'
-                                  : 'border-slate-200 focus:border-slate-900 dark:border-slate-700'
+                                  ? 'border-rose-400 focus:border-rose-500 dark:border-rose-500'
+                                  : 'border-slate-200 focus:border-slate-900 dark:border-slate-700 dark:focus:border-slate-400'
                               }`}
                             />
                             <button
@@ -1250,7 +1259,7 @@ export function AuthLandingView({
                           </div>
                           {signUpErrors.password && (
                             <p
-                              className="mt-1 text-xs font-medium text-rose-600"
+                              className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400"
                               role="alert"
                             >
                               {signUpErrors.password}
