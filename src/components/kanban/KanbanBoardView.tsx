@@ -727,6 +727,22 @@ export function KanbanBoardView({
                   <Columns3 className="h-3.5 w-3.5 shrink-0" />
                   <span>Manage columns</span>
                 </button>
+              ) : activeTab === 'list' ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!onRequireEdit()) return;
+                    setCustomFieldsModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition-colors duration-150 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15 dark:border-white/[0.08] dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:ring-white/20"
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    {customFields.length > 0
+                      ? `Custom Fields (${customFields.length})`
+                      : '+ Add Field'}
+                  </span>
+                </button>
               ) : undefined
             }
             onClearFilters={clearAllFilters}
@@ -1127,50 +1143,30 @@ export function KanbanBoardView({
       {/* VIEW 2: LIST VIEW */}
       {activeTab === 'list' && (
         <div className="mt-4 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            {sortedColumns.length > 1 ? (
-              <div className="flex items-center gap-2">
-                <label
-                  htmlFor="kanban-list-column-filter"
-                  className="text-xs font-medium text-slate-500 dark:text-slate-400"
-                >
-                  Column:
-                </label>
-                <select
-                  id="kanban-list-column-filter"
-                  value={filterColumnId}
-                  onChange={(e) => setFilterColumnId(e.target.value)}
-                  aria-label="Filter by column"
-                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:focus:border-slate-400"
-                >
-                  <option value="all">All Columns</option>
-                  {sortedColumns.map((col) => (
-                    <option key={col.id} value={col.id}>
-                      {col.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ) : (
-              <div />
-            )}
-
-            <button
-              type="button"
-              onClick={() => {
-                if (!onRequireEdit()) return;
-                setCustomFieldsModalOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-white"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
-              <span>
-                {customFields.length > 0
-                  ? `Custom Fields (${customFields.length})`
-                  : '+ Add Field'}
-              </span>
-            </button>
-          </div>
+          {sortedColumns.length > 1 && (
+            <div className="flex items-center gap-2">
+              <label
+                htmlFor="kanban-list-column-filter"
+                className="text-xs font-medium text-slate-500 dark:text-slate-400"
+              >
+                Column:
+              </label>
+              <select
+                id="kanban-list-column-filter"
+                value={filterColumnId}
+                onChange={(e) => setFilterColumnId(e.target.value)}
+                aria-label="Filter by column"
+                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:focus:border-slate-400"
+              >
+                <option value="all">All Columns</option>
+                {sortedColumns.map((col) => (
+                  <option key={col.id} value={col.id}>
+                    {col.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {data.tickets.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center dark:border-slate-700 dark:bg-slate-900">
