@@ -71,7 +71,6 @@ export function ScrumItemModal({
   const [dueDate, setDueDate] = useState('');
   const [sprintId, setSprintId] = useState<string>('backlog');
   const [status, setStatus] = useState<ScrumStatus>('To Do');
-  const [notes, setNotes] = useState('');
   const [tagsInput, setTagsInput] = useState('');
   const [checklist, setChecklist] = useState<ChecklistItem[]>([]);
   const [attachments, setAttachments] = useState<TicketAttachment[]>([]);
@@ -92,7 +91,6 @@ export function ScrumItemModal({
       setDueDate(item.dueDate ?? '');
       setSprintId(item.sprintId ?? 'backlog');
       setStatus(item.status);
-      setNotes(item.notes);
       setTagsInput((item.tags ?? []).join(', '));
       setChecklist(item.checklist ?? []);
       setAttachments(item.attachments ?? []);
@@ -105,7 +103,6 @@ export function ScrumItemModal({
       setDueDate('');
       setSprintId(defaultSprintId ?? 'backlog');
       setStatus(statuses[0] ?? SCRUM_STATUSES[0]);
-      setNotes('');
       setTagsInput('');
       setChecklist([]);
       setAttachments([]);
@@ -154,7 +151,7 @@ export function ScrumItemModal({
       storyPoints: parsedPoints,
       priority,
       dueDate: dueDate || null,
-      notes: notes.trim(),
+      notes: item?.notes ?? '',
       tags: parsedTags,
       checklist,
       attachments,
@@ -438,23 +435,6 @@ export function ScrumItemModal({
           onChange={setChecklist}
           disabled={!canEdit}
         />
-
-        <div>
-          <label
-            htmlFor="scrum-item-notes"
-            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
-          >
-            Notes
-          </label>
-          <textarea
-            id="scrum-item-notes"
-            rows={2}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Acceptance criteria, edge cases, or references"
-            className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400"
-          />
-        </div>
 
         <AttachmentsSection
           attachments={attachments}

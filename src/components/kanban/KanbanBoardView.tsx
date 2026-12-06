@@ -633,20 +633,6 @@ export function KanbanBoardView({
             <span>Export CSV</span>
           </button>
 
-          {activeTab === 'board' && (
-            <button
-              type="button"
-              onClick={() => {
-                if (!onRequireEdit()) return;
-                setManageColumnsOpen(true);
-              }}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 whitespace-nowrap transition-colors hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800"
-            >
-              <Columns3 className="h-4 w-4 shrink-0" />
-              <span>Manage columns</span>
-            </button>
-          )}
-
           {sortedColumns.length > 0 && (
             <button
               type="button"
@@ -736,6 +722,19 @@ export function KanbanBoardView({
       {/* VIEW 1: BOARD VIEW */}
       {activeTab === 'board' && (
         <div className="mt-4">
+          <div className="mb-3 flex items-center justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                if (!onRequireEdit()) return;
+                setManageColumnsOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 whitespace-nowrap transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-white"
+            >
+              <Columns3 className="h-3.5 w-3.5 shrink-0" />
+              <span>Manage columns</span>
+            </button>
+          </div>
           {sortedColumns.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center dark:border-slate-700 dark:bg-slate-900">
               <Columns3 className="mx-auto h-6 w-6 text-slate-400 dark:text-slate-500" />

@@ -561,43 +561,6 @@ export function TicketDetailView({
               />
             </div>
 
-            {/* Notes for Kanban / Scrum */}
-            {(payload.kind === 'kanban' || payload.kind === 'scrum') && (
-              <div>
-                <label
-                  htmlFor="detail-notes-input"
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
-                >
-                  Notes
-                </label>
-                <textarea
-                  id="detail-notes-input"
-                  rows={2}
-                  disabled={!canEdit}
-                  value={payload.item.notes}
-                  onChange={(e) => {
-                    if (onRequireEdit && !onRequireEdit()) return;
-                    const ts = nowIso();
-                    if (payload.kind === 'kanban') {
-                      payload.onUpdate({
-                        ...payload.item,
-                        notes: e.target.value,
-                        updatedAt: ts,
-                      });
-                    } else {
-                      payload.onUpdate({
-                        ...payload.item,
-                        notes: e.target.value,
-                        updatedAt: ts,
-                      });
-                    }
-                  }}
-                  placeholder="Quick links, open questions, or references..."
-                  className={`mt-2 ${INPUT_CLASS}`}
-                />
-              </div>
-            )}
-
             {/* Interactive Checklist / Subtasks */}
             <div className="rounded-xl border border-slate-200/80 bg-white p-5 dark:border-white/[0.08] dark:bg-slate-900">
               <ChecklistEditor
@@ -1153,6 +1116,38 @@ export function TicketDetailView({
                 )}
               </div>
 
+              {/* Ticket Type (directly after Column for Kanban) */}
+              {payload.kind === 'kanban' && (
+                <div>
+                  <label
+                    htmlFor="detail-ticket-type"
+                    className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                  >
+                    Ticket Type
+                  </label>
+                  <select
+                    id="detail-ticket-type"
+                    disabled={!canEdit}
+                    value={payload.item.ticketType}
+                    onChange={(e) => {
+                      if (onRequireEdit && !onRequireEdit()) return;
+                      payload.onUpdate({
+                        ...payload.item,
+                        ticketType: e.target.value,
+                        updatedAt: nowIso(),
+                      });
+                    }}
+                    className={`mt-1 ${INPUT_CLASS}`}
+                  >
+                    {payload.ticketTypes.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               {/* Priority */}
               <div>
                 <label
@@ -1289,37 +1284,6 @@ export function TicketDetailView({
               </div>
 
               {/* Track-Specific Fields */}
-              {payload.kind === 'kanban' && (
-                <div>
-                  <label
-                    htmlFor="detail-ticket-type"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300"
-                  >
-                    Ticket Type
-                  </label>
-                  <select
-                    id="detail-ticket-type"
-                    disabled={!canEdit}
-                    value={payload.item.ticketType}
-                    onChange={(e) => {
-                      if (onRequireEdit && !onRequireEdit()) return;
-                      payload.onUpdate({
-                        ...payload.item,
-                        ticketType: e.target.value,
-                        updatedAt: nowIso(),
-                      });
-                    }}
-                    className={`mt-1 ${INPUT_CLASS}`}
-                  >
-                    {payload.ticketTypes.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
               {payload.kind === 'scrum' && (
                 <>
                   <div className="grid grid-cols-2 gap-3">

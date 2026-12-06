@@ -588,20 +588,6 @@ export function DiscoveryBoardView({
             <span>Export CSV</span>
           </button>
 
-          {viewMode === 'board' && (
-            <button
-              type="button"
-              onClick={() => {
-                if (!onRequireEdit()) return;
-                setManageColumnsOpen(true);
-              }}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
-            >
-              <Columns3 className="h-4 w-4 shrink-0" />
-              <span>Manage columns</span>
-            </button>
-          )}
-
           <button
             type="button"
             onClick={() => handleOpenNew()}
@@ -736,17 +722,29 @@ export function DiscoveryBoardView({
 
       {/* BOARD VIEW (DEFAULT) */}
       {viewMode === 'board' && (
-        data.items.length > 0 &&
-        Boolean(searchQuery.trim()) &&
-        filteredItems.length === 0 ? (
-          <div className="mt-5">
+        <div className="mt-4">
+          <div className="mb-3 flex items-center justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                if (!onRequireEdit()) return;
+                setManageColumnsOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+            >
+              <Columns3 className="h-3.5 w-3.5 shrink-0" />
+              <span>Manage columns</span>
+            </button>
+          </div>
+          {data.items.length > 0 &&
+          Boolean(searchQuery.trim()) &&
+          filteredItems.length === 0 ? (
             <FilteredEmptyState
               message="No discovery items match your search."
               onClearFilters={() => setSearchQuery('')}
             />
-          </div>
-        ) : (
-        <div className="-mx-4 mt-5 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 md:snap-none [-webkit-overflow-scrolling:touch]">
+          ) : (
+            <div className="-mx-4 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0 md:snap-none [-webkit-overflow-scrolling:touch]">
           {statuses.map((stageName, stageIdx) => {
             const stageItems = filteredItemsByStatus.get(stageName) ?? [];
             const isDropTarget = dragOverStatus === stageName;
@@ -1015,8 +1013,9 @@ export function DiscoveryBoardView({
               </section>
             );
           })}
+            </div>
+          )}
         </div>
-        )
       )}
 
       {/* LIST VIEW */}

@@ -61,7 +61,6 @@ export function KanbanTicketModal({
   const [ticketType, setTicketType] = useState(ticketTypes[0] ?? 'Task');
   const [priority, setPriority] = useState<Priority>(DEFAULT_PRIORITY);
   const [dueDate, setDueDate] = useState('');
-  const [notes, setNotes] = useState('');
   const [tagsInput, setTagsInput] = useState('');
   const [checklist, setChecklist] = useState<ChecklistItem[]>([]);
   const [attachments, setAttachments] = useState<TicketAttachment[]>([]);
@@ -78,7 +77,6 @@ export function KanbanTicketModal({
       setTicketType(ticket.ticketType);
       setPriority(normalizePriority(ticket.priority));
       setDueDate(ticket.dueDate ?? '');
-      setNotes(ticket.notes);
       setTagsInput((ticket.tags ?? []).join(', '));
       setChecklist(ticket.checklist ?? []);
       setAttachments(ticket.attachments ?? []);
@@ -89,7 +87,6 @@ export function KanbanTicketModal({
       setTicketType(ticketTypes[0] ?? 'Task');
       setPriority(DEFAULT_PRIORITY);
       setDueDate('');
-      setNotes('');
       setTagsInput('');
       setChecklist([]);
       setAttachments([]);
@@ -137,7 +134,7 @@ export function KanbanTicketModal({
       ticketType,
       priority,
       dueDate: dueDate || null,
-      notes: notes.trim(),
+      notes: ticket?.notes ?? '',
       tags: parsedTags,
       checklist,
       attachments,
@@ -209,29 +206,6 @@ export function KanbanTicketModal({
             </div>
 
             <div>
-              <label
-                htmlFor="kanban-ticket-priority"
-                className="block text-xs font-medium text-slate-700 dark:text-slate-200"
-              >
-                Priority
-              </label>
-              <select
-                id="kanban-ticket-priority"
-                value={priority}
-                onChange={(e) => setPriority(e.target.value as Priority)}
-                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400 dark:focus:ring-slate-400/20"
-              >
-                {PRIORITIES.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <div>
               <div className="flex items-center justify-between">
                 <label
                   htmlFor="kanban-ticket-type"
@@ -257,6 +231,29 @@ export function KanbanTicketModal({
                 {ticketTypes.map((typeOption) => (
                   <option key={typeOption} value={typeOption}>
                     {typeOption}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="kanban-ticket-priority"
+                className="block text-xs font-medium text-slate-700 dark:text-slate-200"
+              >
+                Priority
+              </label>
+              <select
+                id="kanban-ticket-priority"
+                value={priority}
+                onChange={(e) => setPriority(e.target.value as Priority)}
+                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-slate-400 dark:focus:ring-slate-400/20"
+              >
+                {PRIORITIES.map((p) => (
+                  <option key={p} value={p}>
+                    {p}
                   </option>
                 ))}
               </select>
@@ -356,23 +353,6 @@ export function KanbanTicketModal({
           onChange={setChecklist}
           disabled={!canEdit}
         />
-
-        <div>
-          <label
-            htmlFor="kanban-ticket-notes"
-            className="block text-xs font-medium text-slate-700 dark:text-slate-200"
-          >
-            Notes
-          </label>
-          <textarea
-            id="kanban-ticket-notes"
-            rows={2}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Links, open questions, or quick context"
-            className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-400 dark:focus:ring-slate-400/20"
-          />
-        </div>
 
         <AttachmentsSection
           attachments={attachments}
