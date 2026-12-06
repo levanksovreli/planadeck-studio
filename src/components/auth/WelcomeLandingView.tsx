@@ -124,10 +124,11 @@ export function WelcomeLandingView({ onNavigate }: WelcomeLandingViewProps) {
                 </h1>
 
                 <p className="text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
-                  PlanaDeck Studio is built for solo builders, product managers,
-                  and operators tired of enterprise clutter—giving you calm,
-                  focused Kanban boards, Scrum sprints, and Product Discovery in
-                  one clean studio.
+                  Designed for solo builders, product managers, and operators who
+                  prefer clarity over complexity, PlanaDeck Studio brings Kanban
+                  boards, Scrum sprints, and Product Discovery into one calm,
+                  straightforward studio - with shared company workspaces built
+                  right in so your whole team can work together as you grow.
                 </p>
 
                 <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center">
